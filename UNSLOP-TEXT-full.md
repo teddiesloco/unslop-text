@@ -7148,7 +7148,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     print(f"F1 Score         : {bm['f1']*100:.1f}%")
     print(f"False Positive   : {bm['false_positive_rate']*100:.1f}%")
     print(f"Tách biệt điểm   : Slop TB={bm['avg_slop_case_score']} vs Sạch TB={bm['avg_clean_case_score']} (khoảng cách +{bm['separation_gap']} điểm)")
-    print(f"Phân bố theo {len(res['by_genre'])} thể loại:")
+    print(f"Phân bố theo {len(bm['by_genre'])} thể loại:")
     for g, st in sorted(bm["by_genre"].items()):
         print(f"  - {g:14s}: {st['correct']}/{st['cases']} đạt (slop={st['slop_cases']}, sạch={st['clean_cases']})")
     print(f"KET LUAN BENCHMARK: {'PASS' if bm['passed'] else 'FAIL'}")

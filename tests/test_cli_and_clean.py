@@ -166,6 +166,10 @@ class TestCLIAndClean(unittest.TestCase):
             self.assertEqual(r_tcmp.returncode, 0)
             self.assertEqual(json.loads(r_tcmp.stdout)["angle_count"], 5)
 
+            r_bm = run_py(CLI, ["benchmark"])
+            self.assertEqual(r_bm.returncode, 0, msg=r_bm.stderr)
+            self.assertIn("KET LUAN BENCHMARK: PASS", r_bm.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
