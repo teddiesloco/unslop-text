@@ -1,5 +1,15 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [6.1.0] — 2026-12-15
+### Chuẩn Hóa Toàn Bộ Hệ Sinh Thái sang Apache-2.0 + `TRADEMARKS.md` & Khuôn Mẫu Hybrid Chuyên Sâu Gần Gũi (`AR-14` · `TPL-25`)
+- **Chuyển toàn bộ giấy phép sang `Apache-2.0` + `NOTICE` Section 4(d) + `TRADEMARKS.md` (Open-Core Ecosystem Standard):**
+  - Toàn bộ mã nguồn, gói cài đặt, CLI, MCP server, manifest đa agent và tài sản hình ảnh thống nhất dưới **Apache License 2.0** (Copyright 2026 AgentSea).
+  - Bổ sung **`TRADEMARKS.md`** & nâng cấp **`NOTICE`** theo Apache-2.0 Section 4(d) + Section 6 để bảo vệ nhãn hiệu `AgentSea` / `Unslop` / hệ sinh thái `unslop-*` (`unslop-research` → `unslop-text` → `unslop-visual` / `unslop-video`) và bắt buộc giữ ghi nhận nguồn gốc khi fork/tái phân phối.
+- **Khuôn mẫu Hybrid Chuyên Sâu Gần Gũi (`AR-14` + `TPL-25` + concept `deep_editorial_essay` + phong cách ảnh `editorial_watercolor`):**
+  - Kết hợp đoạn lập luận đầy đặn `35–58` từ (2–4 câu liền mạch, **không chặt vụn 1 câu 1 dòng kiểu AI**) xen `15–20%` câu neo chuyển trục `≤10` từ với hơi thở gần gũi (`0` hashtag, `0` em-dash, gần như `0` dấu `!`, `0` dòng ALL CAPS, dùng `...` & `(...)`, `0%` kết bài bằng câu hỏi mồi tương tác).
+  - Khung xương sống 1 Ẩn dụ vật lý đời thường + 1 Khái niệm đặt tên gọn sắc (Named Concept) + Reward áp dụng ngay + Giải áp cuối bài; sample minh họa 100% sáng tác gốc bởi AgentSea.
+- **Mở rộng Cổng Zero-Leak (`tests/test_sanitize_and_integrity.py`):** nâng lên **52 mã băm SHA-256** + kiểm bắt buộc `TRADEMARKS.md` và tính nhất quán `Apache-2.0` trên toàn bộ repo & gói `.zip`.
+
 ## [6.0.0] — 2026-12-14
 ### Fullstack Content Base Việt Nam: Living Persona · Phương Ngữ 3 Miền VN · Market Viral Research & Đa Concept · Spy & Clone Văn Phong · `ContentBundle v1`
 - **Living Persona & Adaptive Onboarding Interview (`scripts/unslop_persona.py`):**
@@ -35,14 +45,14 @@
 - **Bảo mật & tương thích MCP (`scripts/unslop_mcp.py`, `.mcp.json`):** ẩn hoàn toàn `support_project` khỏi JSON trả về trong chế độ `--public-safe`, giới hạn `Content-Length <= 10 MB` chống OOM DoS, và chuẩn hóa `.mcp.json` dùng đường dẫn tương đối `scripts/unslop_mcp.py` tương thích đa host (OMP/Cursor/VS Code).
 
 ## [5.3.0] — 2026-12-14
-### Hợp nhất 1-cửa cho mọi tác vụ có chữ + Chế độ `--public-safe` cho Bot công khai (AgentSea · MIT)
+### Hợp nhất 1-cửa cho mọi tác vụ có chữ + Chế độ `--public-safe` cho Bot công khai (AgentSea)
 - **65 luật định lượng (`rules/rules.json` + C-Prefilter):** bổ sung 3 luật tiếng Anh thực chiến `EN_SIGNPOST_ANNOUNCE` (`EN4`), `EN_REASSURANCE_KICKER` (`EN5`), `EN_FALSE_RANGE` (`EN6`) cùng nhóm mẫu mở rộng *Clean but Soulless → Has a Pulse* trong `references/tieng-anh.md`.
 - **Ghostwriting & Voice Bible 1-cửa (`references/ghostwriting-va-brand-voice.md`):** hợp nhất 2 đường dựng Hồ Sơ Giọng (trích xuất từ bài mẫu sẵn qua `unslop voice-extract` / `unslop learn` hoặc phỏng vấn 13 chiều phong cách), Sổ Dữ Kiện Khóa Cứng (Fact Ledger) chống bịa trải nghiệm và 6 chế độ vận hành.
 - **Mở rộng `references/chuyen-doi-va-ke-chuyen.md` & `references/kich-ban-va-chu-tren-anh.md`:** tích hợp bảng tra nhanh 14 công thức Copywriting kinh điển, 4 phong cách kể chuyện & tin nhắn thực chiến, khung Sales Call / VSL gọn, ngân hàng 10 công thức Hook 3 giây (≤12 từ) và Beat Sheet chuẩn từng giây cho Short (15–60s) & Long (3–8 phút) kèm 3 biến thể A/B Hook.
 - **MCP `--public-safe` (`scripts/unslop_mcp.py`):** thêm cờ `--public-safe` / `UNSLOP_PUBLIC_SAFE=1` dành riêng cho bot phục vụ khách hàng công khai (chỉ mở 14 tool thuần text-in/json-out trong bộ nhớ, tắt `unslop_star_repo` và bỏ CTA GitHub khỏi `instructions`).
 
 ## [5.2.0] — 2026-12-14
-### Tối ưu hiệu năng 2.1× + Bộ Benchmark 4 trục tái lập + Visual Identity GitHub Flagship (AgentSea · MIT)
+### Tối ưu hiệu năng 2.1× + Bộ Benchmark 4 trục tái lập + Visual Identity GitHub Flagship (AgentSea)
 - **Tối ưu lõi `scripts/unslop_core.py`:** thêm `Compiled Rule Plan` + tiền lọc chuỗi C-level cho 56/62 luật + gộp regex tiểu từ tiếng Việt + cache JSON theo `mtime_ns` + toán tử `mean/pstdev` thuần float → đạt **3,300+ tài liệu/giây (`~0.30 ms/tệp`)**, nhanh hơn **2.1×** (apples-to-apples) mà giữ 0 thư viện ngoài.
 - **Sửa tinh vi `NUMBER_UNIT_RE`:** thêm boundary `(?![A-Za-zÀ-ỹ])` sau đơn vị chữ (`g`, `m`, `h`...) và bổ sung đơn vị `ms` để không bắt nhầm chuỗi kiểu `12/12 giá` thành `12 g`.
 - **Bộ Benchmark 4 trục tự động (`scripts/unslop_bench.py` + `benchmarks/BENCHMARK.md`):**
@@ -51,10 +61,10 @@
   3. Kiểm định Fact-Preservation Guard (10/10 = 100%).
   4. Đo tốc độ & Zero-Leak của `unslop learn` trên 100 bài viết mẫu (~43 ms, 0 leak).
   - Tự sinh cặp biểu đồ `assets/benchmark-dark.svg` & `assets/benchmark-light.svg` trực tiếp từ số liệu chạy thật.
-- **Giao diện GitHub Flagship & Quản trị repo chuyên nghiệp (AgentSea · MIT):**
+- **Giao diện GitHub Flagship & Quản trị repo chuyên nghiệp (AgentSea):**
   - Banner Hero adaptive `<picture>` (`assets/hero-dark.svg`, `assets/hero-light.svg`), Ghostty-style `assets/terminal-demo.svg`, và GitHub Social Preview OG Image `assets/social-preview.png` (`1280×640`).
   - Đầy đủ `.github/ISSUE_TEMPLATE/{bug_report,feature_request,new_slop_pattern,config}.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `CODE_OF_CONDUCT.md`.
-  - Thống nhất thương hiệu gọn sạch **AgentSea** (MIT License) và tích hợp cổng `unslop_bench.py` vào GitHub Actions CI.
+  - Thống nhất thương hiệu gọn sạch **AgentSea** và tích hợp cổng `unslop_bench.py` vào GitHub Actions CI.
 
 ## [5.1.0] — 2026-12-14
 ### Tập trung 1 nỗi đau: triệt tận gốc AI Slop cho mọi định dạng chữ gốc + Packaging Đa Agent Coding

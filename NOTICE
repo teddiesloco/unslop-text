@@ -1,15 +1,26 @@
 unslop-text
-Copyright (c) 2026 AgentSea
+Copyright 2026 AgentSea
 Repository: https://github.com/teddiesloco/unslop-text
-License: MIT (see LICENSE)
+License: Apache License, Version 2.0 (see LICENSE)
 
-Project Identity:
-- Built and maintained by AgentSea (https://github.com/teddiesloco/unslop-text).
-- Independent open-source project focused exclusively on eliminating AI slop in human-facing content
-  (posts, captions, video scripts, visual/carousel text, fanpages, salepages, emails, and documents).
+ATTRIBUTION NOTICE (Required under Apache License 2.0, Section 4(d)):
+This product includes software, rule engines, style archetypes, templates,
+and ContentBundle schemas developed by AgentSea (https://github.com/teddiesloco/unslop-text).
 
-Data & Privacy Commitment:
-- All style archetypes (AR-01..AR-10) in rules/archetypes.json are distilled exclusively as
-  anonymous quantitative metrics (word cadence, paragraph spacing, CV, emoji ceilings, and hook shapes).
-- Zero personal third-party handles, zero private account links, and zero raw copied quotes are shipped
-  in this repository (enforced by automated SHA-256 Zero-Leak verification in tests/).
+If you redistribute, fork, repackage, embed, or build derivative products/services
+from this software, you MUST:
+1. Retain a readable copy of this NOTICE file in your distribution, documentation,
+   or generated runtime attribution display (Apache-2.0 Section 4(d)).
+2. Clearly state any modifications you made to the original files (Apache-2.0 Section 4(b)).
+3. Comply with TRADEMARKS.md: do NOT use the "AgentSea", "Unslop", or "unslop-text"
+   names, logos, or branding to claim official status or rebrand derivative products
+   as your own original brand without preserving origin attribution ("Built on unslop-text
+   by AgentSea").
+
+Originality & Zero-Leak Commitment:
+- All style archetypes (AR-01..AR-14), templates (TPL-01..TPL-25), Vietnamese dialect
+  profiles, and example samples in this repository are authored and distilled natively
+  by AgentSea exclusively as anonymous quantitative metrics and original AgentSea examples.
+- Zero third-party personal names, zero external account handles, zero private URLs,
+  and zero raw third-party quotes are shipped in this repository (enforced by automated
+  SHA-256 Zero-Leak verification in tests/).

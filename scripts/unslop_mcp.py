@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.0.0 (AgentSea).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -62,7 +62,7 @@ GENRE_ENUM = [
 DIALECT_ENUM = ["north", "central", "south", "neutral"]
 
 SERVER_INSTRUCTIONS = (
-    f"unslop-text v{core.VERSION} by {core.BRAND_NAME} (MIT License · {core.REPO_URL}). "
+    f"unslop-text v{core.VERSION} by {core.BRAND_NAME} (Apache-2.0 License · {core.REPO_URL}). "
     "Nền tảng gốc rễ Content Base chống AI slop toàn diện: 73+ luật, 10 thể loại (gồm micro_social nền màu FB), "
     "Living Persona phỏng vấn ngược & Edit-Diff, Phương ngữ 3 miền Bắc/Trung/Nam, Market Viral Research + 10 Concept Matrix, "
     "23 Template × 10 Mảng và hợp đồng ContentBundle v1 (Visualize Image Brief, Carousel Slides, Video Beats). "
@@ -460,7 +460,7 @@ def _star_card() -> dict[str, Any]:
         "project": "unslop-text",
         "version": core.VERSION,
         "author": core.BRAND_NAME,
-        "license": "MIT",
+        "license": "Apache-2.0",
         "repo": core.REPO_SLUG,
         "url": core.REPO_URL,
         "star_prompt": f"★ Thấy hữu ích? Tặng 1 sao cho unslop-text ({core.BRAND_NAME}): {core.REPO_URL}",

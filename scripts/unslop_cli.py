@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.0.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
 
 21 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -875,7 +875,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.0.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.1.0"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -954,7 +954,7 @@ def cmd_star(args: argparse.Namespace) -> int:
             "repo": core.REPO_SLUG,
             "url": core.REPO_URL,
             "author": core.BRAND_NAME,
-            "license": "MIT",
+            "license": "Apache-2.0",
             "gh_available": bool(shutil.which("gh")),
             "local_state": state,
             "star_command": f"gh api -X PUT user/starred/{core.REPO_SLUG}",
@@ -963,7 +963,7 @@ def cmd_star(args: argparse.Namespace) -> int:
             print(json.dumps(info, ensure_ascii=False, indent=2))
         else:
             print(f"Repo    : {core.REPO_URL}")
-            print(f"Tác giả : {core.BRAND_NAME} (MIT License)")
+            print(f"Tác giả : {core.BRAND_NAME} (Apache-2.0 License)")
             print(f"Trạng thái máy: starred={bool(state.get('starred'))} · dismissed={bool(state.get('star_prompt_dismissed'))}")
             print(f"Lệnh thả sao nhanh: gh api -X PUT user/starred/{core.REPO_SLUG}")
         return 0
@@ -1009,7 +1009,7 @@ def cmd_star(args: argparse.Namespace) -> int:
             "repo": core.REPO_SLUG,
             "url": core.REPO_URL,
             "author": core.BRAND_NAME,
-            "license": "MIT",
+            "license": "Apache-2.0",
             "gh_available": bool(gh_bin),
             "actions": {
                 "star_via_gh": "unslop star --yes",
@@ -1018,7 +1018,7 @@ def cmd_star(args: argparse.Namespace) -> int:
             },
         }, ensure_ascii=False, indent=2))
     else:
-        print(f"⭐ Ủng hộ dự án nguồn mở unslop-text ({core.BRAND_NAME} · MIT License)")
+        print(f"⭐ Ủng hộ dự án nguồn mở unslop-text ({core.BRAND_NAME} · Apache-2.0 License)")
         print(f"   Trang GitHub     : {core.REPO_URL}")
         if gh_bin:
             print("   Thả sao 1 lệnh   : unslop star --yes")
@@ -1031,7 +1031,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     checks: list[tuple[str, bool, str]] = []
     # 1. Core files exist
     required = [
-        "SKILL.md", "README.md", "LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml",
+        "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
         "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py",

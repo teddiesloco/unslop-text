@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v6.0.0 (AgentSea · MIT).
+cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -188,7 +188,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v6.0.0 (7-Dim + 10-Genre)
+    # 3. unslop-text v6.1.0 (7-Dim + 10-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -487,7 +487,7 @@ def render_benchmark_svg(data: dict[str, Any], theme: str = "dark") -> str:
   <text x="742" y="371" class="m" font-size="11" fill="{muted}">Ẩn danh {lrn['pii_tokens_redacted']} PII · 0 leak</text>
 
   <!-- Footer -->
-  <text x="32" y="416" class="m" font-size="10.5" fill="{muted}">Tái lập tại máy: python3 scripts/unslop_bench.py  ·  AgentSea (MIT License)</text>
+  <text x="32" y="416" class="m" font-size="10.5" fill="{muted}">Tái lập tại máy: python3 scripts/unslop_bench.py  ·  AgentSea (Apache-2.0 License)</text>
 </svg>
 """
 
@@ -503,7 +503,7 @@ def render_benchmark_markdown(data: dict[str, Any]) -> str:
         f"# Benchmark Đo Lường Thực Tế — `unslop-text v{data['version']}`",
         "",
         f"> Tự động sinh trực tiếp bởi `python3 scripts/unslop_bench.py` (không hardcode số liệu).  ",
-        f"> **Môi trường đo:** Python `{env['python']}` · `{env['system']}` · **0 external dependencies** · `{data['brand']}` (MIT)",
+        f"> **Môi trường đo:** Python `{env['python']}` · `{env['system']}` · **0 external dependencies** · `{data['brand']}` (Apache-2.0)",
         "",
         f"## 1. Độ chính xác & Chống phạt nhầm trên {data['eval_case_count']} ca × 10 thể loại",
         "",

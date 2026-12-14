@@ -1,11 +1,11 @@
 {
   "name": "unslop-text",
-  "version": "6.0.0",
-  "description": "Zero-dependency Vietnamese & English anti-slop content engine (CLI + 13-tool MCP server + Skill) for text, video scripts, captions, visual copy, fanpages & salepages.",
+  "version": "6.1.0",
+  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine (Apache-2.0 · 22 CLI + 26-tool MCP server + Skill) for text, FB background status, video scripts, captions, visual copy, fanpages & salepages.",
   "author": "AgentSea",
   "homepage": "https://github.com/teddiesloco/unslop-text",
   "repository": "https://github.com/teddiesloco/unslop-text",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "skills": ["./SKILL.md"],
   "mcpServers": {
     "unslop-text": {

@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unslop-text"
-version = "6.0.0"
-description = "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine: 73+ rules, 10 genres (incl. micro_social FB BG), Living Persona, Competitor Spy/Clone, 3-Region VN Dialects, Market Viral Research, 24 Templates, ContentBundle v1 (22 CLI + 26-tool MCP server)."
+version = "6.1.0"
+description = "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine (Apache-2.0): 73+ rules, 10 genres (incl. micro_social FB BG), Living Persona, Competitor Spy/Clone, 3-Region VN Dialects, Market Viral Research, 14 Archetypes (AR-01..AR-14), 25 Templates, ContentBundle v1 (22 CLI + 26-tool MCP server)."
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 authors = [
   { name = "AgentSea" },
@@ -16,7 +16,7 @@ keywords = ["anti-slop", "vietnamese", "copywriting", "video-script", "mcp", "cl
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",

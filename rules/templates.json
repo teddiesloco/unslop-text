@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.0.0",
-  "description": "Kho 24 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-24) gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 13 Archetypes (AR-01..AR-13), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, video & bài sâu.",
+  "schema_version": "6.1.0",
+  "description": "Kho 25 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-25) do AgentSea phát triển, gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 14 Archetypes (AR-01..AR-14), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, tư duy chuyên sâu gần gũi, video & bài sâu.",
   "domains": [
     {
       "id": "tech-ai-builder",
@@ -722,6 +722,39 @@
         "CẤM kết bằng 'Bạn nghĩ sao? Comment bên dưới nhé!'"
       ],
       "visual_pairing": "Thuần chữ cho bài ≥ 100 từ; hoặc 1 tấm ảnh mộc/visualize tối giản cho bài ngắn 15–60 từ."
+    },
+    {
+      "id": "TPL-25",
+      "name": "Bài Tư Duy Chuyên Sâu Gần Gũi — Đoạn Đầy Đặn + 1 Ẩn Dụ + Khái Niệm Đặt Tên (AgentSea Hybrid)",
+      "domain": "personal-brand-story",
+      "genre": "social",
+      "archetype": "AR-14",
+      "voice_code": "DS-11",
+      "target_words": [
+        280,
+        650
+      ],
+      "beats": [
+        "1. Mở bài (1 câu thoại thật, 1 cảnh vận hành cụ thể hoặc 1 nghịch lý thực địa): Vào thẳng trục vấn đề, không rào đón khái niệm.",
+        "2. Câu neo chuyển trục (4–10 từ, đứng tách dòng bằng dòng trống): Lật nhẹ sang tầng sự thật thứ 2 ('Thực tế ngoài đời khác hẳn.').",
+        "3. Khối lập luận đầy đặn 1 (35–58 từ, 2–4 câu liền mạch): Đưa 1 Ẩn dụ vật lý đời thường (cái bếp lửa, mặt đồng hồ, ngăn kéo bàn làm việc...) để giải thích cơ chế phức tạp bằng lời bình dân.",
+        "4. Khối lập luận đầy đặn 2 (35–58 từ): Đặt đúng 1 Khái niệm tên riêng gọn sắc (Named Concept) cho vấn đề đó và đối chiếu 2 cách làm thật kèm 1 chú thích nhẹ trong ngoặc đơn (...) nếu hợp.",
+        "5. Giá trị ứng dụng (Reward) & Giải áp cuối bài: Đưa 1 điểm người đọc mang về thử được ngay hôm nay, rồi khóa vòng nhẹ về hình ảnh mở đầu (0 hashtag, 0 em-dash, 0 dấu !, 0 câu hỏi mồi comment)."
+      ],
+      "required_facts": [
+        "1 tình huống/cảnh thực địa hoặc số liệu thật",
+        "1 ẩn dụ vật lý bình dân khớp thẳng cơ chế bài viết",
+        "1 khái niệm đặt tên gọn sắc (2–5 từ) do tác giả/AgentSea đúc kết",
+        "1 nguyên lý hoặc bước áp dụng thực tế cho người đọc"
+      ],
+      "avoid": [
+        "CẤM chặt vụn 1 câu 1 dòng rải dọc bài kiểu thơ AI",
+        "CẤM 0 hashtag, 0 em-dash (—), 0 dòng ALL CAPS, hạn chế tối đa dấu chấm than (!)",
+        "CẤM từ ngữ học thuật nặng nề, liên từ văn viết cứng ('tuy nhiên, bên cạnh đó, hơn nữa, do đó')",
+        "CẤM kết bài bằng câu hỏi xin tương tác ('Bạn thấy sao? Bình luận nhé!')"
+      ],
+      "visual_pairing": "Thuần chữ hoặc đúng 1 tấm ảnh minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám thể hiện duy nhất 1 ẩn dụ của bài (≥65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
+      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in gọi hỏi mình vì sao lắp tới bốn công cụ tự động mà cuối ngày vẫn ngồi trực tin nhắn tới 11 giờ đêm.\n\nNghe thì nghịch lý.\n\nNhưng mở quy trình của anh ra xem mới thấy rõ một thứ mà mình hay gọi là Cái Bẫy Nồi Tự Động. Mình mua cái nồi xịn về, đổ đủ thứ nguyên liệu chưa sơ chế vào rồi bấm nút, tưởng đâu rảnh tay đi uống cà phê, ai ngờ đứng canh còn mệt hơn lúc tự nấu (vì hễ sai một nhịp là hỏng luôn cả mẻ). Công cụ mới chỉ nhân tốc độ của cách làm cũ lên gấp mười lần, nên quy trình gốc đang rối thì tự động hóa chỉ làm nó rối nhanh hơn thôi...\n\nChỗ đáng sửa nằm ở tờ giấy A4 trước khi mở máy. Nếu một việc mà viết ra ba dòng người mới đọc còn chưa hiểu bước nào làm trước, bước nào kiểm sau, thì giao cho phần mềm chạy chỉ tốn tiền thuê thêm rắc rối. Làm gọn từng đầu việc thật tay trước, đo xem chỗ nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn công cụ vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa tắt bớt hai phần mềm thừa, giữ đúng một luồng báo giá gọn lại còn ba bước. Lần đầu tiên sau hai tháng, anh đóng máy lúc 7 giờ tối về ăn cơm với nhà."
     }
   ]
 }

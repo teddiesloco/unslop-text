@@ -1,6 +1,6 @@
 # Code of Conduct
 
-`unslop-text` (AgentSea · MIT) welcomes constructive contributions from writers, engineers, linguists, and AI tool builders.
+`unslop-text` (AgentSea · Apache-2.0) welcomes constructive contributions from writers, engineers, linguists, and AI tool builders.
 
 ## Standards
 - Focus feedback on concrete evidence, reproducible test cases, and clarity of prose.

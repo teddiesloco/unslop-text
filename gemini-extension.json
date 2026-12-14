@@ -1,10 +1,10 @@
 {
   "name": "unslop-text",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "author": "AgentSea",
   "repository": "https://github.com/teddiesloco/unslop-text",
-  "license": "MIT",
-  "description": "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual copy, fanpages & salepages: 7-dim SlopScore, 9 genres, 82 voices, 10 archetypes (AR-01..10), 5 publish gates, corpus learner & 13-tool MCP server.",
+  "license": "Apache-2.0",
+  "description": "Zero-dependency Vietnamese & English Content Base & Anti-Slop Engine (Apache-2.0): 73+ rules, 10 genres, 82 voices, 14 archetypes (AR-01..AR-14), 25 templates, Living Persona, Competitor Spy/Clone, 3-Region VN Dialects, ContentBundle v1 & 26-tool MCP server.",
   "mcpServers": {
     "unslop-text": {
       "command": "python3",

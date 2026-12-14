@@ -1,5 +1,5 @@
 {
-  "schema_version": "6.0.0",
+  "schema_version": "6.1.0",
   "description": "Bộ quy chuẩn ngôn ngữ và sắc thái 3 miền Việt Nam (Bắc · Trung · Nam · Trung Tính) có kỷ luật ngôn ngữ học: tự nhiên như người bản xứ nói ngoài đời, cấm trộn lẫn tiểu từ vùng miền vô duyên (DIALECT_MIX_CLASH) và cấm giả giọng lố/định kiến (DIALECT_CARICATURE_OVERLOAD).",
   "dialects": {
     "north": {

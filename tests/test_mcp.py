@@ -88,7 +88,7 @@ class TestUnslopMCP(unittest.TestCase):
             payload = json.loads(by_id[cid]["result"]["content"][0]["text"])
             self.assertIsInstance(payload, dict)
 
-        self.assertEqual(json.loads(by_id[14]["result"]["content"][0]["text"])["count"], 13)
+        self.assertEqual(json.loads(by_id[14]["result"]["content"][0]["text"])["count"], 14)
         self.assertEqual(json.loads(by_id[7]["result"]["content"][0]["text"])["verdict"], "IMPROVED")
         self.assertTrue(json.loads(by_id[8]["result"]["content"][0]["text"])["privacy"]["anonymized"])
         self.assertEqual(json.loads(by_id[17]["result"]["content"][0]["text"])["angle_count"], 5)

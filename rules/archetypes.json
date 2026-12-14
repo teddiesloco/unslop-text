@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.0.0",
-  "description": "13 Archetype văn phong, spacing, bố cục, hình ảnh, TMĐT, kịch bản nói, chữ trên ảnh, status nền màu & tâm tình gần gũi (AR-01..AR-13) chưng cất định lượng ẩn danh từ bài mẫu thực tế + đối chiếu chuẩn quốc tế (0 tên cá nhân bên thứ ba).",
+  "schema_version": "6.1.0",
+  "description": "14 Archetype văn phong, spacing, bố cục, hình ảnh, TMĐT, kịch bản nói, chữ trên ảnh, status nền màu, tâm tình gần gũi & tư duy chuyên sâu gần gũi (AR-01..AR-14) do AgentSea chưng cất định lượng ẩn danh hoàn toàn (0 tên cá nhân bên thứ ba).",
   "archetypes": [
     {
       "id": "AR-01",
@@ -472,6 +472,42 @@
       "visual_language": "80% bài sâu thuần chữ; ~20% bài siêu ngắn (10–30 từ) kèm đúng 1 tấm ảnh đời thường hoặc ảnh minh họa nhẹ có chiều sâu cảm xúc, cấm ảnh AI bóng nhựa.",
       "hook_pattern": "Mở thẳng bằng 1 quan sát vật lý đời thường (hoa có gai, ly cà phê đắng, 8h sáng uể oải) hoặc 1 mệnh đề ngắn gọn không rào đón.",
       "psychology_insight": "Kỹ thuật 'giải áp đạo lý': càng chạm tầng triết lý sâu càng giữ giọng điềm tĩnh, khiêm tốn (không dấu !, không hỏi mồi tương tác, kết buông nhẹ hoặc thả 1 câu tự trào duyên dáng) nên người đọc đón nhận như lời tâm tình của bạn thân và tự nguyện chia sẻ."
+    },
+    {
+      "id": "AR-14",
+      "name": "Tư duy Chuyên Sâu Gần Gũi — Đoạn Đầy Đặn + 1 Ẩn Dụ + Khái Niệm Đặt Tên (AgentSea Hybrid)",
+      "use_cases": [
+        "Bài phân tích tư duy, quản trị, vận hành, công nghệ và kinh doanh thực chiến có chiều sâu nhưng vẫn gần gũi dễ đọc",
+        "Bài Thought Leadership cho thương hiệu/founder muốn khác biệt hoàn toàn: không quá mỏng, không lên lớp hàn lâm",
+        "Bài dài 280–650 từ cần tỷ lệ Lưu (Save) & Chia sẻ (Share) cao kèm 1 tấm ảnh minh họa biên tập 4:5"
+      ],
+      "metrics_target": {
+        "median_words": [
+          280,
+          650
+        ],
+        "viral_sweet_spot_words": [
+          320,
+          580
+        ],
+        "avg_para_words": [
+          32,
+          56
+        ],
+        "avg_sentence_words": [
+          14,
+          22
+        ],
+        "cv_min": 0.45,
+        "block_sd_min": 11.0,
+        "double_newline_spacing": true,
+        "emoji_max": 0,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Kết hợp chiều sâu đoạn văn liền mạch với hơi thở gần gũi: các đoạn lập luận chính gom đầy đặn 35–58 từ (2–4 câu nối mạch bằng liên từ đời thường 'thì / khi / mà / nhưng / nếu / vì / nên'), tuyệt đối KHÔNG chặt vụn 1 câu 1 dòng kiểu AI; xen đúng 15–20% câu neo chuyển trục ngắn 4–10 từ đứng tách dòng bằng dòng trống (\\n\\n) ở điểm bẻ góc đắt giá. 0 hashtag, 0 em-dash (—), 0 dòng ALL CAPS, gần như 0 dấu '!'; dùng dấu '...' tạo khoảng thở và '(...)' chú thích hóm hỉnh bên lề; 0% kết bài bằng dấu hỏi mồi tương tác.",
+      "visual_language": "Thuần chữ hoặc đi kèm đúng 1 tấm ảnh minh họa màu nước/gouache biên tập trên giấy mỹ thuật gân nhám tỉ lệ 4:5 mang duy nhất 1 ẩn dụ thị giác khớp thẳng bài viết (>=65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng/website trên ảnh).",
+      "hook_pattern": "Mở thẳng bằng 1 cảnh thực địa, 1 câu thoại nghe thật hoặc 1 nghịch lý vận hành cụ thể — dẫn vào đúng 1 Ẩn dụ vật lý dễ hình dung và 1 Khái niệm đặt tên ngắn sắc (Named Concept) để người đọc nhớ mãi.",
+      "psychology_insight": "Gỡ hoàn toàn ranh giới giữa 'gần gũi dễ đọc' và 'chuyên sâu đáng nể': xương sống tư duy chặt chẽ, có khái niệm đặt tên và giá trị áp dụng ngay (reward cho người đọc), nhưng toàn bộ khẩu khí vẫn giữ sự điềm tĩnh, mộc mạc, ngang hàng và giải áp cuối bài như người trong nghề ngồi nói chuyện thẳng."
     }
   ]
 }

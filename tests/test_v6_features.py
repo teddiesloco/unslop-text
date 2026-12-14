@@ -308,6 +308,36 @@ class TestV6Features(unittest.TestCase):
         self.assertFalse(r_spy["result"]["isError"])
         self.assertFalse(json.loads(r_spy["result"]["content"][0]["text"])["persona_saved"])
 
+    def test_12_hybrid_deep_editorial_ar14_tpl25_and_watercolor_bundle(self) -> None:
+        arch = json.loads((ROOT / "rules" / "archetypes.json").read_text(encoding="utf-8"))
+        ar_ids = {a["id"] for a in arch["archetypes"]}
+        self.assertIn("AR-14", ar_ids)
+
+        tpls = json.loads((ROOT / "rules" / "templates.json").read_text(encoding="utf-8"))
+        t25 = [t for t in tpls["templates"] if t["id"] == "TPL-25"]
+        self.assertEqual(len(t25), 1)
+        sample = t25[0].get("agentsea_sample", "")
+        self.assertGreater(len(sample), 400)
+
+        gate = core.run_publish_gate(sample, genre="social", target_archetype="AR-14")
+        self.assertTrue(gate["passed"], msg=f"TPL-25 sample không qua cổng: {gate}")
+        self.assertLessEqual(gate["slop_score"], 15)
+
+        brief = research_mod.build_viral_research_brief("tự động hóa vận hành doanh nghiệp nhỏ", goal="authority")
+        concept_ids = [c["id"] for c in brief["recommended_concepts"]]
+        self.assertIn("deep_editorial_essay", concept_ids)
+
+        bundle = research_mod.build_content_bundle(
+            sample,
+            gate_result=gate,
+            visual_gate_fn=lambda tx: core.run_publish_gate(tx, genre="visual_text"),
+            topic="cái bẫy nồi tự động",
+            dialect="south",
+            visual_style="editorial_watercolor",
+        )
+        self.assertEqual(bundle["visualize_image_brief"]["concept_type"], "editorial_watercolor")
+        self.assertEqual(bundle["visualize_image_brief"]["aspect_ratio"], "4:5")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.0.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.1.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -222,7 +222,7 @@ def _as_list(val: Any) -> list[str]:
 
 
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
-    """Chuẩn hóa đối tượng Persona v6.0.0 với các giá trị mặc định sạch và an toàn."""
+    """Chuẩn hóa đối tượng Persona v6.1.0 với các giá trị mặc định sạch và an toàn."""
     resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
@@ -278,7 +278,7 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "slug": resolved_slug,
         "display_name": str(data.get("display_name") or resolved_slug).strip(),
         "role": str(data.get("role") or "").strip(),
@@ -406,7 +406,7 @@ def get_interview_step(
         selected = []
 
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "mode": m,
         "total_questions": len(eligible),
         "total_steps": total_steps,
@@ -522,7 +522,7 @@ def calibrate_persona_from_edit(
         saved_path = str(p)
 
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "slug": updated["slug"],
         "similarity_ratio": round(seq.ratio(), 3),
         "learned": {
@@ -622,7 +622,7 @@ def add_custom_tell(
     path = get_custom_tells_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"schema_version": "6.0.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"schema_version": "6.1.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
@@ -637,7 +637,7 @@ def remove_custom_tell(tell_id: str) -> dict[str, Any]:
     if removed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"schema_version": "6.0.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"schema_version": "6.1.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
@@ -942,7 +942,7 @@ def clone_persona_from_records(
         saved_path = str(fp)
 
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
@@ -979,7 +979,7 @@ def fetch_public_apify_facebook(
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.0.0"},
+        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.1.0"},
         method="POST",
     )
     try:
@@ -1107,7 +1107,7 @@ def spy_analyze_records(
 
     return {
         "schema": "unslop.spy_report.v1",
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "slug": cloned["slug"],
         "privacy": cloned["privacy"],
         "stylometry_blueprint": bp,

@@ -28,6 +28,8 @@ BLOCKED_TOKEN_HASHES = [
     "3d34b90b898105df",
     "40c6871f6077d4a9",
     "5383fd3a3ead4b97",
+    "58f2210d018bae46",
+    "5adb2758e382675e",
     "5bd882f7aaf2a26c",
     "5c28bac030379e01",
     "5ec216c3f7f63b79",
@@ -42,9 +44,11 @@ BLOCKED_TOKEN_HASHES = [
     "81b55ad0847e72cb",
     "8bd20d56d7153238",
     "8cfde6efdfc4ed5a",
+    "8d67a48e78605cd3",
     "8de85d6d6394dce9",
     "93df9a3498f52fc7",
     "96f554421c5ede59",
+    "a1eeb680aaac94dc",
     "a320a59e4317161e",
     "a4174086c3b0aa30",
     "a607df8cdb2f2b57",
@@ -54,11 +58,13 @@ BLOCKED_TOKEN_HASHES = [
     "b1e7c3e3753570a8",
     "b4fb1728207e6b49",
     "bec85a9ae24aa157",
+    "cc05db780805f23b",
     "d291e9e4808f208d",
     "d458eb0530617f73",
     "d5da674069f59968",
     "d87590699c4f6188",
     "e8a5557cd21e3beb",
+    "f6c356b395ad098c",
     "f81fbc4412163641"
 ]
 
@@ -150,13 +156,16 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         self.assertIn("full:", proc.stdout)
 
     def test_branding_license_and_plugin_manifests_consistent(self) -> None:
-        expected_version = "6.0.0"
-        for req_file in ("LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml"):
+        expected_version = "6.1.0"
+        for req_file in ("LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml"):
             p = ROOT / req_file
             self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")
             txt = p.read_text(encoding="utf-8")
             self.assertIn("AgentSea", txt)
-            self.assertIn("MIT", txt)
+            self.assertTrue(
+                ("Apache-2.0" in txt) or ("Apache License" in txt),
+                msg=f"{req_file} thiếu tuyên bố Apache-2.0",
+            )
 
         for asset in (
             "assets/hero-dark.svg",

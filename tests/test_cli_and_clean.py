@@ -87,7 +87,7 @@ class TestCLIAndClean(unittest.TestCase):
 
         r_alist = run_py(CLI, ["archetype", "list", "--json"])
         self.assertEqual(r_alist.returncode, 0)
-        self.assertEqual(len(json.loads(r_alist.stdout)), 13)
+        self.assertEqual(len(json.loads(r_alist.stdout)), 14)
 
         r_amatch = run_py(CLI, ["archetype", "match", "-", "--target-id", "AR-01", "--json"], stdin_text="\"Cloudflare $5/tháng.\"\n\nTới lúc nhận bill $730 vì quên 1 cái index.")
         self.assertEqual(r_amatch.returncode, 0)
@@ -156,11 +156,11 @@ class TestCLIAndClean(unittest.TestCase):
             self.assertEqual(r_star.returncode, 0)
             st = json.loads(r_star.stdout)
             self.assertEqual(st["repo"], "teddiesloco/unslop-text")
-            self.assertEqual(st["license"], "MIT")
+            self.assertEqual(st["license"], "Apache-2.0")
 
             r_tlist = run_py(CLI, ["template", "list", "--json"])
             self.assertEqual(r_tlist.returncode, 0)
-            self.assertEqual(json.loads(r_tlist.stdout)["count"], 24)
+            self.assertEqual(json.loads(r_tlist.stdout)["count"], 25)
 
             r_tcmp = run_py(CLI, ["template", "compose", "--topic", "Kiểm sổ quỹ 18 phút", "--facts", "12 người;4 tiếng xuống 18 phút", "--json"])
             self.assertEqual(r_tcmp.returncode, 0)

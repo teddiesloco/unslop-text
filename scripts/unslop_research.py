@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
-Ảnh Visualize + Caption · Dài · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.0.0 (AgentSea · MIT · zero-dependency).
+Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
+cho unslop-text v6.1.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
@@ -144,6 +144,19 @@ CONCEPT_CATALOG: list[dict[str, Any]] = [
         "viral_mechanic": "125 ký tự đầu khóa thẳng nỗi đau/bằng chứng trước nút Xem thêm; 1 mục tiêu duy nhất mỗi tin.",
         "visual_spec": "Ảnh sản phẩm/kết quả thực tế hoặc khung Before/After sạch, 0 từ vi phạm chính sách quảng cáo.",
     },
+    {
+        "id": "deep_editorial_essay",
+        "name": "Bài Tư Duy Chuyên Sâu Gần Gũi — Đoạn Đầy Đặn + 1 Ẩn Dụ + Khái Niệm Đặt Tên (280–650 từ)",
+        "length_bucket": "long_deep",
+        "word_range": [280, 650],
+        "genre": "social",
+        "archetype": "AR-14",
+        "template_id": "TPL-25",
+        "needs_image": True,
+        "when_to_use": "Khi muốn viết bài chuyên sâu có chiều sâu tư duy và tỷ lệ Save/Share cao mà vẫn giữ giọng gần gũi, mộc mạc, ngang hàng — không mỏng như status lướt, không khô cứng kiểu giáo trình.",
+        "viral_mechanic": "Đoạn lập luận đầy đặn 35–58 từ xen câu neo chuyển trục ≤10 từ + 1 Ẩn dụ đời thường + 1 Khái niệm đặt tên gọn sắc + 0 hashtag/0 dấu !/giải áp cuối bài.",
+        "visual_spec": "Thuần chữ hoặc đúng 1 tấm minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám (1 ẩn dụ thị giác duy nhất, >=65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
+    },
 ]
 
 VIRAL_TRIGGERS_VN: list[dict[str, str]] = [
@@ -178,8 +191,8 @@ GOAL_TO_CONCEPTS: dict[str, list[str]] = {
     "viral_reach": ["fb_bg_oneliner", "visualize_image_caption", "newsjack_viral_take", "threads_micro_chain"],
     "comment_explosion": ["fb_bg_oneliner", "threads_micro_chain", "newsjack_viral_take", "group_seeding_gift"],
     "newsjack_trend": ["newsjack_viral_take", "fb_bg_oneliner", "visualize_image_caption", "reels_tiktok_video"],
-    "save_share": ["visualize_image_caption", "carousel_visual_story", "ecom_pnl_deep_dive", "group_seeding_gift"],
-    "authority": ["ecom_pnl_deep_dive", "story_scar_medium", "visualize_image_caption", "newsjack_viral_take"],
+    "save_share": ["visualize_image_caption", "deep_editorial_essay", "carousel_visual_story", "ecom_pnl_deep_dive"],
+    "authority": ["deep_editorial_essay", "ecom_pnl_deep_dive", "story_scar_medium", "visualize_image_caption"],
     "lead_conversion": ["group_seeding_gift", "zalo_ads_conversion", "visualize_image_caption", "story_scar_medium"],
     "short_video": ["reels_tiktok_video", "visualize_image_caption", "fb_bg_oneliner"],
 }
@@ -214,7 +227,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -290,7 +303,7 @@ def build_viral_research_brief(
     elif pref in {"visual", "image", "visualize"}:
         pick_ids = ["visualize_image_caption", "carousel_visual_story", "fb_bg_oneliner"]
     elif pref in {"long", "deep"}:
-        pick_ids = ["ecom_pnl_deep_dive", "newsjack_viral_take", "visualize_image_caption"]
+        pick_ids = ["deep_editorial_essay", "ecom_pnl_deep_dive", "visualize_image_caption"]
     else:
         pick_ids = GOAL_TO_CONCEPTS[g][:3]
         # Đảm bảo luôn có ít nhất 1 phương án ngắn/nền màu và 1 phương án có visualize image nếu chế độ auto
@@ -337,7 +350,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -417,6 +430,12 @@ def _choose_visual_concept(text: str, visual_style: str | None = None) -> dict[s
             "aspect_ratio": "4:5",
             "layout": "1 bức ảnh chụp biên tập tự nhiên (ánh sáng thực, bối cảnh đời thật tại Việt Nam/văn phòng/xưởng/bàn làm việc) với vùng trống sạch phía trên để đặt hoặc bỏ chữ.",
             "prompt_style": "Authentic documentary editorial photography, natural window daylight, realistic Vietnamese workspace or daily life scene, shot on 35mm film lens with subtle depth of field, clean upper negative space, candid unposed atmosphere, zero overly smooth AI skin, zero neon cyberpunk lighting, no text overlay",
+        },
+        "editorial_watercolor": {
+            "concept_type": "editorial_watercolor",
+            "aspect_ratio": "4:5",
+            "layout": "1 bức minh họa màu nước/gouache biên tập trên giấy mỹ thuật gân nhám (bảng màu trầm ấm: xanh chàm, đất nung, kem giấy), duy nhất 1 ẩn dụ thị giác khớp thẳng bài viết, >=65% khoảng trắng phía trên để đặt tiêu đề serif tối giản; tuyệt đối 0 website, 0 khung nút bán hàng.",
+            "prompt_style": "Minimalist editorial watercolor and gouache illustration on textured warm fine-art paper, muted indigo and terracotta earth tones, single poetic physical metaphor centered cleanly, generous 65% negative space at top for serif typography overlay, timeless book-cover aesthetic, matte organic brushstrokes, zero glossy 3D plastic, zero neon purple gradients, no embedded text",
         },
     }
     return specs.get(st, specs["editorial_photo_metaphor"])
@@ -539,7 +558,7 @@ def build_content_bundle(
     p = persona or {}
     return {
         "schema": "unslop.content_bundle.v1",
-        "schema_version": "6.0.0",
+        "schema_version": "6.1.0",
         "topic": topic or headline,
         "dialect": dialect,
         "persona_slug": p.get("slug") if p else None,

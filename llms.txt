@@ -1,13 +1,13 @@
-# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v6.0.0)
+# unslop-text — Zero-Dependency Anti-Slop & Fullstack Content Base Engine (v6.1.0)
 
-> Eliminate AI slop at the source and lock authentic human voice across Vietnamese and English content: 73+ quantitative rules across 7 dimensions, 10 genre profiles (including `micro_social` for Facebook colored-background status & Threads, `script` video & `visual_text`), Living Persona & Adaptive Onboarding Interview (quick 6Q / deep 15Q + Protect-List Seam + Edit-Diff Calibration), 3-Region Vietnamese Dialects (`north` / `central` / `south` / `neutral` with `DIALECT_MIX_CLASH` & `DIALECT_CARICATURE_OVERLOAD`), Market Viral Research & 10-Concept Matrix, 82 voices, 13 archetypes (`AR-01..AR-13`), 24 templates × 10 domains (`TPL-01..TPL-24`), 5 publish gates + 3 Red Zones, anonymous corpus learning (`unslop learn`), fact-preserving diff (`unslop compare`), Living Slop Tells (`unslop tell`), ContentBundle v1 JSON contract (`unslop bundle`), 22 CLI commands & 26-tool MCP server (`--public-safe` with 23 pure in-memory tools), including `unslop spy` & `unslop persona clone` for competitor/creator stylometry teardown.
+> Eliminate AI slop at the source and lock authentic human voice across Vietnamese and English content: 73+ quantitative rules across 7 dimensions, 10 genre profiles (including `micro_social` for Facebook colored-background status & Threads, `script` video & `visual_text`), Living Persona & Adaptive Onboarding Interview (quick 6Q / deep 15Q + Protect-List Seam + Edit-Diff Calibration), 3-Region Vietnamese Dialects (`north` / `central` / `south` / `neutral` with `DIALECT_MIX_CLASH` & `DIALECT_CARICATURE_OVERLOAD`), Market Viral Research & 11-Concept Matrix, 82 voices, 14 archetypes (`AR-01..AR-14`, including AgentSea Hybrid Deep Editorial), 25 templates × 10 domains (`TPL-01..TPL-25`), 5 publish gates + 3 Red Zones, anonymous corpus learning (`unslop learn`), fact-preserving diff (`unslop compare`), Living Slop Tells (`unslop tell`), ContentBundle v1 JSON contract (`unslop bundle`), 22 CLI commands & 26-tool MCP server (`--public-safe` with 23 pure in-memory tools), including `unslop spy` & `unslop persona clone` for competitor/creator stylometry teardown.
 
 ## Canonical Entity & Branding
 
-- Project: unslop-text (v6.0.0)
+- Project: unslop-text (v6.1.0)
 - Organization: AgentSea
 - Repository: https://github.com/teddiesloco/unslop-text
-- License: MIT
+- License: Apache-2.0 (see LICENSE, NOTICE, and TRADEMARKS.md)
 - Dependencies: Zero external runtime dependencies (Python 3.10+ stdlib only)
 
 ## Measured Benchmarks (Reproducible via `python3 scripts/unslop_bench.py`)

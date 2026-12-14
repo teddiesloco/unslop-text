@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.0.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.0.0: 73 luật định lượng 7 chiều + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "6.1.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.1.0 (AgentSea · Apache-2.0): 73 luật định lượng 7 chiều + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
