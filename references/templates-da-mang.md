@@ -1,24 +1,24 @@
-# Kho 12 Template Thực Chiến Đa Mảng (`TPL-01`..`TPL-12`)
+# Kho 14 Template Thực Chiến Đa Mảng (`TPL-01`..`TPL-14`)
 
 Chống AI slop không chỉ là xóa từ cấm — điều quan trọng hơn là **từ cùng 1 chủ đề, viết ra được các bài thực chiến sắc bén theo đúng kênh, đúng mảng và đúng tâm lý người đọc**.
 
 Tra cứu & sinh dàn ý đa góc tức thì bằng CLI hoặc MCP:
 
 ```bash
-# Liệt kê toàn bộ 12 template theo 6 mảng
+# Liệt kê toàn bộ 14 template theo 7 mảng
 unslop template list
-unslop template list --domain business-sme-ops
+unslop template list --domain ecom-ops-commerce
 
 # Xem chi tiết khung nhịp của 1 template
-unslop template show TPL-06
+unslop template show TPL-13
 
-# Từ 1 chủ đề → sinh trọn bộ khung viết đa góc (FB + Tư duy + Reels + Carousel + Sales)
-unslop template compose --topic "Đối chiếu sổ quỹ xưởng từ 4 tiếng xuống 18 phút" \
-  --templates TPL-01,TPL-03,TPL-06,TPL-11,TPL-12 \
-  --facts "xưởng 12 người, 3 ngân hàng, bỏ 3 cột trùng trong Excel, chốt lúc 17h30"
+# Từ 1 chủ đề → sinh trọn bộ khung viết đa góc (FB + TMĐT P&L + Reels + Carousel + Sales)
+unslop template compose --topic "Bài toán biên lãi 8% và phí sàn tăng quý tới" \
+  --templates TPL-13,TPL-14,TPL-06,TPL-11,TPL-12 \
+  --facts "biên lãi 8%, phí sàn tăng 2.5%, vốn đọng kho 45 ngày, rút 15 triệu/tháng chi phí vận hành"
 ```
 
-## Bản đồ 6 Mảng × 12 Template
+## Bản đồ 7 Mảng × 14 Template
 
 | Mã | Tên Template | Mảng (`--domain`) | `--genre` | Khuôn | Giọng | Độ dài khuyến nghị |
 |---|---|---|---|---|---|---|
@@ -34,5 +34,7 @@ unslop template compose --topic "Đối chiếu sổ quỹ xưởng từ 4 tiế
 | `TPL-10` | Chuỗi Email / Tin nhắn Zalo 70/30 | `sales-offer-conversion` | `sales` | `AR-05` | `CN-12` | 80–240 từ |
 | `TPL-11` | Kịch bản Reels / Shorts / TikTok 45s | `video-reels-script` | `script` | `AR-09` | `DS-11` | 95–165 từ (~45s) |
 | `TPL-12` | Bộ 4–5 Thẻ Carousel / Static Card | `visual-carousel-card` | `visual_text` | `AR-10` | `CN-08` | 45–150 từ |
+| `TPL-13` | Phân tích Biên Lãi P&L, Chính Sách Sàn & Vận Hành TMĐT | `ecom-ops-commerce` | `social` | `AR-11` | `DN-01` | 180–520 từ |
+| `TPL-14` | Case Vận Hành Thực Tế → Soft-CTA Hài Khô Không Mùi Bán Hàng | `ecom-ops-commerce` | `social` | `AR-11` | `DN-04` | 140–340 từ |
 
 Xem bộ mẫu thực chiến hoàn chỉnh từ **cùng 1 chủ đề → 5 phiên bản khác nhau (đều đạt 5/5 cổng xuất bản & SlopScore ≤ 10)** tại `references/vi-du-1-chu-de-5-goc.md`.

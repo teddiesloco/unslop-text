@@ -1,5 +1,18 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [5.5.0] — 2026-12-14
+### Bổ sung DNA Thực chiến TMĐT (`AR-11` + mảng `ecom-ops-commerce` với `TPL-13`, `TPL-14`) & Lớp Nền Chữ Gốc (Text-First Foundation)
+- **Khuôn viết mới `AR-11` (`rules/archetypes.json` + `references/khuon-viet-va-spacing.md`):** Chưng cất định lượng ẩn danh 100% từ 108 bài viết thực chiến ngành TMĐT/vận hành sàn (`28.768` từ, nâng tổng bộ mẫu lên **657 bài thật**): 0 emoji tuyệt đối (`100%` tập mẫu), tiêu đề nén 2–10 từ chữ thường chuẩn câu (lượt chia sẻ gấp `3,5×`), 77% bài TOP 20% thuần chữ vượt trội về chia sẻ (`6,88×` tương tác tổng), nhịp câu linh hoạt `CV >= 0,43` / `bSD >= 12` và chốt Soft-CTA hài khô không mùi bán hàng.
+- **Mảng thứ 7 `ecom-ops-commerce` + 2 Template thực chiến (`TPL-13` & `TPL-14` trong `rules/templates.json`):** Phân tích biên lãi P&L / chính sách sàn (`TPL-13`) và Case vận hành thực tế kèm Soft-CTA hài khô (`TPL-14`), nâng kho mẫu lên **14 Template × 7 Mảng**.
+- **Cổng Zero-Leak nâng cấp (`tests/test_sanitize_and_integrity.py`):** Mở rộng lên 46 mã băm SHA-256 ngăn tuyệt đối rò rỉ tên cá nhân/tài khoản/thương hiệu nguồn mẫu vào bản public.
+- **Kiến trúc Text-First Foundation Layer (`README.md`) & `unslop doctor` động:** Chuẩn hóa vai trò lớp nền chữ cho các plugin/MCP/CLI tuyến sau (ảnh visual, carousel, video) và tự động nhận diện số khuôn/mảng trong `unslop doctor`.
+- **Khắc phục toàn diện sau kiểm định độc lập (Engine Correctness & Channel Compatibility):**
+  - Chặn tuyệt đối văn bản rỗng / chỉ có khoảng trắng / thẻ màu rỗng (`EMPTY_CONTENT`) trên đủ **9/9 thể loại** ở `run_publish_gate()`.
+  - Khắc phục triệt để độ bảo toàn `RULE_PREFILTERS` (chuẩn hóa khoảng trắng `\s+ -> ' '`, loại bỏ khoảng trắng thừa trước dấu câu, bỏ qua prefilter trên ký tự Unicode casefold đặc biệt) kèm bài kiểm vi sai `ON vs OFF` tự động.
+  - Nâng cấp **Fact-Preservation Guard** (`unslop compare`) phát hiện thêm **đảo chủ thể số liệu cục bộ** (`swapped_context_facts`, vd `"A tăng 27%, B tăng 40%"` → `"A tăng 40%, B tăng 27%"`) và sai lệch số lần xuất hiện (`count_mismatches`).
+  - Giới hạn Cổng 3 (Mở bài 3 giây) vào đúng vùng mở đầu, miễn phạt lời thoại trích dẫn trực tiếp trong thân bài, tinh chỉnh `SYN_CONTRASTIVE_REFRAME_2026` bắt thêm mẫu *"Câu hỏi không phải là X. Câu hỏi là Y."*, khóa trần làm tròn xuống `<= 35%` kèm `score_breakdown` minh bạch.
+  - Hỗ trợ bóc thẻ màu Zalo (`[cam]/[do]/[xanh]`) khi đo ALL CAPS, miễn phạt sai khung báo cáo Telegram Bento (`> •`) ở `general`/`technical`, và chuẩn hóa thông báo `ValueError` khi DOCX hỏng XML.
+
 ## [5.4.0] — 2026-12-14
 ### Chặt tận gốc AI Slop Thế hệ 2 (2026) + Sửa pha loãng điểm bài dài + Bảo mật MCP `--public-safe`
 - **70 luật định lượng + bộ lọc Slop Thế hệ 2 (`rules/rules.json` + `scripts/unslop_core.py`):** bắt sống các mẫu AI thế hệ mới: `FMT_HEADING_ALLCAPS_SOCIAL` (dòng mở/tiêu đề Facebook viết HOA toàn bộ), `A7_RHETORICAL_TITLE_HOOK` (câu hỏi tu từ rỗng kiểu *"Vậy con người sẽ làm gì?"*), `SYN_CONTRASTIVE_REFRAME_2026` (khuôn tương phản xuyên câu *"Không nằm ở X. Nó nằm ở Y"*), `SYN_LEGAL_DISCLAIMER_AI` (rào đón pháp chế trong bài social/sales), `LEX_IMAGINE_OPENER` (*"Giờ hãy thử tưởng tượng"*), và `FMT_RAW_URL_IN_SOCIAL_BODY` (nhét khối URL nguồn dài vào thân bài Facebook).

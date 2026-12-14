@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unslop-text"
-version = "5.4.0"
+version = "5.5.0"
 description = "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual copy, fanpages & salepages (CLI + 13-tool MCP server)."
 readme = "README.md"
 license = { text = "MIT" }

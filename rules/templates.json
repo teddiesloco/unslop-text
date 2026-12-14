@@ -2,12 +2,34 @@
   "schema_version": "5.2.0",
   "description": "Kho 12 Template thực chiến chia theo 6 mảng nội dung (TPL-01..TPL-12) gắn trực tiếp với 9 genres & 10 Archetypes (AR-01..AR-10) để từ 1 chủ đề viết ra nhiều bài sắc bén đạt 5/5 cổng xuất bản.",
   "domains": [
-    { "id": "tech-ai-builder", "name": "Công nghệ, AI Agent, SaaS & Tự động hóa" },
-    { "id": "business-sme-ops", "name": "Kinh doanh, Chủ xưởng/SME, Vận hành & Tài chính" },
-    { "id": "personal-brand-story", "name": "Nhân hiệu chuyên gia, Tự sự & Tư duy bản sắc" },
-    { "id": "sales-offer-conversion", "name": "Bán hàng, Salepage, Offer, Email & Zalo chuyển đổi" },
-    { "id": "video-reels-script", "name": "Kịch bản Video ngắn, Reels, Shorts & Voiceover" },
-    { "id": "visual-carousel-card", "name": "Chữ trên Ảnh, Carousel Slide, Static Card & Thumbnail" }
+    {
+      "id": "tech-ai-builder",
+      "name": "Công nghệ, AI Agent, SaaS & Tự động hóa"
+    },
+    {
+      "id": "business-sme-ops",
+      "name": "Kinh doanh, Chủ xưởng/SME, Vận hành & Tài chính"
+    },
+    {
+      "id": "personal-brand-story",
+      "name": "Nhân hiệu chuyên gia, Tự sự & Tư duy bản sắc"
+    },
+    {
+      "id": "sales-offer-conversion",
+      "name": "Bán hàng, Salepage, Offer, Email & Zalo chuyển đổi"
+    },
+    {
+      "id": "video-reels-script",
+      "name": "Kịch bản Video ngắn, Reels, Shorts & Voiceover"
+    },
+    {
+      "id": "visual-carousel-card",
+      "name": "Chữ trên Ảnh, Carousel Slide, Static Card & Thumbnail"
+    },
+    {
+      "id": "ecom-ops-commerce",
+      "name": "Thương mại điện tử (TMĐT), Sàn, Biên lãi P&L & Vận hành Shop"
+    }
   ],
   "templates": [
     {
@@ -17,7 +39,10 @@
       "genre": "social",
       "archetype": "AR-01",
       "voice_code": "DS-10",
-      "target_words": [150, 380],
+      "target_words": [
+        150,
+        380
+      ],
       "beats": [
         "1. Trích 1 niềm tin phổ biến trong ngoặc kép (1 dòng ngắn).",
         "2. Lật ngược ngay dòng 2 bằng con số thiệt hại, lỗi thật hoặc hóa đơn thật vừa gặp.",
@@ -25,8 +50,16 @@
         "4. Chia sẻ cách vá cụ thể (thời gian làm thật, thông số trước/sau).",
         "5. Kết bằng 1 bước kiểm tra người đọc làm được trong 5 phút (không hỏi xã giao '?')."
       ],
-      "required_facts": ["1 con số thiệt hại/độ trễ/chi phí thật", "1 nguyên nhân kỹ thuật cụ thể", "1 kết quả sau khi sửa"],
-      "avoid": ["Không mở bằng 'Trong kỷ nguyên AI'", "Không dùng 'giải pháp toàn diện'", "Không chèn link ở thân bài FB"],
+      "required_facts": [
+        "1 con số thiệt hại/độ trễ/chi phí thật",
+        "1 nguyên nhân kỹ thuật cụ thể",
+        "1 kết quả sau khi sửa"
+      ],
+      "avoid": [
+        "Không mở bằng 'Trong kỷ nguyên AI'",
+        "Không dùng 'giải pháp toàn diện'",
+        "Không chèn link ở thân bài FB"
+      ],
       "visual_pairing": "Ảnh chụp màn hình terminal/log/hóa đơn thật có highlight đúng 1–2 dòng đắt nhất."
     },
     {
@@ -36,15 +69,25 @@
       "genre": "social",
       "archetype": "AR-02",
       "voice_code": "KT-05",
-      "target_words": [60, 260],
+      "target_words": [
+        60,
+        260
+      ],
       "beats": [
         "1. Tiêu đề định danh thẳng bảng so sánh/công cụ người đọc cần lưu về tra cứu.",
         "2. 3–5 dòng thông số đo thật (đơn vị chính xác, không tính từ tâng bốc).",
         "3. Ngăn cách bằng dòng trống rõ; chỉ rõ trường hợp nào dùng phương án A, trường hợp nào dùng B.",
         "4. Dòng chốt nêu giới hạn thực tế hoặc chi phí thật."
       ],
-      "required_facts": ["Ít nhất 3 chỉ số đo thật có đơn vị", "Môi trường hoặc điều kiện đo"],
-      "avoid": ["0 cảm thán phóng đại", "Emoji ≤ 1", "Không viết bộ ba tính từ cân xứng"],
+      "required_facts": [
+        "Ít nhất 3 chỉ số đo thật có đơn vị",
+        "Môi trường hoặc điều kiện đo"
+      ],
+      "avoid": [
+        "0 cảm thán phóng đại",
+        "Emoji ≤ 1",
+        "Không viết bộ ba tính từ cân xứng"
+      ],
       "visual_pairing": "Sơ đồ kiến trúc 3 tầng hoặc ảnh bảng benchmark rõ nét, nền tối/sáng sạch, 0 trang trí màu mè."
     },
     {
@@ -54,15 +97,24 @@
       "genre": "social",
       "archetype": "AR-03",
       "voice_code": "DS-11",
-      "target_words": [85, 190],
+      "target_words": [
+        85,
+        190
+      ],
       "beats": [
         "1. Mở bằng 1 câu tự soi chiếu ngắn (4–9 từ) đứng riêng một dòng.",
         "2. 3–4 cụm nhịp đôi cách nhau bằng dòng trống: mỗi cụm tả 1 tình huống đời thật cụ thể (có mốc giờ, hành động nhỏ).",
         "3. Đối xứng bất ngờ giữa lúc trước (vội vã/xao động) và lúc này (tĩnh tại/gọn gàng).",
         "4. 1 câu chốt tĩnh 6–12 từ đọng lại, tuyệt đối 0 emoji, 0 CTA kêu gọi comment."
       ],
-      "required_facts": ["Ít nhất 2 chi tiết đời thường cụ thể (giờ giấc, không gian, hành động quay phim được)"],
-      "avoid": ["Tuyệt đối 0 emoji", "Không rao giảng đạo lý 'Đừng X mà Y'", "Không kết bằng dấu hỏi xin tương tác"],
+      "required_facts": [
+        "Ít nhất 2 chi tiết đời thường cụ thể (giờ giấc, không gian, hành động quay phim được)"
+      ],
+      "avoid": [
+        "Tuyệt đối 0 emoji",
+        "Không rao giảng đạo lý 'Đừng X mà Y'",
+        "Không kết bằng dấu hỏi xin tương tác"
+      ],
       "visual_pairing": "Thuần chữ 100%, hoặc sơ đồ 2 cột nền #f2f2f2 >70% khoảng trắng, hoặc ảnh điện ảnh mộc 0 chữ đè."
     },
     {
@@ -72,7 +124,10 @@
       "genre": "social",
       "archetype": "AR-04",
       "voice_code": "DS-11",
-      "target_words": [420, 1400],
+      "target_words": [
+        420,
+        1400
+      ],
       "beats": [
         "1. HOOK: Mở thẳng bằng 1 mốc giờ/hành động có chi tiết giác quan (mùi, ánh sáng, âm thanh, con số).",
         "2. PREMISE: 2–3 đoạn bối cảnh thật ai làm cùng, đang vướng gì.",
@@ -81,8 +136,15 @@
         "5. REWARD: Đúc kết đúng 1 bài học sắc nét (1–2 câu).",
         "6. CONCLUSION: 1 bước thử nhỏ ≤ 10 phút cho người đọc."
       ],
-      "required_facts": ["Mốc thời gian/địa điểm thật", "Chi tiết giác quan thật", "1 sai lầm/trả giá thật"],
-      "avoid": ["Không chặt vụn thành bro-poetry", "Không dùng 'hành trình', 'đam mê', 'bài học quý giá'"],
+      "required_facts": [
+        "Mốc thời gian/địa điểm thật",
+        "Chi tiết giác quan thật",
+        "1 sai lầm/trả giá thật"
+      ],
+      "avoid": [
+        "Không chặt vụn thành bro-poetry",
+        "Không dùng 'hành trình', 'đam mê', 'bài học quý giá'"
+      ],
       "visual_pairing": "Ảnh mộc tự chụp bằng điện thoại ngoài đời thật, không filter bóng lộn, không đè chữ."
     },
     {
@@ -92,14 +154,24 @@
       "genre": "social",
       "archetype": "AR-05",
       "voice_code": "DN-04",
-      "target_words": [70, 260],
+      "target_words": [
+        70,
+        260
+      ],
       "beats": [
         "1. 1 câu mở gọi thẳng ngộ nhận tốn tiền/thời gian nhất của nhóm khách hàng.",
         "2. 3 điểm thực chiến ngắn (mỗi điểm 18–26 từ, cách dòng trống rõ ràng, kèm số liệu cụ thể).",
         "3. 1 câu chốt dứt khoát đổi góc nhìn vận hành."
       ],
-      "required_facts": ["Mốc thời gian/chi phí bị lãng phí", "3 hành động đo đếm được"],
-      "avoid": ["Không viết câu >25 từ nối tiếp đều nhịp", "Không dùng 'tối ưu hóa toàn diện'", "Emoji ≤ 1"],
+      "required_facts": [
+        "Mốc thời gian/chi phí bị lãng phí",
+        "3 hành động đo đếm được"
+      ],
+      "avoid": [
+        "Không viết câu >25 từ nối tiếp đều nhịp",
+        "Không dùng 'tối ưu hóa toàn diện'",
+        "Emoji ≤ 1"
+      ],
       "visual_pairing": "Thuần chữ 100% hoặc ảnh Proof-of-Work (lịch làm việc/bảng KPI thật)."
     },
     {
@@ -109,15 +181,26 @@
       "genre": "social",
       "archetype": "AR-06",
       "voice_code": "DN-01",
-      "target_words": [120, 360],
+      "target_words": [
+        120,
+        360
+      ],
       "beats": [
         "1. Câu 1 chẩn đoán thẳng 1 vấn đề nóng trong vận hành/thuế/dòng tiền/nhân sự đang làm chủ DN đau đầu.",
         "2. Bước lùi tách khỏi đám đông: chỉ ra nguyên nhân sâu hơn bề mặt ai cũng bỏ qua.",
         "3. 2–3 gạch đầu dòng thực địa (có con số nhân sự, giờ làm, biên lợi nhuận hoặc rủi ro thật).",
         "4. Chốt đối chiếu thời gian: '6 tháng trước làm cách cũ còn qua được, quý này thì không'."
       ],
-      "required_facts": ["Quy mô DN/xưởng cụ thể", "Con số vận hành/dòng tiền thật", "Mốc thời gian đối chiếu"],
-      "avoid": ["0% kết bằng dấu hỏi xin comment", "Không nói giọng chuyên gia dạy đời", "Không ảnh stock"],
+      "required_facts": [
+        "Quy mô DN/xưởng cụ thể",
+        "Con số vận hành/dòng tiền thật",
+        "Mốc thời gian đối chiếu"
+      ],
+      "avoid": [
+        "0% kết bằng dấu hỏi xin comment",
+        "Không nói giọng chuyên gia dạy đời",
+        "Không ảnh stock"
+      ],
       "visual_pairing": "Ưu tiên thuần chữ (70%+ bài top), hoặc ảnh hiện trường kho/xưởng/bàn làm việc thật."
     },
     {
@@ -127,15 +210,25 @@
       "genre": "social",
       "archetype": "AR-07",
       "voice_code": "DS-02",
-      "target_words": [130, 360],
+      "target_words": [
+        130,
+        360
+      ],
       "beats": [
         "1. Mô tả 1 thói quen ai cũng làm hàng ngày bằng góc nhìn vật lý trần trụi đến mức người đọc bật cười/giật mình.",
         "2. Kể 1 cảnh đối thoại hoặc tình huống đời thật (có lời nói trực tiếp trong ngoặc kép).",
         "3. Chỉ ra cái giá âm thầm của thói quen đó bằng 1 con số cộng dồn theo tháng/năm.",
         "4. Kết nhẹ, ngang hàng, như người bạn nói chuyện bên bàn cà phê."
       ],
-      "required_facts": ["1 cảnh đời thường có lời thoại/chi tiết vật lý", "1 phép tính cộng dồn thật"],
-      "avoid": ["Không lên lớp dạy đời", "Không emoji đầu dòng", "Không dùng 'không chỉ... mà còn'"],
+      "required_facts": [
+        "1 cảnh đời thường có lời thoại/chi tiết vật lý",
+        "1 phép tính cộng dồn thật"
+      ],
+      "avoid": [
+        "Không lên lớp dạy đời",
+        "Không emoji đầu dòng",
+        "Không dùng 'không chỉ... mà còn'"
+      ],
       "visual_pairing": "Ưu tiên thuần chữ 100% để câu chữ tự dẫn cảm xúc."
     },
     {
@@ -145,15 +238,25 @@
       "genre": "social",
       "archetype": "AR-08",
       "voice_code": "CN-08",
-      "target_words": [120, 380],
+      "target_words": [
+        120,
+        380
+      ],
       "beats": [
         "1. Nhận định dứt khoát 6–12 từ (nêu thẳng cơ hội/ngách cụ thể).",
         "2. Vấn đề thật của thị trường (có số liệu hoặc bằng chứng bình luận khách).",
         "3. Góc nhìn ngược & Lợi thế thực thi (tặng miễn phí trọn khung làm việc 3–4 bước).",
         "4. Bước hành động đầu tiên có thể thử ngay tuần này."
       ],
-      "required_facts": ["Tên ngách/nhóm khách cụ thể", "Quy trình 3–4 bước có đầu ra đo được"],
-      "avoid": ["0 emoji", "Không giấu nghề nửa vời rồi bắt 'inbox ngay'", "Không sáo ngữ marketing"],
+      "required_facts": [
+        "Tên ngách/nhóm khách cụ thể",
+        "Quy trình 3–4 bước có đầu ra đo được"
+      ],
+      "avoid": [
+        "0 emoji",
+        "Không giấu nghề nửa vời rồi bắt 'inbox ngay'",
+        "Không sáo ngữ marketing"
+      ],
       "visual_pairing": "Sơ đồ quy trình 1 trang hoặc ma trận 2×2 đơn sắc dễ lưu về."
     },
     {
@@ -163,7 +266,10 @@
       "genre": "sales",
       "archetype": "AR-06",
       "voice_code": "CN-11",
-      "target_words": [300, 1200],
+      "target_words": [
+        300,
+        1200
+      ],
       "beats": [
         "1. HERO: Đúng 1 ICP + 1 kết quả đo được + thời gian thật + loại trừ điều họ ghét.",
         "2. SOI GƯƠNG NỖI ĐAU: Tả nỗi đau lúc 2h sáng bằng nguyên văn ngôn ngữ khách (VoC).",
@@ -174,8 +280,16 @@
         "7. ĐẢO NGƯỢC RỦI RO & FAQ: Điều kiện hoàn tiền/bảo hành rõ bằng biên nhận (khóa Vùng Đỏ 1).",
         "8. 1 CTA DUY NHẤT: Rõ bước kế tiếp, giá thật, không FOMO ảo."
       ],
-      "required_facts": ["1 ICP duy nhất + nhóm loại trừ", "Giá/thời lượng/chính sách hoàn tiền thật", "Bằng chứng kiểm chứng được"],
-      "avoid": ["CẤM cam kết doanh thu/ra đơn 100% (Vùng Đỏ 1)", "CẤM 'giải pháp toàn diện', 'đẳng cấp', 'nhanh tay kẻo lỡ'", "CẤM gradient tím trên HTML"],
+      "required_facts": [
+        "1 ICP duy nhất + nhóm loại trừ",
+        "Giá/thời lượng/chính sách hoàn tiền thật",
+        "Bằng chứng kiểm chứng được"
+      ],
+      "avoid": [
+        "CẤM cam kết doanh thu/ra đơn 100% (Vùng Đỏ 1)",
+        "CẤM 'giải pháp toàn diện', 'đẳng cấp', 'nhanh tay kẻo lỡ'",
+        "CẤM gradient tím trên HTML"
+      ],
       "visual_pairing": "Ảnh sản phẩm/giao diện thật, bảng so sánh Trước/Sau rõ số đo, khoảng trắng rộng."
     },
     {
@@ -185,15 +299,25 @@
       "genre": "sales",
       "archetype": "AR-05",
       "voice_code": "CN-12",
-      "target_words": [80, 240],
+      "target_words": [
+        80,
+        240
+      ],
       "beats": [
         "1. Mở thẳng bằng 1 tình huống khách vừa gặp tuần này (không 'Kính gửi Quý khách hàng thân mến').",
         "2. 70% giá trị thật: 1 mẹo, 1 con số hoặc 1 đoạn kiểm tra dùng ngay không cần mua.",
         "3. 30% lời mời gọn: nếu muốn đỡ tự làm, nêu rõ sản phẩm, giá thật, cách đặt hoặc giờ hỗ trợ.",
         "4. Ký tên người thật, không thúc ép 'inbox ngay kẻo lỡ'."
       ],
-      "required_facts": ["1 chi tiết/mẹo dùng được ngay", "Giá hoặc điều kiện thật (nếu chào bán)"],
-      "avoid": ["Không dùng chỗ trống [Tên...]", "Không hứa hão", "Không bôi đậm rải rác giữa câu"],
+      "required_facts": [
+        "1 chi tiết/mẹo dùng được ngay",
+        "Giá hoặc điều kiện thật (nếu chào bán)"
+      ],
+      "avoid": [
+        "Không dùng chỗ trống [Tên...]",
+        "Không hứa hão",
+        "Không bôi đậm rải rác giữa câu"
+      ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 ảnh thật chụp sản phẩm/mẫu biểu đi kèm."
     },
     {
@@ -203,15 +327,25 @@
       "genre": "script",
       "archetype": "AR-09",
       "voice_code": "DS-11",
-      "target_words": [95, 165],
+      "target_words": [
+        95,
+        165
+      ],
       "beats": [
         "1. [0–3s HOOK]: ≤ 10 từ đánh thẳng cú bẻ niềm tin hoặc con số thiệt hại thật (CẤM 'Xin chào các bạn...').",
         "2. [3–15s BỐI CẢNH]: 2 nhịp nói ngắn kể lúc đầu đã làm gì và vì sao vẫn kẹt.",
         "3. [15–32s CÚ LẬT & BẰNG CHỨNG]: Chỉ đúng 1 chi tiết đã đổi + con số trước/sau đo được.",
         "4. [32–45s CHỐT & THỬ NGAY]: 1 bước kiểm tra người xem làm ngay sau khi tắt video (CẤM 'nhấn like share subscribe')."
       ],
-      "required_facts": ["1 con số trước/sau thật", "Thời lượng nói ~35–60 giây (95–165 từ TV)"],
-      "avoid": ["0 liên từ văn viết ('tuy nhiên', 'do đó', 'bên cạnh đó', 'hơn nữa')", "Không câu nào > 28 từ", "Không mở đầu YouTube cũ"],
+      "required_facts": [
+        "1 con số trước/sau thật",
+        "Thời lượng nói ~35–60 giây (95–165 từ TV)"
+      ],
+      "avoid": [
+        "0 liên từ văn viết ('tuy nhiên', 'do đó', 'bên cạnh đó', 'hơn nữa')",
+        "Không câu nào > 28 từ",
+        "Không mở đầu YouTube cũ"
+      ],
       "visual_pairing": "Quay cảnh thao tác/màn hình thật ở 1,5 giây đầu; phụ đề 4–6 từ/nhịp."
     },
     {
@@ -221,7 +355,10 @@
       "genre": "visual_text",
       "archetype": "AR-10",
       "voice_code": "CN-08",
-      "target_words": [45, 150],
+      "target_words": [
+        45,
+        150
+      ],
       "beats": [
         "Thẻ 1 (Bìa): Đúng 1 tiêu đề 4–10 từ đánh trúng nỗi đau + con số thật (không giải thích dài).",
         "Thẻ 2 (Thực trạng): 1 khối ≤ 28 từ chỉ ra chỗ đang rò rỉ thời gian/tiền.",
@@ -229,9 +366,77 @@
         "Thẻ 4 (Kết quả): 1 khối ≤ 28 từ so sánh Trước → Sau bằng số đo thật.",
         "Thẻ 5 (Chốt): 1 hành động cụ thể ≤ 20 từ để lưu lại áp dụng."
       ],
-      "required_facts": ["Tiêu đề bìa ≤ 10 từ", "Mỗi thẻ ≤ 35 từ", "Ít nhất 1 cặp số Trước → Sau"],
-      "avoid": ["CẤM chuỗi ALL CAPS ≥ 7 từ", "CẤM khung '/ ... /'", "CẤM khẩu hiệu 'Đừng X mà Y'"],
+      "required_facts": [
+        "Tiêu đề bìa ≤ 10 từ",
+        "Mỗi thẻ ≤ 35 từ",
+        "Ít nhất 1 cặp số Trước → Sau"
+      ],
+      "avoid": [
+        "CẤM chuỗi ALL CAPS ≥ 7 từ",
+        "CẤM khung '/ ... /'",
+        "CẤM khẩu hiệu 'Đừng X mà Y'"
+      ],
       "visual_pairing": "Nền sạch (giấy sáng #FAFAF8 hoặc Graphite #0C0E12), >65% khoảng trắng, 1 màu nhấn duy nhất."
+    },
+    {
+      "id": "TPL-13",
+      "name": "Phân tích Biên Lãi P&L, Chính Sách Sàn & Vận Hành TMĐT",
+      "domain": "ecom-ops-commerce",
+      "genre": "social",
+      "archetype": "AR-11",
+      "voice_code": "DN-01",
+      "target_words": [
+        180,
+        520
+      ],
+      "beats": [
+        "Dòng 1 (Tiêu đề nén 2–10 từ, chữ thường chuẩn câu): Gọi thẳng thế cục hoặc đòn giáng vào biên lãi/vận hành.",
+        "Khối 2 (Bối cảnh & con số thật): Nêu chính sách mới, chi phí sàn, thuế, hoàn đơn hoặc năng suất đội ngũ bằng số cụ thể.",
+        "Khối 3 (Bóc lớp P&L / gọng kìm chi phí): Chỉ rõ 2–3 điểm bào mòn tiền thật (biên lãi 5–10%, vốn đọng, kiểm định, lương cố định).",
+        "Khối 4 (Phân tầng sống còn): Nhóm nào dễ gãy vs nhóm nào trụ được nhờ nắm hàng, kênh hoặc quy trình tinh gọn.",
+        "Khối 5 (Chốt tỉnh táo — 0 dấu hỏi): Một nhận định lạnh hoặc bước tái cấu trúc cụ thể cho chu kỳ tới."
+      ],
+      "required_facts": [
+        "Ít nhất 2 con số thật về biên lãi, chi phí sàn, thuế, thời gian hoặc nhân sự",
+        "Bối cảnh thị trường/chính sách có mốc thời gian cụ thể",
+        "Góc nhìn người trực tiếp vận hành (không đứng ngoài bình luận chung chung)"
+      ],
+      "avoid": [
+        "CẤM emoji (0 emoji toàn bài)",
+        "CẤM tiêu đề ALL CAPS và câu hỏi tu từ sáo",
+        "CẤM nhét URL dài trong thân bài hay kêu gọi 'bạn nghĩ sao?'"
+      ],
+      "visual_pairing": "Ưu tiên thuần chữ (0 ảnh) để tập trung đọc sâu; chỉ đính kèm ảnh bảng tính P&L thật hoặc văn bản chính sách highlight 1–2 dòng nếu thật sự cần."
+    },
+    {
+      "id": "TPL-14",
+      "name": "Case Vận Hành Thực Tế → Soft-CTA Hài Khô Không Mùi Bán Hàng",
+      "domain": "ecom-ops-commerce",
+      "genre": "social",
+      "archetype": "AR-11",
+      "voice_code": "DN-04",
+      "target_words": [
+        140,
+        340
+      ],
+      "beats": [
+        "Dòng 1 (Tiêu đề 3–8 từ): Nêu thẳng bài toán đã triển khai thật (không giật tít khẩu hiệu).",
+        "Khối 2 (Khẳng định làm thật + kết luận ngắn): Đã chạy cho bao nhiêu shop/tháng, kết luận thẳng 'đáng thử' hay 'còn gợn chỗ nào'.",
+        "Khối 3 (So sánh bài toán tiền thật): Đặt chi phí cách cũ (thuê agency / tuyển người cố định / rủi ro hên xui) cạnh chi phí cách mới bằng số thật.",
+        "Khối 4 (Nêu giới hạn thật — chống mùi bán hàng): Chỉ rõ nhóm nào phù hợp, nhóm nào chưa nên làm.",
+        "Khối 5 (Soft-CTA hài khô 1 dòng): Mời trao đổi/xem demo/inbox bằng 1 câu gọn tỉnh, không hối thúc, không link rác."
+      ],
+      "required_facts": [
+        "Chi phí cụ thể của phương án cũ vs phương án triển khai",
+        "Thời gian chạy thử thực tế hoặc quy mô đơn/nhân sự",
+        "Ít nhất 1 giới hạn/điều kiện áp dụng trung thực"
+      ],
+      "avoid": [
+        "CẤM emoji, CẤM FOMO giả ('chỉ còn 3 suất', 'duy nhất hôm nay')",
+        "CẤM cam kết hão ('tự động 100%', 'x10 doanh số')",
+        "CẤM giọng dạy đời hay rào đón pháp chế dài dòng"
+      ],
+      "visual_pairing": "Thuần chữ hoặc đúng 1 ảnh chụp thật quy trình/giao diện vận hành (không ảnh AI bóng nhựa)."
     }
   ]
 }

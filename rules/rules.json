@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.1.0: 7 chiều đo định lượng, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "5.5.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.5.0: 70 luật định lượng 7 chiều, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -610,8 +610,8 @@
       "weight": 6,
       "lang": "vi",
       "genres_only": ["social", "sales", "script", "general"],
-      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'không bắt đầu bằng... Câu hỏi...')",
-      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|dùng\\s+|hỏi\\s+|trả\\s+lời\\s+))",
+      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'Câu hỏi không phải là X. Câu hỏi là Y')",
+      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|câu\\s+hỏi\\s+[^.!?\\n]{0,35}không\\s+phải(?:\\s+là)?\\s+[^.!?\\n]{3,65}[.!?]\\s*câu\\s+hỏi\\s+(?:thật\\s+sự\\s+|cốt\\s+lõi\\s+|đáng\\s+tiền\\s+hơn\\s+)?là\\b|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|hỏi\\s+|trả\\s+lời\\s+))",
       "suggestion": "Nói thẳng vế cốt lõi muốn nhấn mạnh; bỏ thói quen bẻ hai vế đối xứng lặp khuôn AI."
     },
     {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.4.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.5.0 (AgentSea).
 
 14 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
@@ -9,8 +9,8 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.4.0 (
   compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/mốc thời gian thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 10 khuôn viết, spacing, script & chữ trên ảnh (AR-01..AR-10)
-  template   Tra cứu 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
+  archetype  Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script & chữ trên ảnh (AR-01..AR-11)
+  template   Tra cứu 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
   rules      Liệt kê toàn bộ luật từ rules/rules.json
@@ -534,7 +534,7 @@ def cmd_template(args: argparse.Namespace) -> int:
         if args.json:
             print(json.dumps({"domains": data.get("domains", []), "count": len(hits), "templates": hits}, ensure_ascii=False, indent=2))
             return 0
-        print(f"Kho Template thực chiến: {len(hits)} mẫu (6 mảng)")
+        print(f"Kho Template thực chiến: {len(hits)} mẫu ({len(data.get('domains', []))} mảng)")
         for t in hits:
             lo, hi = t["target_words"]
             print(f"  {t['id']} | {t['domain']:22s} | {t['genre']:11s} | {t['archetype']} | {lo}–{hi} từ | {t['name']}")
@@ -732,7 +732,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     voices = core.list_voices()
     checks.append(("Danh mục giọng văn", len(voices) >= 80, f"{len(voices)} mã giọng"))
     ars = core.load_archetypes().get("archetypes", [])
-    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 10, f"{len(ars)} khuôn (AR-01..AR-10)"))
+    ar_range = f"{ars[0]['id']}..{ars[-1]['id']}" if ars else "0"
+    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 11, f"{len(ars)} khuôn ({ar_range})"))
 
     # 5. Evals JSON valid
     try:
@@ -795,7 +796,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_gate.add_argument("--genre", default="social", choices=genres)
-    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-10")
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-11")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
@@ -878,21 +879,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_bm.set_defaults(func=cmd_benchmark)
 
     # archetype
-    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 10 khuôn viết, spacing, script và chữ trên ảnh (AR-01..AR-10)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script và chữ trên ảnh (AR-01..AR-11)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 10 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 11 khuôn viết")
     a_list.add_argument("--json", action="store_true")
     a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
     a_show.add_argument("--json", action="store_true")
     a_match = asub.add_parser("match", parents=[common], help="Đo độ khớp spacing/nhịp của văn bản với các khuôn viết")
     a_match.add_argument("target", nargs="?", default="-")
-    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10)")
+    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10, AR-11)")
     a_match.add_argument("--json", action="store_true")
     p_ar.set_defaults(func=cmd_archetype)
 
     # template
-    p_tpl = sub.add_parser("template", parents=[common], help="Kho 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề")
     tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
     t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 12 template thực chiến theo mảng")
     t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")

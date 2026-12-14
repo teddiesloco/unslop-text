@@ -4,7 +4,7 @@
 
 ## Canonical Entity & Branding
 
-- Project: unslop-text (v5.4.0)
+- Project: unslop-text (v5.5.0)
 - Organization: AgentSea
 - Repository: https://github.com/teddiesloco/unslop-text
 - License: MIT

@@ -16,15 +16,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BLOCKED_TOKEN_HASHES = [
     "027c35cfa06ba149",
     "0bbeaa5b170b8714",
+    "0d2385eaa8a86391",
     "0e07001f65a3dd4e",
+    "0fd11dd0676ceece",
     "17b5716e58012954",
     "18f747e944ebc87a",
     "1d6287715ae32c24",
+    "22332ea609476e33",
     "29cf64f73a654bec",
+    "3293dfd1a99a5771",
     "3d34b90b898105df",
     "40c6871f6077d4a9",
     "5383fd3a3ead4b97",
     "5bd882f7aaf2a26c",
+    "5c28bac030379e01",
+    "5ec216c3f7f63b79",
     "6d8b40250260c9d5",
     "6fa6dc31125745e1",
     "71902557e0938be6",
@@ -32,12 +38,15 @@ BLOCKED_TOKEN_HASHES = [
     "744b94052fea3223",
     "7b2c02c6ee8285b4",
     "7d3c7baf1b119562",
+    "7f42235799a815f5",
     "81b55ad0847e72cb",
+    "8bd20d56d7153238",
     "8cfde6efdfc4ed5a",
     "8de85d6d6394dce9",
     "93df9a3498f52fc7",
     "96f554421c5ede59",
     "a320a59e4317161e",
+    "a4174086c3b0aa30",
     "a607df8cdb2f2b57",
     "a9ddb5f301ec485f",
     "ad41b8735a56a80f",
@@ -141,7 +150,7 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         self.assertIn("full:", proc.stdout)
 
     def test_branding_license_and_plugin_manifests_consistent(self) -> None:
-        expected_version = "5.4.0"
+        expected_version = "5.5.0"
         for req_file in ("LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml"):
             p = ROOT / req_file
             self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")

@@ -1,11 +1,11 @@
-# UNSLOP-TEXT v5.4.0 — bản rút gọn (AgentSea · MIT)
+# UNSLOP-TEXT v5.5.0 — bản rút gọn (AgentSea · MIT)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.4.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.5.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`
@@ -13,7 +13,7 @@
 Gói này hợp nhất hoàn chỉnh 6 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
 1. **Nhận diện & sửa văn AI đa kênh** (60+ luật định lượng, 43+ dấu hiệu nhóm A–F cập nhật 2026, 7 dấu vết kỹ thuật H1–H7, 10 kiểu nền tảng N1–N10, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **9 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, `sales`, **`script`**, **`visual_text`**, `academic`, `english`) và **Hồ sơ giọng cá nhân (`--voice`)**.
-3. **10 Khuôn viết, nhịp Spacing, kịch bản nói, chữ trên ảnh & tâm lý lan truyền (`AR-01`–`AR-10`)** chưng cất định lượng ẩn danh từ bài viết thực chiến.
+3. **11 Khuôn viết, nhịp Spacing, thực chiến TMĐT, kịch bản nói, chữ trên ảnh & tâm lý lan truyền (`AR-01`–`AR-11`)** chưng cất định lượng ẩn danh từ bài viết thực chiến.
 4. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–100+ bài viết thật → tự ẩn danh URL/handle/email/SĐT → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 5. **Khung Chuyển đổi & Kể chuyện không mùi AI** (ICP Insight, 5 tầng nhận biết, Value Proposition, Phương trình Offer, Copywriting 5 bước, Storytelling 6 nhịp, Salepage 8 khối, Chuỗi nuôi dưỡng 70/30).
 6. **Cổng kiểm thử toàn diện + CLI 14 lệnh + MCP 13 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu thật (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 44 ca kiểm định (`eval`), hỗ trợ `.txt/.md/.html/.docx`/thư mục/`SARIF`.
@@ -44,14 +44,14 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | Tệp | Đọc / dùng khi |
 |---|---|
 | `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore, **9 hồ sơ thể loại** và 3 Vùng Đỏ. |
-| `rules/archetypes.json` | Thông số định lượng của **10 khuôn viết & spacing (`AR-01`–`AR-10`)**. |
-| `rules/templates.json` | Kho **12 Template thực chiến × 6 mảng (`TPL-01`–`TPL-12`)** để từ 1 chủ đề viết ra nhiều góc sắc bén. |
+| `rules/archetypes.json` | Thông số định lượng của **11 khuôn viết & spacing (`AR-01`–`AR-11`, gồm TMĐT/P&L `AR-11`)**. |
+| `rules/templates.json` | Kho **14 Template thực chiến × 7 mảng (`TPL-01`–`TPL-14`, gồm mảng `ecom-ops-commerce`)** để từ 1 chủ đề viết ra nhiều góc sắc bén. |
 | `references/dau-hieu-ai.md` | **Luôn đọc.** 43+ dấu hiệu chung (nhóm A–F), xếp mạnh đến yếu, bảng thay thế. |
 | `references/dau-hieu-nen-tang.md` | **Luôn đọc nhóm H** (dấu vết kỹ thuật). Đọc nhóm G (`N1–N10`) khi chấm/truy nguồn. |
 | `references/anti-slop.md` | Bộ lọc 7 chiều, Slop Thế hệ 2, biên tập 2 lượt và hồ sơ giọng cá nhân. |
 | `references/khuon-viet-va-spacing.md` | **8 khuôn viết MXH/dài hạn, nhịp spacing, 6 chuẩn ảnh chống visual slop & checklist insight.** |
 | `references/kich-ban-va-chu-tren-anh.md` | **Quy chuẩn kịch bản video (`script`/`AR-09`), chữ trên ảnh (`visual_text`/`AR-10`) & quy trình `unslop learn`.** |
-| `references/templates-da-mang.md` | **Bản đồ 6 mảng × 12 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
+| `references/templates-da-mang.md` | **Bản đồ 7 mảng × 14 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
 | `references/vi-du-1-chu-de-5-goc.md` | **5 bài mẫu thực chiến từ cùng 1 chủ đề (FB, Tư duy, SME, Reels, Carousel — 5/5 PASS cổng).** |
 | `references/quy-trinh-deep-research-viral.md` | **Vòng lặp 5 bước Deep-Research bài viral & cập nhật liên tục vào skill bằng `unslop learn`.** |
 | `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, 14 công thức Copywriting, 4 phong cách kể chuyện, Sales Page 8 khối, Email/Sales Call/VSL. |
@@ -91,13 +91,13 @@ Tự chọn theo yêu cầu; không rõ thì dùng **Sửa**. Được phép gh�
 | | 7. **Đổi vai** | "viết như Chủ tịch xã", "giọng trưởng phòng gửi giám đốc" |
 | | 8. **Đổi xưng hô** | "đổi tôi thành em", "bỏ chữ bạn" |
 | | 9. **Nhiều phương án** | "cho tôi bản trang trọng và bản thân mật" |
-| Viết, khuôn nhịp | 10. **Soạn theo giọng / khuôn** | "từ mấy ý này viết theo khuôn AR-03 / AR-09 / AR-10 / CN-11 / DS-11" |
+| Viết, khuôn nhịp | 10. **Soạn theo giọng / khuôn** | "từ mấy ý này viết theo khuôn AR-03 / AR-09 / AR-10 / AR-11 / CN-11 / DS-11" |
 | | 11. **Rút gọn / Mở rộng** | "rút còn 150 chữ", "cân kịch bản đúng 45 giây" |
 | | 12. **Hồ sơ giọng & Học corpus** | "học giọng của tôi từ mấy bài này" / "học DNA từ 80 bài mẫu" (`unslop learn`) |
 | Tệp, tự soạn | 13. **Sửa file** | đưa `.docx`, `.md`, `.txt`, `.html` |
 | | 14. **Nhúng** | AI tự soạn nội dung, luôn qua kiểm định trước khi trả |
 
-Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi sạch"**, **"giọng [mã]"**, **"khuôn [AR-01..AR-10]"**, **"vai [chức vụ]"**, **"xưng [đại từ]"**.
+Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi sạch"**, **"giọng [mã]"**, **"khuôn [AR-01..AR-11]"**, **"vai [chức vụ]"**, **"xưng [đại từ]"**.
 
 ---
 
@@ -105,7 +105,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 ### Bước 1. Xác định bối cảnh, thể loại, giọng và khuôn viết
 1. Chọn đúng **1 trong 9 thể loại (`--genre`)**: `social` (Facebook/Fanpage/Caption), `sales` (Salepage/Email/Offer), `script` (Video/Reels/Shorts/Voiceover), `visual_text` (Chữ trên ảnh/Carousel/Static Card/Thumbnail), `general`, `technical`, `administrative`, `academic`, `english`.
-2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-10`)**.
+2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-11`)**.
 3. **Có bài mẫu thật hoặc `voice.json`?** Đọc trước (hoặc chạy `unslop learn` nếu có 10–100+ bài). **Bài mẫu của người viết thắng mọi quy tắc chung trong gói.**
 
 ### Bước 2. Đo và đánh dấu bằng chứng
@@ -116,7 +116,7 @@ Chạy `python3 scripts/unslop_cli.py lint <file> --genre <thể_loại>` (hoặ
 
 ### Bước 3. Viết bản nháp theo hai lượt
 - **Lượt 1 (Cắt rác & gỡ khuôn):** Dọn rác kỹ thuật (`unslop clean`), cắt câu dọn đường/tổng kết lặp ý/từ cấm/liên từ văn viết trong script, phá phủ định song song và bộ ba cân xứng, cụ thể hóa bằng dữ kiện sẵn có (thiếu → `[cần bổ sung: …]`, **tuyệt đối không bịa**).
-- **Lượt 2 (Trả giọng người & khôi phục nhịp):** Trộn câu dài 20–30 từ với câu ngắn 4–7 từ (hoặc câu thoại ≤ 28 từ cho `script`, thẻ ≤ 38 từ cho `visual_text`), căn khoảng trắng đúng khuôn (`AR-01`–`AR-10`), giữ nguyên chính kiến và chi tiết vi mô đời thực.
+- **Lượt 2 (Trả giọng người & khôi phục nhịp):** Trộn câu dài 20–30 từ với câu ngắn 4–7 từ (hoặc câu thoại ≤ 28 từ cho `script`, thẻ ≤ 38 từ cho `visual_text`), căn khoảng trắng đúng khuôn (`AR-01`–`AR-11`), giữ nguyên chính kiến và chi tiết vi mô đời thực.
 
 **Tuyệt đối không được:**
 - Cố tình viết sai chính tả/ngữ pháp để "giống người".
@@ -328,9 +328,9 @@ CỔNG 5 phán quyết:             XUẤT BẢN / SỬA TIẾP
 
 ## references/khuon-viet-va-spacing.md
 
-# 8 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-08`)
+# 11 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-11`)
 
-Chưng cất định lượng từ bộ mẫu dài hạn **549 bài viết thật (75–80 bài/nhóm)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text v5.0.0`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
+Chưng cất định lượng từ bộ mẫu dài hạn **657 bài viết thật (gồm 549 bài đa mảng + 108 bài thực chiến TMĐT/P&L)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
 
 Tra cứu và đối chiếu tự động bằng CLI:
 
@@ -358,9 +358,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 
 ---
 
-## 2. Ma trận 8 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-08`)
+## 2. Ma trận 11 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-11`)
 
-| Mã | Khuôn viết | Vùng từ TOP 10% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP 10% & chuẩn ảnh | Cơ chế tâm lý phía sau |
+| Mã | Khuôn viết | Vùng từ TOP 10–20% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP & chuẩn ảnh | Cơ chế tâm lý phía sau |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | `AR-01` | Kỹ sư thực chiến & phản biện kỹ thuật | 150–420 | 16–30 | ≥ 8 (đỉnh 13) | ≥ 0,40 (đỉnh 0,60) | 0–2 | **100%** — Screenshot highlight 1–2 dòng, hóa đơn/benchmark thật | Da thịt thật, dám tự cười lỗi mình |
 | `AR-02` | Kiến trúc sư hệ thống & sổ tay thông số | 50–220 *(hoặc sổ tay >1.000)* | 18–32 | ≥ 8 (đỉnh 14) | ≥ 0,28 | 0–1 | **100%** — Terminal/TUI thật, sơ đồ 3 tầng, README mã nguồn | Tiện ích lưu trữ (share-to-save ×24) |
@@ -370,6 +370,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 | `AR-06` | Chẩn đoán thực chiến & Chủ DN | 120–360 | 24–40 | ≥ 9 | ≥ 0,35 (đỉnh 0,46) | 0–1 | 29–55% — Thuần chữ áp đảo; nếu có ảnh thì ảnh hiện trường thật | Người phát ngôn thay tiếng lòng lúc nóng |
 | `AR-07` | Lạ hóa đời thường & Tâm lý đại chúng | 140–380 | 15–26 | ≥ 8 (đỉnh 14) | ≥ 0,38 (đỉnh 0,56) | 0–1 | **14%** — 86% thuần chữ không cần ảnh | Kỹ thuật lạ hóa (defamiliarization), ngang hàng |
 | `AR-08` | Bản đồ ý tưởng & Phễu Cộng đồng → SP | 120–300 *(thư >1.000)* | 10–22 | ≥ 6 | ≥ 0,32 | **0** | Sơ đồ 1 trang, ma trận 2×2 đơn sắc | Hào phóng bản đồ tư duy miễn phí (APAG / ACP) |
+| `AR-09` | Kịch bản Video nói tự nhiên (30–90s) | 75–210 | 8–22 | ≥ 5 | ≥ 0,30 | **0** | Cảnh mở 3 giây thật + câu thoại ngắn ≤ 28 từ dễ đọc thành tiếng | Nhịp thở khẩu ngữ 100%, cắt sạch văn viết sách |
+| `AR-10` | Chữ trên Ảnh, Carousel & Static Card | 30–140 | 6–26 | ≥ 3 | ≥ 0,18 | 0–1 | Nền sạch >65% khoảng trắng, 1 màu nhấn, mỗi thẻ ≤ 35 từ | Dừng mắt lướt feed, lưu bài và gửi đồng nghiệp |
+| `AR-11` | Thực chiến TMĐT & P&L / Vận hành Sàn | 160–550 | 19–38 | **≥ 12 (đỉnh 20)** | **≥ 0,43 (đỉnh 0,53)** | **0** | **23%** — 77% bài TOP 20% thuần chữ; tiêu đề ≤ 10 từ + Soft-CTA hài khô | Tiền thật, biên lãi thật, không đạo lý, chia sẻ gấp 6,9× |
 
 ---
 
@@ -391,6 +394,11 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 ### 3.4. Nhịp kỹ thuật thực chiến (`AR-01`, `AR-02`)
 - Hoặc dẫn nguyên câu định kiến phổ biến trong ngoặc kép rồi bẻ ngược ngay dòng 2 bằng con số thiệt hại thật (`AR-01`), hoặc chốt thẳng tên bảng tra cứu kèm thông số chính xác từng đơn vị (`AR-02`).
 - Giữ nguyên thuật ngữ kỹ thuật chuẩn, tên lệnh và đơn vị đo (GB, GiB, ms, USD, VND).
+
+### 3.5. Nhịp thực chiến TMĐT & Soft-CTA hài khô (`AR-11`)
+- Dòng 1 là tiêu đề nén 2–10 từ chữ thường chuẩn câu (tuyệt đối không ALL CAPS), kéo lượt chia sẻ cao gấp `3,5×` so với mở bài dài lê thê.
+- Toàn bài giữ **0 emoji** (100% bài sạch trong nhóm mẫu TMĐT không dùng bất kỳ emoji nào), tập trung vào P&L thật (biên lãi 5–10%, chi phí tuân thủ, vốn đọng, chi phí thuê agency vs tự chạy).
+- Khi có đề nghị trao đổi/dịch vụ, lồng đúng 1 dòng **Soft-CTA hài khô** ở cuối sau khi đã trao giá trị thực — tuyệt đối không tạo khan hiếm giả hay dán link trong thân bài.
 
 ---
 

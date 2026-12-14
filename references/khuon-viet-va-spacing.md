@@ -1,6 +1,6 @@
-# 8 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-08`)
+# 11 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-11`)
 
-Chưng cất định lượng từ bộ mẫu dài hạn **549 bài viết thật (75–80 bài/nhóm)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text v5.0.0`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
+Chưng cất định lượng từ bộ mẫu dài hạn **657 bài viết thật (gồm 549 bài đa mảng + 108 bài thực chiến TMĐT/P&L)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
 
 Tra cứu và đối chiếu tự động bằng CLI:
 
@@ -28,9 +28,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 
 ---
 
-## 2. Ma trận 8 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-08`)
+## 2. Ma trận 11 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-11`)
 
-| Mã | Khuôn viết | Vùng từ TOP 10% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP 10% & chuẩn ảnh | Cơ chế tâm lý phía sau |
+| Mã | Khuôn viết | Vùng từ TOP 10–20% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP & chuẩn ảnh | Cơ chế tâm lý phía sau |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | `AR-01` | Kỹ sư thực chiến & phản biện kỹ thuật | 150–420 | 16–30 | ≥ 8 (đỉnh 13) | ≥ 0,40 (đỉnh 0,60) | 0–2 | **100%** — Screenshot highlight 1–2 dòng, hóa đơn/benchmark thật | Da thịt thật, dám tự cười lỗi mình |
 | `AR-02` | Kiến trúc sư hệ thống & sổ tay thông số | 50–220 *(hoặc sổ tay >1.000)* | 18–32 | ≥ 8 (đỉnh 14) | ≥ 0,28 | 0–1 | **100%** — Terminal/TUI thật, sơ đồ 3 tầng, README mã nguồn | Tiện ích lưu trữ (share-to-save ×24) |
@@ -40,6 +40,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 | `AR-06` | Chẩn đoán thực chiến & Chủ DN | 120–360 | 24–40 | ≥ 9 | ≥ 0,35 (đỉnh 0,46) | 0–1 | 29–55% — Thuần chữ áp đảo; nếu có ảnh thì ảnh hiện trường thật | Người phát ngôn thay tiếng lòng lúc nóng |
 | `AR-07` | Lạ hóa đời thường & Tâm lý đại chúng | 140–380 | 15–26 | ≥ 8 (đỉnh 14) | ≥ 0,38 (đỉnh 0,56) | 0–1 | **14%** — 86% thuần chữ không cần ảnh | Kỹ thuật lạ hóa (defamiliarization), ngang hàng |
 | `AR-08` | Bản đồ ý tưởng & Phễu Cộng đồng → SP | 120–300 *(thư >1.000)* | 10–22 | ≥ 6 | ≥ 0,32 | **0** | Sơ đồ 1 trang, ma trận 2×2 đơn sắc | Hào phóng bản đồ tư duy miễn phí (APAG / ACP) |
+| `AR-09` | Kịch bản Video nói tự nhiên (30–90s) | 75–210 | 8–22 | ≥ 5 | ≥ 0,30 | **0** | Cảnh mở 3 giây thật + câu thoại ngắn ≤ 28 từ dễ đọc thành tiếng | Nhịp thở khẩu ngữ 100%, cắt sạch văn viết sách |
+| `AR-10` | Chữ trên Ảnh, Carousel & Static Card | 30–140 | 6–26 | ≥ 3 | ≥ 0,18 | 0–1 | Nền sạch >65% khoảng trắng, 1 màu nhấn, mỗi thẻ ≤ 35 từ | Dừng mắt lướt feed, lưu bài và gửi đồng nghiệp |
+| `AR-11` | Thực chiến TMĐT & P&L / Vận hành Sàn | 160–550 | 19–38 | **≥ 12 (đỉnh 20)** | **≥ 0,43 (đỉnh 0,53)** | **0** | **23%** — 77% bài TOP 20% thuần chữ; tiêu đề ≤ 10 từ + Soft-CTA hài khô | Tiền thật, biên lãi thật, không đạo lý, chia sẻ gấp 6,9× |
 
 ---
 
@@ -61,6 +64,11 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 ### 3.4. Nhịp kỹ thuật thực chiến (`AR-01`, `AR-02`)
 - Hoặc dẫn nguyên câu định kiến phổ biến trong ngoặc kép rồi bẻ ngược ngay dòng 2 bằng con số thiệt hại thật (`AR-01`), hoặc chốt thẳng tên bảng tra cứu kèm thông số chính xác từng đơn vị (`AR-02`).
 - Giữ nguyên thuật ngữ kỹ thuật chuẩn, tên lệnh và đơn vị đo (GB, GiB, ms, USD, VND).
+
+### 3.5. Nhịp thực chiến TMĐT & Soft-CTA hài khô (`AR-11`)
+- Dòng 1 là tiêu đề nén 2–10 từ chữ thường chuẩn câu (tuyệt đối không ALL CAPS), kéo lượt chia sẻ cao gấp `3,5×` so với mở bài dài lê thê.
+- Toàn bài giữ **0 emoji** (100% bài sạch trong nhóm mẫu TMĐT không dùng bất kỳ emoji nào), tập trung vào P&L thật (biên lãi 5–10%, chi phí tuân thủ, vốn đọng, chi phí thuê agency vs tự chạy).
+- Khi có đề nghị trao đổi/dịch vụ, lồng đúng 1 dòng **Soft-CTA hài khô** ở cuối sau khi đã trao giá trị thực — tuyệt đối không tạo khan hiếm giả hay dán link trong thân bài.
 
 ---
 

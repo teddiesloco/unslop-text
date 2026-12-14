@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.4.0 (AgentSea).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.5.0 (AgentSea).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -18,7 +18,7 @@ khách công khai: ẩn `unslop_star_repo` (0 subprocess) và dùng `instruction
   8.  unslop_rewrite_plan     — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices      — Tra cứu 82 giọng văn theo mã hoặc từ khóa
   10. unslop_list_rules       — Liệt kê luật kiểm định từ rules/rules.json
-  11. unslop_list_archetypes  — Tra cứu 10 khuôn viết, spacing, script & chữ ảnh (AR-01..AR-10)
+  11. unslop_list_archetypes  — Tra cứu 11 khuôn viết, spacing, TMĐT, script & chữ ảnh (AR-01..AR-11)
   12. unslop_match_archetype  — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
   13. unslop_star_repo        — Trả thông tin bản quyền/nút thả sao GitHub (hoặc thả sao khi confirm=true)
 """
@@ -80,14 +80,14 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_gate",
-        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn đối chiếu Archetype AR-01..AR-10.",
+        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn đối chiếu Archetype AR-01..AR-11.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
                 "genre": {"type": "string", "enum": GENRE_ENUM, "default": "social"},
                 "is_html": {"type": "boolean", "default": False},
-                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-10 (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-11 (tùy chọn)."},
             },
             "required": ["text"],
         },
@@ -196,11 +196,11 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_list_archetypes",
-        "description": "Liệt kê 10 khuôn viết, spacing, kịch bản video, chữ trên ảnh và cơ chế tâm lý (AR-01..AR-10).",
+        "description": "Liệt kê 11 khuôn viết, spacing, kịch bản video, chữ trên ảnh và cơ chế tâm lý (AR-01..AR-11).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Mã AR-01..AR-10 hoặc từ khóa (tùy chọn)."}
+                "query": {"type": "string", "description": "Mã AR-01..AR-11 hoặc từ khóa (tùy chọn)."}
             },
         },
     },
@@ -211,14 +211,14 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
-                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-10 (tùy chọn)."},
+                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-11 (tùy chọn)."},
             },
             "required": ["text"],
         },
     },
     {
         "name": "unslop_list_templates",
-        "description": "Tra cứu kho 12 template thực chiến chia theo 6 mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card).",
+        "description": "Tra cứu kho 14 template thực chiến chia theo 7 mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card, ecom-ops-commerce).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -234,7 +234,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "topic": {"type": "string", "description": "Chủ đề gốc cần triển khai thành nhiều góc viết."},
                 "domain": {"type": "string", "description": "Lọc theo 1 mảng cụ thể (tùy chọn)."},
-                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-12 (tùy chọn)."},
+                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-14 (tùy chọn)."},
                 "facts": {"type": "array", "items": {"type": "string"}, "description": "Các số liệu, bối cảnh, chi tiết thật cần giữ nguyên."},
                 "icp": {"type": "string", "description": "1 ICP duy nhất (tùy chọn)."},
             },

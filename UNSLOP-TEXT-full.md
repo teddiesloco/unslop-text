@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v5.4.0 — bản gộp một tệp (AgentSea · MIT)
+# UNSLOP-TEXT v5.5.0 — bản gộp một tệp (AgentSea · MIT)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.4.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.5.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`
@@ -18,7 +18,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 Gói này hợp nhất hoàn chỉnh 6 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
 1. **Nhận diện & sửa văn AI đa kênh** (60+ luật định lượng, 43+ dấu hiệu nhóm A–F cập nhật 2026, 7 dấu vết kỹ thuật H1–H7, 10 kiểu nền tảng N1–N10, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **9 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, `sales`, **`script`**, **`visual_text`**, `academic`, `english`) và **Hồ sơ giọng cá nhân (`--voice`)**.
-3. **10 Khuôn viết, nhịp Spacing, kịch bản nói, chữ trên ảnh & tâm lý lan truyền (`AR-01`–`AR-10`)** chưng cất định lượng ẩn danh từ bài viết thực chiến.
+3. **11 Khuôn viết, nhịp Spacing, thực chiến TMĐT, kịch bản nói, chữ trên ảnh & tâm lý lan truyền (`AR-01`–`AR-11`)** chưng cất định lượng ẩn danh từ bài viết thực chiến.
 4. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–100+ bài viết thật → tự ẩn danh URL/handle/email/SĐT → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 5. **Khung Chuyển đổi & Kể chuyện không mùi AI** (ICP Insight, 5 tầng nhận biết, Value Proposition, Phương trình Offer, Copywriting 5 bước, Storytelling 6 nhịp, Salepage 8 khối, Chuỗi nuôi dưỡng 70/30).
 6. **Cổng kiểm thử toàn diện + CLI 14 lệnh + MCP 13 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu thật (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 44 ca kiểm định (`eval`), hỗ trợ `.txt/.md/.html/.docx`/thư mục/`SARIF`.
@@ -49,14 +49,14 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | Tệp | Đọc / dùng khi |
 |---|---|
 | `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore, **9 hồ sơ thể loại** và 3 Vùng Đỏ. |
-| `rules/archetypes.json` | Thông số định lượng của **10 khuôn viết & spacing (`AR-01`–`AR-10`)**. |
-| `rules/templates.json` | Kho **12 Template thực chiến × 6 mảng (`TPL-01`–`TPL-12`)** để từ 1 chủ đề viết ra nhiều góc sắc bén. |
+| `rules/archetypes.json` | Thông số định lượng của **11 khuôn viết & spacing (`AR-01`–`AR-11`, gồm TMĐT/P&L `AR-11`)**. |
+| `rules/templates.json` | Kho **14 Template thực chiến × 7 mảng (`TPL-01`–`TPL-14`, gồm mảng `ecom-ops-commerce`)** để từ 1 chủ đề viết ra nhiều góc sắc bén. |
 | `references/dau-hieu-ai.md` | **Luôn đọc.** 43+ dấu hiệu chung (nhóm A–F), xếp mạnh đến yếu, bảng thay thế. |
 | `references/dau-hieu-nen-tang.md` | **Luôn đọc nhóm H** (dấu vết kỹ thuật). Đọc nhóm G (`N1–N10`) khi chấm/truy nguồn. |
 | `references/anti-slop.md` | Bộ lọc 7 chiều, Slop Thế hệ 2, biên tập 2 lượt và hồ sơ giọng cá nhân. |
 | `references/khuon-viet-va-spacing.md` | **8 khuôn viết MXH/dài hạn, nhịp spacing, 6 chuẩn ảnh chống visual slop & checklist insight.** |
 | `references/kich-ban-va-chu-tren-anh.md` | **Quy chuẩn kịch bản video (`script`/`AR-09`), chữ trên ảnh (`visual_text`/`AR-10`) & quy trình `unslop learn`.** |
-| `references/templates-da-mang.md` | **Bản đồ 6 mảng × 12 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
+| `references/templates-da-mang.md` | **Bản đồ 7 mảng × 14 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
 | `references/vi-du-1-chu-de-5-goc.md` | **5 bài mẫu thực chiến từ cùng 1 chủ đề (FB, Tư duy, SME, Reels, Carousel — 5/5 PASS cổng).** |
 | `references/quy-trinh-deep-research-viral.md` | **Vòng lặp 5 bước Deep-Research bài viral & cập nhật liên tục vào skill bằng `unslop learn`.** |
 | `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, 14 công thức Copywriting, 4 phong cách kể chuyện, Sales Page 8 khối, Email/Sales Call/VSL. |
@@ -96,13 +96,13 @@ Tự chọn theo yêu cầu; không rõ thì dùng **Sửa**. Được phép gh�
 | | 7. **Đổi vai** | "viết như Chủ tịch xã", "giọng trưởng phòng gửi giám đốc" |
 | | 8. **Đổi xưng hô** | "đổi tôi thành em", "bỏ chữ bạn" |
 | | 9. **Nhiều phương án** | "cho tôi bản trang trọng và bản thân mật" |
-| Viết, khuôn nhịp | 10. **Soạn theo giọng / khuôn** | "từ mấy ý này viết theo khuôn AR-03 / AR-09 / AR-10 / CN-11 / DS-11" |
+| Viết, khuôn nhịp | 10. **Soạn theo giọng / khuôn** | "từ mấy ý này viết theo khuôn AR-03 / AR-09 / AR-10 / AR-11 / CN-11 / DS-11" |
 | | 11. **Rút gọn / Mở rộng** | "rút còn 150 chữ", "cân kịch bản đúng 45 giây" |
 | | 12. **Hồ sơ giọng & Học corpus** | "học giọng của tôi từ mấy bài này" / "học DNA từ 80 bài mẫu" (`unslop learn`) |
 | Tệp, tự soạn | 13. **Sửa file** | đưa `.docx`, `.md`, `.txt`, `.html` |
 | | 14. **Nhúng** | AI tự soạn nội dung, luôn qua kiểm định trước khi trả |
 
-Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi sạch"**, **"giọng [mã]"**, **"khuôn [AR-01..AR-10]"**, **"vai [chức vụ]"**, **"xưng [đại từ]"**.
+Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi sạch"**, **"giọng [mã]"**, **"khuôn [AR-01..AR-11]"**, **"vai [chức vụ]"**, **"xưng [đại từ]"**.
 
 ---
 
@@ -110,7 +110,7 @@ Tùy chọn thêm: **"sửa mạnh"**, **"sửa nhẹ"**, **"lặp đến khi s�
 
 ### Bước 1. Xác định bối cảnh, thể loại, giọng và khuôn viết
 1. Chọn đúng **1 trong 9 thể loại (`--genre`)**: `social` (Facebook/Fanpage/Caption), `sales` (Salepage/Email/Offer), `script` (Video/Reels/Shorts/Voiceover), `visual_text` (Chữ trên ảnh/Carousel/Static Card/Thumbnail), `general`, `technical`, `administrative`, `academic`, `english`.
-2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-10`)**.
+2. Chọn **mã giọng (`giong-viet.md`, 82 mã)** và **khuôn viết (`AR-01`–`AR-11`)**.
 3. **Có bài mẫu thật hoặc `voice.json`?** Đọc trước (hoặc chạy `unslop learn` nếu có 10–100+ bài). **Bài mẫu của người viết thắng mọi quy tắc chung trong gói.**
 
 ### Bước 2. Đo và đánh dấu bằng chứng
@@ -121,7 +121,7 @@ Chạy `python3 scripts/unslop_cli.py lint <file> --genre <thể_loại>` (hoặ
 
 ### Bước 3. Viết bản nháp theo hai lượt
 - **Lượt 1 (Cắt rác & gỡ khuôn):** Dọn rác kỹ thuật (`unslop clean`), cắt câu dọn đường/tổng kết lặp ý/từ cấm/liên từ văn viết trong script, phá phủ định song song và bộ ba cân xứng, cụ thể hóa bằng dữ kiện sẵn có (thiếu → `[cần bổ sung: …]`, **tuyệt đối không bịa**).
-- **Lượt 2 (Trả giọng người & khôi phục nhịp):** Trộn câu dài 20–30 từ với câu ngắn 4–7 từ (hoặc câu thoại ≤ 28 từ cho `script`, thẻ ≤ 38 từ cho `visual_text`), căn khoảng trắng đúng khuôn (`AR-01`–`AR-10`), giữ nguyên chính kiến và chi tiết vi mô đời thực.
+- **Lượt 2 (Trả giọng người & khôi phục nhịp):** Trộn câu dài 20–30 từ với câu ngắn 4–7 từ (hoặc câu thoại ≤ 28 từ cho `script`, thẻ ≤ 38 từ cho `visual_text`), căn khoảng trắng đúng khuôn (`AR-01`–`AR-11`), giữ nguyên chính kiến và chi tiết vi mô đời thực.
 
 **Tuyệt đối không được:**
 - Cố tình viết sai chính tả/ngữ pháp để "giống người".
@@ -1481,9 +1481,9 @@ Chọn **một** giọng ở Bước 1 bằng mã (ví dụ `HC-03`). Đọc fil
 
 # FILE: references/khuon-viet-va-spacing.md
 
-# 8 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-08`)
+# 11 Khuôn Viết, Nhịp Spacing, Ngôn Ngữ Hình Ảnh & Diễn Biến Lan Truyền (`AR-01` – `AR-11`)
 
-Chưng cất định lượng từ bộ mẫu dài hạn **549 bài viết thật (75–80 bài/nhóm)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text v5.0.0`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
+Chưng cất định lượng từ bộ mẫu dài hạn **657 bài viết thật (gồm 549 bài đa mảng + 108 bài thực chiến TMĐT/P&L)** cùng **42 ảnh thực tế** và đối chiếu hàng nghìn bài viết chuyển đổi chuẩn quốc tế. Mọi thông số đều đo bằng chính engine `unslop-text`, giúp chuẩn hóa **hơi thở, khoảng trắng, độ bất đối xứng đoạn, ảnh đi kèm và lớp tâm lý phía sau câu chữ**.
 
 Tra cứu và đối chiếu tự động bằng CLI:
 
@@ -1511,9 +1511,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 
 ---
 
-## 2. Ma trận 8 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-08`)
+## 2. Ma trận 11 Khuôn Viết & Thông Số Định Lượng (`AR-01` → `AR-11`)
 
-| Mã | Khuôn viết | Vùng từ TOP 10% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP 10% & chuẩn ảnh | Cơ chế tâm lý phía sau |
+| Mã | Khuôn viết | Vùng từ TOP 10–20% | Từ/khối | `bSD` mục tiêu | `CV` nhịp | Emoji | Tỷ lệ ảnh TOP & chuẩn ảnh | Cơ chế tâm lý phía sau |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | `AR-01` | Kỹ sư thực chiến & phản biện kỹ thuật | 150–420 | 16–30 | ≥ 8 (đỉnh 13) | ≥ 0,40 (đỉnh 0,60) | 0–2 | **100%** — Screenshot highlight 1–2 dòng, hóa đơn/benchmark thật | Da thịt thật, dám tự cười lỗi mình |
 | `AR-02` | Kiến trúc sư hệ thống & sổ tay thông số | 50–220 *(hoặc sổ tay >1.000)* | 18–32 | ≥ 8 (đỉnh 14) | ≥ 0,28 | 0–1 | **100%** — Terminal/TUI thật, sơ đồ 3 tầng, README mã nguồn | Tiện ích lưu trữ (share-to-save ×24) |
@@ -1523,6 +1523,9 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 | `AR-06` | Chẩn đoán thực chiến & Chủ DN | 120–360 | 24–40 | ≥ 9 | ≥ 0,35 (đỉnh 0,46) | 0–1 | 29–55% — Thuần chữ áp đảo; nếu có ảnh thì ảnh hiện trường thật | Người phát ngôn thay tiếng lòng lúc nóng |
 | `AR-07` | Lạ hóa đời thường & Tâm lý đại chúng | 140–380 | 15–26 | ≥ 8 (đỉnh 14) | ≥ 0,38 (đỉnh 0,56) | 0–1 | **14%** — 86% thuần chữ không cần ảnh | Kỹ thuật lạ hóa (defamiliarization), ngang hàng |
 | `AR-08` | Bản đồ ý tưởng & Phễu Cộng đồng → SP | 120–300 *(thư >1.000)* | 10–22 | ≥ 6 | ≥ 0,32 | **0** | Sơ đồ 1 trang, ma trận 2×2 đơn sắc | Hào phóng bản đồ tư duy miễn phí (APAG / ACP) |
+| `AR-09` | Kịch bản Video nói tự nhiên (30–90s) | 75–210 | 8–22 | ≥ 5 | ≥ 0,30 | **0** | Cảnh mở 3 giây thật + câu thoại ngắn ≤ 28 từ dễ đọc thành tiếng | Nhịp thở khẩu ngữ 100%, cắt sạch văn viết sách |
+| `AR-10` | Chữ trên Ảnh, Carousel & Static Card | 30–140 | 6–26 | ≥ 3 | ≥ 0,18 | 0–1 | Nền sạch >65% khoảng trắng, 1 màu nhấn, mỗi thẻ ≤ 35 từ | Dừng mắt lướt feed, lưu bài và gửi đồng nghiệp |
+| `AR-11` | Thực chiến TMĐT & P&L / Vận hành Sàn | 160–550 | 19–38 | **≥ 12 (đỉnh 20)** | **≥ 0,43 (đỉnh 0,53)** | **0** | **23%** — 77% bài TOP 20% thuần chữ; tiêu đề ≤ 10 từ + Soft-CTA hài khô | Tiền thật, biên lãi thật, không đạo lý, chia sẻ gấp 6,9× |
 
 ---
 
@@ -1544,6 +1547,11 @@ python3 scripts/unslop_cli.py archetype match draft.md --target-id AR-03
 ### 3.4. Nhịp kỹ thuật thực chiến (`AR-01`, `AR-02`)
 - Hoặc dẫn nguyên câu định kiến phổ biến trong ngoặc kép rồi bẻ ngược ngay dòng 2 bằng con số thiệt hại thật (`AR-01`), hoặc chốt thẳng tên bảng tra cứu kèm thông số chính xác từng đơn vị (`AR-02`).
 - Giữ nguyên thuật ngữ kỹ thuật chuẩn, tên lệnh và đơn vị đo (GB, GiB, ms, USD, VND).
+
+### 3.5. Nhịp thực chiến TMĐT & Soft-CTA hài khô (`AR-11`)
+- Dòng 1 là tiêu đề nén 2–10 từ chữ thường chuẩn câu (tuyệt đối không ALL CAPS), kéo lượt chia sẻ cao gấp `3,5×` so với mở bài dài lê thê.
+- Toàn bài giữ **0 emoji** (100% bài sạch trong nhóm mẫu TMĐT không dùng bất kỳ emoji nào), tập trung vào P&L thật (biên lãi 5–10%, chi phí tuân thủ, vốn đọng, chi phí thuê agency vs tự chạy).
+- Khi có đề nghị trao đổi/dịch vụ, lồng đúng 1 dòng **Soft-CTA hài khô** ở cuối sau khi đã trao giá trị thực — tuyệt đối không tạo khan hiếm giả hay dán link trong thân bài.
 
 ---
 
@@ -1737,27 +1745,27 @@ python3 scripts/build_full.py
 
 # FILE: references/templates-da-mang.md
 
-# Kho 12 Template Thực Chiến Đa Mảng (`TPL-01`..`TPL-12`)
+# Kho 14 Template Thực Chiến Đa Mảng (`TPL-01`..`TPL-14`)
 
 Chống AI slop không chỉ là xóa từ cấm — điều quan trọng hơn là **từ cùng 1 chủ đề, viết ra được các bài thực chiến sắc bén theo đúng kênh, đúng mảng và đúng tâm lý người đọc**.
 
 Tra cứu & sinh dàn ý đa góc tức thì bằng CLI hoặc MCP:
 
 ```bash
-# Liệt kê toàn bộ 12 template theo 6 mảng
+# Liệt kê toàn bộ 14 template theo 7 mảng
 unslop template list
-unslop template list --domain business-sme-ops
+unslop template list --domain ecom-ops-commerce
 
 # Xem chi tiết khung nhịp của 1 template
-unslop template show TPL-06
+unslop template show TPL-13
 
-# Từ 1 chủ đề → sinh trọn bộ khung viết đa góc (FB + Tư duy + Reels + Carousel + Sales)
-unslop template compose --topic "Đối chiếu sổ quỹ xưởng từ 4 tiếng xuống 18 phút" \
-  --templates TPL-01,TPL-03,TPL-06,TPL-11,TPL-12 \
-  --facts "xưởng 12 người, 3 ngân hàng, bỏ 3 cột trùng trong Excel, chốt lúc 17h30"
+# Từ 1 chủ đề → sinh trọn bộ khung viết đa góc (FB + TMĐT P&L + Reels + Carousel + Sales)
+unslop template compose --topic "Bài toán biên lãi 8% và phí sàn tăng quý tới" \
+  --templates TPL-13,TPL-14,TPL-06,TPL-11,TPL-12 \
+  --facts "biên lãi 8%, phí sàn tăng 2.5%, vốn đọng kho 45 ngày, rút 15 triệu/tháng chi phí vận hành"
 ```
 
-## Bản đồ 6 Mảng × 12 Template
+## Bản đồ 7 Mảng × 14 Template
 
 | Mã | Tên Template | Mảng (`--domain`) | `--genre` | Khuôn | Giọng | Độ dài khuyến nghị |
 |---|---|---|---|---|---|---|
@@ -1773,6 +1781,8 @@ unslop template compose --topic "Đối chiếu sổ quỹ xưởng từ 4 tiế
 | `TPL-10` | Chuỗi Email / Tin nhắn Zalo 70/30 | `sales-offer-conversion` | `sales` | `AR-05` | `CN-12` | 80–240 từ |
 | `TPL-11` | Kịch bản Reels / Shorts / TikTok 45s | `video-reels-script` | `script` | `AR-09` | `DS-11` | 95–165 từ (~45s) |
 | `TPL-12` | Bộ 4–5 Thẻ Carousel / Static Card | `visual-carousel-card` | `visual_text` | `AR-10` | `CN-08` | 45–150 từ |
+| `TPL-13` | Phân tích Biên Lãi P&L, Chính Sách Sàn & Vận Hành TMĐT | `ecom-ops-commerce` | `social` | `AR-11` | `DN-01` | 180–520 từ |
+| `TPL-14` | Case Vận Hành Thực Tế → Soft-CTA Hài Khô Không Mùi Bán Hàng | `ecom-ops-commerce` | `social` | `AR-11` | `DN-04` | 140–340 từ |
 
 Xem bộ mẫu thực chiến hoàn chỉnh từ **cùng 1 chủ đề → 5 phiên bản khác nhau (đều đạt 5/5 cổng xuất bản & SlopScore ≤ 10)** tại `references/vi-du-1-chu-de-5-goc.md`.
 
@@ -2966,13 +2976,30 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-01",
       "name": "Kỹ sư thực chiến — Phân tích lỗi thật & phản biện kỹ thuật",
-      "use_cases": ["Chia sẻ kinh nghiệm lập trình/AI", "Bóc lỗi thực tế", "Phân tích chi phí hạ tầng", "Công cụ tự làm"],
+      "use_cases": [
+        "Chia sẻ kinh nghiệm lập trình/AI",
+        "Bóc lỗi thực tế",
+        "Phân tích chi phí hạ tầng",
+        "Công cụ tự làm"
+      ],
       "metrics_target": {
-        "median_words": [60, 450],
-        "viral_sweet_spot_words": [150, 420],
-        "avg_para_words": [16, 30],
-        "avg_sentence_words": [12, 19],
-        "cv_min": 0.40,
+        "median_words": [
+          60,
+          450
+        ],
+        "viral_sweet_spot_words": [
+          150,
+          420
+        ],
+        "avg_para_words": [
+          16,
+          30
+        ],
+        "avg_sentence_words": [
+          12,
+          19
+        ],
+        "cv_min": 0.4,
         "block_sd_min": 8.0,
         "double_newline_spacing": true,
         "emoji_max": 2,
@@ -2986,12 +3013,28 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-02",
       "name": "Kiến trúc sư hệ thống — Nén chặt chữ & ảnh thông số/sơ đồ",
-      "use_cases": ["Tổng hợp model/kiến trúc", "So sánh phần cứng/phần mềm", "Góc nhìn ngược về thiết kế hệ thống"],
+      "use_cases": [
+        "Tổng hợp model/kiến trúc",
+        "So sánh phần cứng/phần mềm",
+        "Góc nhìn ngược về thiết kế hệ thống"
+      ],
       "metrics_target": {
-        "median_words": [25, 1800],
-        "viral_sweet_spot_words": [50, 220],
-        "avg_para_words": [18, 32],
-        "avg_sentence_words": [13, 19],
+        "median_words": [
+          25,
+          1800
+        ],
+        "viral_sweet_spot_words": [
+          50,
+          220
+        ],
+        "avg_para_words": [
+          18,
+          32
+        ],
+        "avg_sentence_words": [
+          13,
+          19
+        ],
         "cv_min": 0.28,
         "block_sd_min": 8.0,
         "double_newline_spacing": true,
@@ -3006,13 +3049,29 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-03",
       "name": "Tư duy & Khoảng thở tối giản — Luận sâu và nhịp đôi 0 emoji",
-      "use_cases": ["Bài tư duy chiến lược", "Tự nhận thức & lãnh đạo", "Bài lan truyền tỷ lệ chia sẻ cực cao"],
+      "use_cases": [
+        "Bài tư duy chiến lược",
+        "Tự nhận thức & lãnh đạo",
+        "Bài lan truyền tỷ lệ chia sẻ cực cao"
+      ],
       "metrics_target": {
-        "median_words": [70, 650],
-        "viral_sweet_spot_words": [85, 180],
-        "avg_para_words": [14, 32],
-        "avg_sentence_words": [10, 20],
-        "cv_min": 0.30,
+        "median_words": [
+          70,
+          650
+        ],
+        "viral_sweet_spot_words": [
+          85,
+          180
+        ],
+        "avg_para_words": [
+          14,
+          32
+        ],
+        "avg_sentence_words": [
+          10,
+          20
+        ],
+        "cv_min": 0.3,
         "block_sd_min": 7.0,
         "double_newline_spacing": true,
         "emoji_max": 0,
@@ -3026,13 +3085,29 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-04",
       "name": "Thẩm quyền tĩnh lặng — Tự sự dài & quan sát vi mô giàu bất đối xứng",
-      "use_cases": ["Bài nhân hiệu chuyên gia", "Kể chuyện hậu trường đội ngũ", "Tản văn sâu về công việc độc lập"],
+      "use_cases": [
+        "Bài nhân hiệu chuyên gia",
+        "Kể chuyện hậu trường đội ngũ",
+        "Tản văn sâu về công việc độc lập"
+      ],
       "metrics_target": {
-        "median_words": [400, 2000],
-        "viral_sweet_spot_words": [900, 1800],
-        "avg_para_words": [38, 62],
-        "avg_sentence_words": [18, 32],
-        "cv_min": 0.40,
+        "median_words": [
+          400,
+          2000
+        ],
+        "viral_sweet_spot_words": [
+          900,
+          1800
+        ],
+        "avg_para_words": [
+          38,
+          62
+        ],
+        "avg_sentence_words": [
+          18,
+          32
+        ],
+        "cv_min": 0.4,
         "block_sd_min": 20.0,
         "double_newline_spacing": true,
         "emoji_max": 1,
@@ -3046,12 +3121,28 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-05",
       "name": "Hệ thống kỷ luật & Nén ý sắc — Nhịp thoáng bậc thang 1–3–1",
-      "use_cases": ["Tái đóng khung tư duy công việc", "Kỷ luật cá nhân & doanh nghiệp 1 người", "Chuỗi bài nuôi dưỡng"],
+      "use_cases": [
+        "Tái đóng khung tư duy công việc",
+        "Kỷ luật cá nhân & doanh nghiệp 1 người",
+        "Chuỗi bài nuôi dưỡng"
+      ],
       "metrics_target": {
-        "median_words": [50, 580],
-        "viral_sweet_spot_words": [50, 140],
-        "avg_para_words": [12, 26],
-        "avg_sentence_words": [10, 17],
+        "median_words": [
+          50,
+          580
+        ],
+        "viral_sweet_spot_words": [
+          50,
+          140
+        ],
+        "avg_para_words": [
+          12,
+          26
+        ],
+        "avg_sentence_words": [
+          10,
+          17
+        ],
         "cv_min": 0.38,
         "block_sd_min": 7.0,
         "double_newline_spacing": true,
@@ -3066,12 +3157,28 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-06",
       "name": "Chẩn đoán thực chiến & Góc nhìn chủ doanh nghiệp",
-      "use_cases": ["Phân tích chính sách/thị trường", "Bình luận vận hành thực tế", "Cảnh báo rủi ro kinh doanh"],
+      "use_cases": [
+        "Phân tích chính sách/thị trường",
+        "Bình luận vận hành thực tế",
+        "Cảnh báo rủi ro kinh doanh"
+      ],
       "metrics_target": {
-        "median_words": [75, 420],
-        "viral_sweet_spot_words": [120, 360],
-        "avg_para_words": [24, 40],
-        "avg_sentence_words": [16, 24],
+        "median_words": [
+          75,
+          420
+        ],
+        "viral_sweet_spot_words": [
+          120,
+          360
+        ],
+        "avg_para_words": [
+          24,
+          40
+        ],
+        "avg_sentence_words": [
+          16,
+          24
+        ],
         "cv_min": 0.35,
         "block_sd_min": 9.0,
         "double_newline_spacing": true,
@@ -3086,12 +3193,28 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-07",
       "name": "Lạ hóa đời thường & Tâm lý thực dụng bình dân",
-      "use_cases": ["Bài chạm đại chúng", "Phá vỡ thói quen số đông", "Truyền đạt bài học tâm lý nhẹ nhàng"],
+      "use_cases": [
+        "Bài chạm đại chúng",
+        "Phá vỡ thói quen số đông",
+        "Truyền đạt bài học tâm lý nhẹ nhàng"
+      ],
       "metrics_target": {
-        "median_words": [85, 480],
-        "viral_sweet_spot_words": [140, 380],
-        "avg_para_words": [15, 26],
-        "avg_sentence_words": [11, 18],
+        "median_words": [
+          85,
+          480
+        ],
+        "viral_sweet_spot_words": [
+          140,
+          380
+        ],
+        "avg_para_words": [
+          15,
+          26
+        ],
+        "avg_sentence_words": [
+          11,
+          18
+        ],
         "cv_min": 0.38,
         "block_sd_min": 8.0,
         "double_newline_spacing": true,
@@ -3106,12 +3229,28 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-08",
       "name": "Bản đồ ý tưởng & Phễu Cộng đồng → Sản phẩm (Short-form & Newsletter)",
-      "use_cases": ["Phân tích ngách cơ hội", "Chuỗi bài X/LinkedIn/Newsletter", "Xây cộng đồng trước khi ra sản phẩm"],
+      "use_cases": [
+        "Phân tích ngách cơ hội",
+        "Chuỗi bài X/LinkedIn/Newsletter",
+        "Xây cộng đồng trước khi ra sản phẩm"
+      ],
       "metrics_target": {
-        "median_words": [80, 1200],
-        "viral_sweet_spot_words": [120, 300],
-        "avg_para_words": [10, 22],
-        "avg_sentence_words": [7, 15],
+        "median_words": [
+          80,
+          1200
+        ],
+        "viral_sweet_spot_words": [
+          120,
+          300
+        ],
+        "avg_para_words": [
+          10,
+          22
+        ],
+        "avg_sentence_words": [
+          7,
+          15
+        ],
         "cv_min": 0.32,
         "block_sd_min": 6.0,
         "double_newline_spacing": true,
@@ -3126,13 +3265,30 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-09",
       "name": "Kịch bản Video nói tự nhiên — Reels / Shorts / Voiceover 30–90 giây",
-      "use_cases": ["Kịch bản Reels/TikTok/Shorts", "Voiceover kể chuyện kinh doanh", "Video chia sẻ góc nhìn trực diện", "VSL mở màn"],
+      "use_cases": [
+        "Kịch bản Reels/TikTok/Shorts",
+        "Voiceover kể chuyện kinh doanh",
+        "Video chia sẻ góc nhìn trực diện",
+        "VSL mở màn"
+      ],
       "metrics_target": {
-        "median_words": [70, 260],
-        "viral_sweet_spot_words": [95, 195],
-        "avg_para_words": [12, 28],
-        "avg_sentence_words": [8, 17],
-        "cv_min": 0.30,
+        "median_words": [
+          70,
+          260
+        ],
+        "viral_sweet_spot_words": [
+          95,
+          195
+        ],
+        "avg_para_words": [
+          12,
+          28
+        ],
+        "avg_sentence_words": [
+          8,
+          17
+        ],
+        "cv_min": 0.3,
         "block_sd_min": 5.0,
         "double_newline_spacing": true,
         "emoji_max": 1,
@@ -3146,12 +3302,29 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
     {
       "id": "AR-10",
       "name": "Nội dung chữ trên Ảnh, Carousel & Static Card tối giản",
-      "use_cases": ["Chuỗi thẻ Carousel Facebook/Instagram", "Static card chia sẻ 1 ý đắt", "Infographic so sánh", "Chữ thumbnail video"],
+      "use_cases": [
+        "Chuỗi thẻ Carousel Facebook/Instagram",
+        "Static card chia sẻ 1 ý đắt",
+        "Infographic so sánh",
+        "Chữ thumbnail video"
+      ],
       "metrics_target": {
-        "median_words": [15, 220],
-        "viral_sweet_spot_words": [30, 140],
-        "avg_para_words": [6, 26],
-        "avg_sentence_words": [5, 14],
+        "median_words": [
+          15,
+          220
+        ],
+        "viral_sweet_spot_words": [
+          30,
+          140
+        ],
+        "avg_para_words": [
+          6,
+          26
+        ],
+        "avg_sentence_words": [
+          5,
+          14
+        ],
         "cv_min": 0.18,
         "block_sd_min": 3.0,
         "double_newline_spacing": true,
@@ -3162,6 +3335,42 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "visual_language": "Nền sạch (giấy sáng hoặc tối tương phản cao), tối đa 1 màu nhấn, sơ đồ 2 cột hoặc ảnh chụp thật có highlight 1 chi tiết; cấm ảnh AI bóng nhựa đè chữ khẩu hiệu.",
       "hook_pattern": "Thẻ 1 chỉ đặt đúng 1 cú đánh thức 4–10 từ khiến người xem phải bấm sang thẻ 2, không giải thích dài dòng ngay trang bìa.",
       "psychology_insight": "Mắt người lướt feed xử lý ảnh nhanh hơn chữ: chữ trên ảnh càng ít, sắc và cụ thể thì tỷ lệ lưu bài và gửi cho đồng nghiệp càng cao."
+    },
+    {
+      "id": "AR-11",
+      "name": "Thực chiến TMĐT & Phân tích P&L / Vận hành Sàn (0 Emoji · Soft-CTA)",
+      "use_cases": [
+        "Phân tích biên lợi nhuận, thuế, phí sàn, tồn kho và dòng tiền thương mại điện tử",
+        "Đọc vị chính sách sàn TMĐT và bài toán tái cấu trúc đội ngũ/nhân sự thời AI",
+        "Case triển khai thực tế kèm Soft-CTA hài khô không mùi bán hàng"
+      ],
+      "metrics_target": {
+        "median_words": [
+          85,
+          480
+        ],
+        "viral_sweet_spot_words": [
+          160,
+          550
+        ],
+        "avg_para_words": [
+          19,
+          38
+        ],
+        "avg_sentence_words": [
+          12,
+          20
+        ],
+        "cv_min": 0.43,
+        "block_sd_min": 12.0,
+        "double_newline_spacing": false,
+        "emoji_max": 0,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Dòng 1 là tiêu đề ngắn 2–10 từ viết thường chuẩn câu (CẤM ALL CAPS, CẤM câu hỏi tu từ rỗng), không cần dấu chấm cuối. Thân bài chia thành các khối vận hành bất đối xứng 19–38 từ (bSD >= 12, CV >= 0,43), tuyệt đối 0 emoji, 0 link URL thô trong thân bài và không kết bằng câu hỏi xin tương tác.",
+      "visual_language": "Ưu tiên thuần chữ cho bài phân tích P&L/chính sách sâu (77% bài TOP 20% thuần chữ vượt trội về lượt chia sẻ). Khi kèm ảnh ở bài case triển khai, chỉ dùng ảnh chụp bảng số liệu thật, hiện trường kho/vận hành hoặc giao diện hệ thống thật — tránh ảnh AI bóng nhựa.",
+      "hook_pattern": "Mở bằng tiêu đề nén 2–10 từ gọi thẳng thế cục ('Game khó', 'Bài toán biên lãi 5–10%') hoặc neo ngay con số chi phí/thuế/chính sách đang đè lên người bán.",
+      "psychology_insight": "Người kinh doanh TMĐT dị ứng văn đạo lý và khẩu hiệu bán hàng. Giọng ngang hàng trần trụi về tiền thật (biên lãi, vốn đọng, phí tuân thủ), 0 emoji và chốt bằng Soft-CTA hài khô tạo mức chia sẻ cao gấp nhiều lần bài đăng ảnh thông thường mà không gây phản cảm."
     }
   ]
 }
@@ -3174,8 +3383,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "5.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.1.0: 7 chiều đo định lượng, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "5.5.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.5.0: 70 luật định lượng 7 chiều, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -3785,8 +3994,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 6,
       "lang": "vi",
       "genres_only": ["social", "sales", "script", "general"],
-      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'không bắt đầu bằng... Câu hỏi...')",
-      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|dùng\\s+|hỏi\\s+|trả\\s+lời\\s+))",
+      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'Câu hỏi không phải là X. Câu hỏi là Y')",
+      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|câu\\s+hỏi\\s+[^.!?\\n]{0,35}không\\s+phải(?:\\s+là)?\\s+[^.!?\\n]{3,65}[.!?]\\s*câu\\s+hỏi\\s+(?:thật\\s+sự\\s+|cốt\\s+lõi\\s+|đáng\\s+tiền\\s+hơn\\s+)?là\\b|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|hỏi\\s+|trả\\s+lời\\s+))",
       "suggestion": "Nói thẳng vế cốt lõi muốn nhấn mạnh; bỏ thói quen bẻ hai vế đối xứng lặp khuôn AI."
     },
     {
@@ -4210,12 +4419,34 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
   "schema_version": "5.2.0",
   "description": "Kho 12 Template thực chiến chia theo 6 mảng nội dung (TPL-01..TPL-12) gắn trực tiếp với 9 genres & 10 Archetypes (AR-01..AR-10) để từ 1 chủ đề viết ra nhiều bài sắc bén đạt 5/5 cổng xuất bản.",
   "domains": [
-    { "id": "tech-ai-builder", "name": "Công nghệ, AI Agent, SaaS & Tự động hóa" },
-    { "id": "business-sme-ops", "name": "Kinh doanh, Chủ xưởng/SME, Vận hành & Tài chính" },
-    { "id": "personal-brand-story", "name": "Nhân hiệu chuyên gia, Tự sự & Tư duy bản sắc" },
-    { "id": "sales-offer-conversion", "name": "Bán hàng, Salepage, Offer, Email & Zalo chuyển đổi" },
-    { "id": "video-reels-script", "name": "Kịch bản Video ngắn, Reels, Shorts & Voiceover" },
-    { "id": "visual-carousel-card", "name": "Chữ trên Ảnh, Carousel Slide, Static Card & Thumbnail" }
+    {
+      "id": "tech-ai-builder",
+      "name": "Công nghệ, AI Agent, SaaS & Tự động hóa"
+    },
+    {
+      "id": "business-sme-ops",
+      "name": "Kinh doanh, Chủ xưởng/SME, Vận hành & Tài chính"
+    },
+    {
+      "id": "personal-brand-story",
+      "name": "Nhân hiệu chuyên gia, Tự sự & Tư duy bản sắc"
+    },
+    {
+      "id": "sales-offer-conversion",
+      "name": "Bán hàng, Salepage, Offer, Email & Zalo chuyển đổi"
+    },
+    {
+      "id": "video-reels-script",
+      "name": "Kịch bản Video ngắn, Reels, Shorts & Voiceover"
+    },
+    {
+      "id": "visual-carousel-card",
+      "name": "Chữ trên Ảnh, Carousel Slide, Static Card & Thumbnail"
+    },
+    {
+      "id": "ecom-ops-commerce",
+      "name": "Thương mại điện tử (TMĐT), Sàn, Biên lãi P&L & Vận hành Shop"
+    }
   ],
   "templates": [
     {
@@ -4225,7 +4456,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-01",
       "voice_code": "DS-10",
-      "target_words": [150, 380],
+      "target_words": [
+        150,
+        380
+      ],
       "beats": [
         "1. Trích 1 niềm tin phổ biến trong ngoặc kép (1 dòng ngắn).",
         "2. Lật ngược ngay dòng 2 bằng con số thiệt hại, lỗi thật hoặc hóa đơn thật vừa gặp.",
@@ -4233,8 +4467,16 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "4. Chia sẻ cách vá cụ thể (thời gian làm thật, thông số trước/sau).",
         "5. Kết bằng 1 bước kiểm tra người đọc làm được trong 5 phút (không hỏi xã giao '?')."
       ],
-      "required_facts": ["1 con số thiệt hại/độ trễ/chi phí thật", "1 nguyên nhân kỹ thuật cụ thể", "1 kết quả sau khi sửa"],
-      "avoid": ["Không mở bằng 'Trong kỷ nguyên AI'", "Không dùng 'giải pháp toàn diện'", "Không chèn link ở thân bài FB"],
+      "required_facts": [
+        "1 con số thiệt hại/độ trễ/chi phí thật",
+        "1 nguyên nhân kỹ thuật cụ thể",
+        "1 kết quả sau khi sửa"
+      ],
+      "avoid": [
+        "Không mở bằng 'Trong kỷ nguyên AI'",
+        "Không dùng 'giải pháp toàn diện'",
+        "Không chèn link ở thân bài FB"
+      ],
       "visual_pairing": "Ảnh chụp màn hình terminal/log/hóa đơn thật có highlight đúng 1–2 dòng đắt nhất."
     },
     {
@@ -4244,15 +4486,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-02",
       "voice_code": "KT-05",
-      "target_words": [60, 260],
+      "target_words": [
+        60,
+        260
+      ],
       "beats": [
         "1. Tiêu đề định danh thẳng bảng so sánh/công cụ người đọc cần lưu về tra cứu.",
         "2. 3–5 dòng thông số đo thật (đơn vị chính xác, không tính từ tâng bốc).",
         "3. Ngăn cách bằng dòng trống rõ; chỉ rõ trường hợp nào dùng phương án A, trường hợp nào dùng B.",
         "4. Dòng chốt nêu giới hạn thực tế hoặc chi phí thật."
       ],
-      "required_facts": ["Ít nhất 3 chỉ số đo thật có đơn vị", "Môi trường hoặc điều kiện đo"],
-      "avoid": ["0 cảm thán phóng đại", "Emoji ≤ 1", "Không viết bộ ba tính từ cân xứng"],
+      "required_facts": [
+        "Ít nhất 3 chỉ số đo thật có đơn vị",
+        "Môi trường hoặc điều kiện đo"
+      ],
+      "avoid": [
+        "0 cảm thán phóng đại",
+        "Emoji ≤ 1",
+        "Không viết bộ ba tính từ cân xứng"
+      ],
       "visual_pairing": "Sơ đồ kiến trúc 3 tầng hoặc ảnh bảng benchmark rõ nét, nền tối/sáng sạch, 0 trang trí màu mè."
     },
     {
@@ -4262,15 +4514,24 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-03",
       "voice_code": "DS-11",
-      "target_words": [85, 190],
+      "target_words": [
+        85,
+        190
+      ],
       "beats": [
         "1. Mở bằng 1 câu tự soi chiếu ngắn (4–9 từ) đứng riêng một dòng.",
         "2. 3–4 cụm nhịp đôi cách nhau bằng dòng trống: mỗi cụm tả 1 tình huống đời thật cụ thể (có mốc giờ, hành động nhỏ).",
         "3. Đối xứng bất ngờ giữa lúc trước (vội vã/xao động) và lúc này (tĩnh tại/gọn gàng).",
         "4. 1 câu chốt tĩnh 6–12 từ đọng lại, tuyệt đối 0 emoji, 0 CTA kêu gọi comment."
       ],
-      "required_facts": ["Ít nhất 2 chi tiết đời thường cụ thể (giờ giấc, không gian, hành động quay phim được)"],
-      "avoid": ["Tuyệt đối 0 emoji", "Không rao giảng đạo lý 'Đừng X mà Y'", "Không kết bằng dấu hỏi xin tương tác"],
+      "required_facts": [
+        "Ít nhất 2 chi tiết đời thường cụ thể (giờ giấc, không gian, hành động quay phim được)"
+      ],
+      "avoid": [
+        "Tuyệt đối 0 emoji",
+        "Không rao giảng đạo lý 'Đừng X mà Y'",
+        "Không kết bằng dấu hỏi xin tương tác"
+      ],
       "visual_pairing": "Thuần chữ 100%, hoặc sơ đồ 2 cột nền #f2f2f2 >70% khoảng trắng, hoặc ảnh điện ảnh mộc 0 chữ đè."
     },
     {
@@ -4280,7 +4541,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-04",
       "voice_code": "DS-11",
-      "target_words": [420, 1400],
+      "target_words": [
+        420,
+        1400
+      ],
       "beats": [
         "1. HOOK: Mở thẳng bằng 1 mốc giờ/hành động có chi tiết giác quan (mùi, ánh sáng, âm thanh, con số).",
         "2. PREMISE: 2–3 đoạn bối cảnh thật ai làm cùng, đang vướng gì.",
@@ -4289,8 +4553,15 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "5. REWARD: Đúc kết đúng 1 bài học sắc nét (1–2 câu).",
         "6. CONCLUSION: 1 bước thử nhỏ ≤ 10 phút cho người đọc."
       ],
-      "required_facts": ["Mốc thời gian/địa điểm thật", "Chi tiết giác quan thật", "1 sai lầm/trả giá thật"],
-      "avoid": ["Không chặt vụn thành bro-poetry", "Không dùng 'hành trình', 'đam mê', 'bài học quý giá'"],
+      "required_facts": [
+        "Mốc thời gian/địa điểm thật",
+        "Chi tiết giác quan thật",
+        "1 sai lầm/trả giá thật"
+      ],
+      "avoid": [
+        "Không chặt vụn thành bro-poetry",
+        "Không dùng 'hành trình', 'đam mê', 'bài học quý giá'"
+      ],
       "visual_pairing": "Ảnh mộc tự chụp bằng điện thoại ngoài đời thật, không filter bóng lộn, không đè chữ."
     },
     {
@@ -4300,14 +4571,24 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-05",
       "voice_code": "DN-04",
-      "target_words": [70, 260],
+      "target_words": [
+        70,
+        260
+      ],
       "beats": [
         "1. 1 câu mở gọi thẳng ngộ nhận tốn tiền/thời gian nhất của nhóm khách hàng.",
         "2. 3 điểm thực chiến ngắn (mỗi điểm 18–26 từ, cách dòng trống rõ ràng, kèm số liệu cụ thể).",
         "3. 1 câu chốt dứt khoát đổi góc nhìn vận hành."
       ],
-      "required_facts": ["Mốc thời gian/chi phí bị lãng phí", "3 hành động đo đếm được"],
-      "avoid": ["Không viết câu >25 từ nối tiếp đều nhịp", "Không dùng 'tối ưu hóa toàn diện'", "Emoji ≤ 1"],
+      "required_facts": [
+        "Mốc thời gian/chi phí bị lãng phí",
+        "3 hành động đo đếm được"
+      ],
+      "avoid": [
+        "Không viết câu >25 từ nối tiếp đều nhịp",
+        "Không dùng 'tối ưu hóa toàn diện'",
+        "Emoji ≤ 1"
+      ],
       "visual_pairing": "Thuần chữ 100% hoặc ảnh Proof-of-Work (lịch làm việc/bảng KPI thật)."
     },
     {
@@ -4317,15 +4598,26 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-06",
       "voice_code": "DN-01",
-      "target_words": [120, 360],
+      "target_words": [
+        120,
+        360
+      ],
       "beats": [
         "1. Câu 1 chẩn đoán thẳng 1 vấn đề nóng trong vận hành/thuế/dòng tiền/nhân sự đang làm chủ DN đau đầu.",
         "2. Bước lùi tách khỏi đám đông: chỉ ra nguyên nhân sâu hơn bề mặt ai cũng bỏ qua.",
         "3. 2–3 gạch đầu dòng thực địa (có con số nhân sự, giờ làm, biên lợi nhuận hoặc rủi ro thật).",
         "4. Chốt đối chiếu thời gian: '6 tháng trước làm cách cũ còn qua được, quý này thì không'."
       ],
-      "required_facts": ["Quy mô DN/xưởng cụ thể", "Con số vận hành/dòng tiền thật", "Mốc thời gian đối chiếu"],
-      "avoid": ["0% kết bằng dấu hỏi xin comment", "Không nói giọng chuyên gia dạy đời", "Không ảnh stock"],
+      "required_facts": [
+        "Quy mô DN/xưởng cụ thể",
+        "Con số vận hành/dòng tiền thật",
+        "Mốc thời gian đối chiếu"
+      ],
+      "avoid": [
+        "0% kết bằng dấu hỏi xin comment",
+        "Không nói giọng chuyên gia dạy đời",
+        "Không ảnh stock"
+      ],
       "visual_pairing": "Ưu tiên thuần chữ (70%+ bài top), hoặc ảnh hiện trường kho/xưởng/bàn làm việc thật."
     },
     {
@@ -4335,15 +4627,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-07",
       "voice_code": "DS-02",
-      "target_words": [130, 360],
+      "target_words": [
+        130,
+        360
+      ],
       "beats": [
         "1. Mô tả 1 thói quen ai cũng làm hàng ngày bằng góc nhìn vật lý trần trụi đến mức người đọc bật cười/giật mình.",
         "2. Kể 1 cảnh đối thoại hoặc tình huống đời thật (có lời nói trực tiếp trong ngoặc kép).",
         "3. Chỉ ra cái giá âm thầm của thói quen đó bằng 1 con số cộng dồn theo tháng/năm.",
         "4. Kết nhẹ, ngang hàng, như người bạn nói chuyện bên bàn cà phê."
       ],
-      "required_facts": ["1 cảnh đời thường có lời thoại/chi tiết vật lý", "1 phép tính cộng dồn thật"],
-      "avoid": ["Không lên lớp dạy đời", "Không emoji đầu dòng", "Không dùng 'không chỉ... mà còn'"],
+      "required_facts": [
+        "1 cảnh đời thường có lời thoại/chi tiết vật lý",
+        "1 phép tính cộng dồn thật"
+      ],
+      "avoid": [
+        "Không lên lớp dạy đời",
+        "Không emoji đầu dòng",
+        "Không dùng 'không chỉ... mà còn'"
+      ],
       "visual_pairing": "Ưu tiên thuần chữ 100% để câu chữ tự dẫn cảm xúc."
     },
     {
@@ -4353,15 +4655,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "social",
       "archetype": "AR-08",
       "voice_code": "CN-08",
-      "target_words": [120, 380],
+      "target_words": [
+        120,
+        380
+      ],
       "beats": [
         "1. Nhận định dứt khoát 6–12 từ (nêu thẳng cơ hội/ngách cụ thể).",
         "2. Vấn đề thật của thị trường (có số liệu hoặc bằng chứng bình luận khách).",
         "3. Góc nhìn ngược & Lợi thế thực thi (tặng miễn phí trọn khung làm việc 3–4 bước).",
         "4. Bước hành động đầu tiên có thể thử ngay tuần này."
       ],
-      "required_facts": ["Tên ngách/nhóm khách cụ thể", "Quy trình 3–4 bước có đầu ra đo được"],
-      "avoid": ["0 emoji", "Không giấu nghề nửa vời rồi bắt 'inbox ngay'", "Không sáo ngữ marketing"],
+      "required_facts": [
+        "Tên ngách/nhóm khách cụ thể",
+        "Quy trình 3–4 bước có đầu ra đo được"
+      ],
+      "avoid": [
+        "0 emoji",
+        "Không giấu nghề nửa vời rồi bắt 'inbox ngay'",
+        "Không sáo ngữ marketing"
+      ],
       "visual_pairing": "Sơ đồ quy trình 1 trang hoặc ma trận 2×2 đơn sắc dễ lưu về."
     },
     {
@@ -4371,7 +4683,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "sales",
       "archetype": "AR-06",
       "voice_code": "CN-11",
-      "target_words": [300, 1200],
+      "target_words": [
+        300,
+        1200
+      ],
       "beats": [
         "1. HERO: Đúng 1 ICP + 1 kết quả đo được + thời gian thật + loại trừ điều họ ghét.",
         "2. SOI GƯƠNG NỖI ĐAU: Tả nỗi đau lúc 2h sáng bằng nguyên văn ngôn ngữ khách (VoC).",
@@ -4382,8 +4697,16 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "7. ĐẢO NGƯỢC RỦI RO & FAQ: Điều kiện hoàn tiền/bảo hành rõ bằng biên nhận (khóa Vùng Đỏ 1).",
         "8. 1 CTA DUY NHẤT: Rõ bước kế tiếp, giá thật, không FOMO ảo."
       ],
-      "required_facts": ["1 ICP duy nhất + nhóm loại trừ", "Giá/thời lượng/chính sách hoàn tiền thật", "Bằng chứng kiểm chứng được"],
-      "avoid": ["CẤM cam kết doanh thu/ra đơn 100% (Vùng Đỏ 1)", "CẤM 'giải pháp toàn diện', 'đẳng cấp', 'nhanh tay kẻo lỡ'", "CẤM gradient tím trên HTML"],
+      "required_facts": [
+        "1 ICP duy nhất + nhóm loại trừ",
+        "Giá/thời lượng/chính sách hoàn tiền thật",
+        "Bằng chứng kiểm chứng được"
+      ],
+      "avoid": [
+        "CẤM cam kết doanh thu/ra đơn 100% (Vùng Đỏ 1)",
+        "CẤM 'giải pháp toàn diện', 'đẳng cấp', 'nhanh tay kẻo lỡ'",
+        "CẤM gradient tím trên HTML"
+      ],
       "visual_pairing": "Ảnh sản phẩm/giao diện thật, bảng so sánh Trước/Sau rõ số đo, khoảng trắng rộng."
     },
     {
@@ -4393,15 +4716,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "sales",
       "archetype": "AR-05",
       "voice_code": "CN-12",
-      "target_words": [80, 240],
+      "target_words": [
+        80,
+        240
+      ],
       "beats": [
         "1. Mở thẳng bằng 1 tình huống khách vừa gặp tuần này (không 'Kính gửi Quý khách hàng thân mến').",
         "2. 70% giá trị thật: 1 mẹo, 1 con số hoặc 1 đoạn kiểm tra dùng ngay không cần mua.",
         "3. 30% lời mời gọn: nếu muốn đỡ tự làm, nêu rõ sản phẩm, giá thật, cách đặt hoặc giờ hỗ trợ.",
         "4. Ký tên người thật, không thúc ép 'inbox ngay kẻo lỡ'."
       ],
-      "required_facts": ["1 chi tiết/mẹo dùng được ngay", "Giá hoặc điều kiện thật (nếu chào bán)"],
-      "avoid": ["Không dùng chỗ trống [Tên...]", "Không hứa hão", "Không bôi đậm rải rác giữa câu"],
+      "required_facts": [
+        "1 chi tiết/mẹo dùng được ngay",
+        "Giá hoặc điều kiện thật (nếu chào bán)"
+      ],
+      "avoid": [
+        "Không dùng chỗ trống [Tên...]",
+        "Không hứa hão",
+        "Không bôi đậm rải rác giữa câu"
+      ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 ảnh thật chụp sản phẩm/mẫu biểu đi kèm."
     },
     {
@@ -4411,15 +4744,25 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "script",
       "archetype": "AR-09",
       "voice_code": "DS-11",
-      "target_words": [95, 165],
+      "target_words": [
+        95,
+        165
+      ],
       "beats": [
         "1. [0–3s HOOK]: ≤ 10 từ đánh thẳng cú bẻ niềm tin hoặc con số thiệt hại thật (CẤM 'Xin chào các bạn...').",
         "2. [3–15s BỐI CẢNH]: 2 nhịp nói ngắn kể lúc đầu đã làm gì và vì sao vẫn kẹt.",
         "3. [15–32s CÚ LẬT & BẰNG CHỨNG]: Chỉ đúng 1 chi tiết đã đổi + con số trước/sau đo được.",
         "4. [32–45s CHỐT & THỬ NGAY]: 1 bước kiểm tra người xem làm ngay sau khi tắt video (CẤM 'nhấn like share subscribe')."
       ],
-      "required_facts": ["1 con số trước/sau thật", "Thời lượng nói ~35–60 giây (95–165 từ TV)"],
-      "avoid": ["0 liên từ văn viết ('tuy nhiên', 'do đó', 'bên cạnh đó', 'hơn nữa')", "Không câu nào > 28 từ", "Không mở đầu YouTube cũ"],
+      "required_facts": [
+        "1 con số trước/sau thật",
+        "Thời lượng nói ~35–60 giây (95–165 từ TV)"
+      ],
+      "avoid": [
+        "0 liên từ văn viết ('tuy nhiên', 'do đó', 'bên cạnh đó', 'hơn nữa')",
+        "Không câu nào > 28 từ",
+        "Không mở đầu YouTube cũ"
+      ],
       "visual_pairing": "Quay cảnh thao tác/màn hình thật ở 1,5 giây đầu; phụ đề 4–6 từ/nhịp."
     },
     {
@@ -4429,7 +4772,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "genre": "visual_text",
       "archetype": "AR-10",
       "voice_code": "CN-08",
-      "target_words": [45, 150],
+      "target_words": [
+        45,
+        150
+      ],
       "beats": [
         "Thẻ 1 (Bìa): Đúng 1 tiêu đề 4–10 từ đánh trúng nỗi đau + con số thật (không giải thích dài).",
         "Thẻ 2 (Thực trạng): 1 khối ≤ 28 từ chỉ ra chỗ đang rò rỉ thời gian/tiền.",
@@ -4437,9 +4783,77 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "Thẻ 4 (Kết quả): 1 khối ≤ 28 từ so sánh Trước → Sau bằng số đo thật.",
         "Thẻ 5 (Chốt): 1 hành động cụ thể ≤ 20 từ để lưu lại áp dụng."
       ],
-      "required_facts": ["Tiêu đề bìa ≤ 10 từ", "Mỗi thẻ ≤ 35 từ", "Ít nhất 1 cặp số Trước → Sau"],
-      "avoid": ["CẤM chuỗi ALL CAPS ≥ 7 từ", "CẤM khung '/ ... /'", "CẤM khẩu hiệu 'Đừng X mà Y'"],
+      "required_facts": [
+        "Tiêu đề bìa ≤ 10 từ",
+        "Mỗi thẻ ≤ 35 từ",
+        "Ít nhất 1 cặp số Trước → Sau"
+      ],
+      "avoid": [
+        "CẤM chuỗi ALL CAPS ≥ 7 từ",
+        "CẤM khung '/ ... /'",
+        "CẤM khẩu hiệu 'Đừng X mà Y'"
+      ],
       "visual_pairing": "Nền sạch (giấy sáng #FAFAF8 hoặc Graphite #0C0E12), >65% khoảng trắng, 1 màu nhấn duy nhất."
+    },
+    {
+      "id": "TPL-13",
+      "name": "Phân tích Biên Lãi P&L, Chính Sách Sàn & Vận Hành TMĐT",
+      "domain": "ecom-ops-commerce",
+      "genre": "social",
+      "archetype": "AR-11",
+      "voice_code": "DN-01",
+      "target_words": [
+        180,
+        520
+      ],
+      "beats": [
+        "Dòng 1 (Tiêu đề nén 2–10 từ, chữ thường chuẩn câu): Gọi thẳng thế cục hoặc đòn giáng vào biên lãi/vận hành.",
+        "Khối 2 (Bối cảnh & con số thật): Nêu chính sách mới, chi phí sàn, thuế, hoàn đơn hoặc năng suất đội ngũ bằng số cụ thể.",
+        "Khối 3 (Bóc lớp P&L / gọng kìm chi phí): Chỉ rõ 2–3 điểm bào mòn tiền thật (biên lãi 5–10%, vốn đọng, kiểm định, lương cố định).",
+        "Khối 4 (Phân tầng sống còn): Nhóm nào dễ gãy vs nhóm nào trụ được nhờ nắm hàng, kênh hoặc quy trình tinh gọn.",
+        "Khối 5 (Chốt tỉnh táo — 0 dấu hỏi): Một nhận định lạnh hoặc bước tái cấu trúc cụ thể cho chu kỳ tới."
+      ],
+      "required_facts": [
+        "Ít nhất 2 con số thật về biên lãi, chi phí sàn, thuế, thời gian hoặc nhân sự",
+        "Bối cảnh thị trường/chính sách có mốc thời gian cụ thể",
+        "Góc nhìn người trực tiếp vận hành (không đứng ngoài bình luận chung chung)"
+      ],
+      "avoid": [
+        "CẤM emoji (0 emoji toàn bài)",
+        "CẤM tiêu đề ALL CAPS và câu hỏi tu từ sáo",
+        "CẤM nhét URL dài trong thân bài hay kêu gọi 'bạn nghĩ sao?'"
+      ],
+      "visual_pairing": "Ưu tiên thuần chữ (0 ảnh) để tập trung đọc sâu; chỉ đính kèm ảnh bảng tính P&L thật hoặc văn bản chính sách highlight 1–2 dòng nếu thật sự cần."
+    },
+    {
+      "id": "TPL-14",
+      "name": "Case Vận Hành Thực Tế → Soft-CTA Hài Khô Không Mùi Bán Hàng",
+      "domain": "ecom-ops-commerce",
+      "genre": "social",
+      "archetype": "AR-11",
+      "voice_code": "DN-04",
+      "target_words": [
+        140,
+        340
+      ],
+      "beats": [
+        "Dòng 1 (Tiêu đề 3–8 từ): Nêu thẳng bài toán đã triển khai thật (không giật tít khẩu hiệu).",
+        "Khối 2 (Khẳng định làm thật + kết luận ngắn): Đã chạy cho bao nhiêu shop/tháng, kết luận thẳng 'đáng thử' hay 'còn gợn chỗ nào'.",
+        "Khối 3 (So sánh bài toán tiền thật): Đặt chi phí cách cũ (thuê agency / tuyển người cố định / rủi ro hên xui) cạnh chi phí cách mới bằng số thật.",
+        "Khối 4 (Nêu giới hạn thật — chống mùi bán hàng): Chỉ rõ nhóm nào phù hợp, nhóm nào chưa nên làm.",
+        "Khối 5 (Soft-CTA hài khô 1 dòng): Mời trao đổi/xem demo/inbox bằng 1 câu gọn tỉnh, không hối thúc, không link rác."
+      ],
+      "required_facts": [
+        "Chi phí cụ thể của phương án cũ vs phương án triển khai",
+        "Thời gian chạy thử thực tế hoặc quy mô đơn/nhân sự",
+        "Ít nhất 1 giới hạn/điều kiện áp dụng trung thực"
+      ],
+      "avoid": [
+        "CẤM emoji, CẤM FOMO giả ('chỉ còn 3 suất', 'duy nhất hôm nay')",
+        "CẤM cam kết hão ('tự động 100%', 'x10 doanh số')",
+        "CẤM giọng dạy đời hay rào đón pháp chế dài dòng"
+      ],
+      "visual_pairing": "Thuần chữ hoặc đúng 1 ảnh chụp thật quy trình/giao diện vận hành (không ảnh AI bóng nhựa)."
     }
   ]
 }
@@ -4454,7 +4868,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v5.4.0 (AgentSea · MIT).
+cho unslop-text v5.5.0 (AgentSea · MIT).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 9-Genre
@@ -4641,7 +5055,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v5.4.0 (7-Dim + 9-Genre)
+    # 3. unslop-text v5.5.0 (7-Dim + 9-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -5064,7 +5478,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.4.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.5.0 (AgentSea).
 
 14 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
@@ -5073,8 +5487,8 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.4.0 (
   compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/mốc thời gian thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 10 khuôn viết, spacing, script & chữ trên ảnh (AR-01..AR-10)
-  template   Tra cứu 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
+  archetype  Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script & chữ trên ảnh (AR-01..AR-11)
+  template   Tra cứu 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
   rules      Liệt kê toàn bộ luật từ rules/rules.json
@@ -5598,7 +6012,7 @@ def cmd_template(args: argparse.Namespace) -> int:
         if args.json:
             print(json.dumps({"domains": data.get("domains", []), "count": len(hits), "templates": hits}, ensure_ascii=False, indent=2))
             return 0
-        print(f"Kho Template thực chiến: {len(hits)} mẫu (6 mảng)")
+        print(f"Kho Template thực chiến: {len(hits)} mẫu ({len(data.get('domains', []))} mảng)")
         for t in hits:
             lo, hi = t["target_words"]
             print(f"  {t['id']} | {t['domain']:22s} | {t['genre']:11s} | {t['archetype']} | {lo}–{hi} từ | {t['name']}")
@@ -5796,7 +6210,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     voices = core.list_voices()
     checks.append(("Danh mục giọng văn", len(voices) >= 80, f"{len(voices)} mã giọng"))
     ars = core.load_archetypes().get("archetypes", [])
-    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 10, f"{len(ars)} khuôn (AR-01..AR-10)"))
+    ar_range = f"{ars[0]['id']}..{ars[-1]['id']}" if ars else "0"
+    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 11, f"{len(ars)} khuôn ({ar_range})"))
 
     # 5. Evals JSON valid
     try:
@@ -5859,7 +6274,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_gate.add_argument("--genre", default="social", choices=genres)
-    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-10")
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-11")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
@@ -5942,21 +6357,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_bm.set_defaults(func=cmd_benchmark)
 
     # archetype
-    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 10 khuôn viết, spacing, script và chữ trên ảnh (AR-01..AR-10)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script và chữ trên ảnh (AR-01..AR-11)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 10 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 11 khuôn viết")
     a_list.add_argument("--json", action="store_true")
     a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
     a_show.add_argument("--json", action="store_true")
     a_match = asub.add_parser("match", parents=[common], help="Đo độ khớp spacing/nhịp của văn bản với các khuôn viết")
     a_match.add_argument("target", nargs="?", default="-")
-    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10)")
+    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10, AR-11)")
     a_match.add_argument("--json", action="store_true")
     p_ar.set_defaults(func=cmd_archetype)
 
     # template
-    p_tpl = sub.add_parser("template", parents=[common], help="Kho 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề")
     tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
     t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 12 template thực chiến theo mảng")
     t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")
@@ -6018,8 +6433,8 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 9 hồ sơ thể loại, cổng xuất bản 5 bước,
-dọn rác kỹ thuật an toàn, học corpus ẩn danh (50–100+ bài), đối chiếu trước/sau bảo toàn
-dữ kiện và benchmark cho unslop-text v5.3.0 (AgentSea).
+dọn rác kỹ thuật an toàn, học corpus định lượng (50–100+ bài), đối chiếu trước/sau bảo toàn
+dữ kiện và benchmark cho unslop-text v5.5.0 (AgentSea).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -6039,7 +6454,7 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.4.0"
+VERSION = "5.5.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -6059,73 +6474,77 @@ SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 PROSE_COLON_RE = re.compile(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}")
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
+BENTO_QUOTE_LINE_RE = re.compile(r"^\s*>\s*[•\-*]", re.MULTILINE)
+PREFILTER_SPACE_RE = re.compile(r"\s+")
+TRICKY_UNICODE_CASEFOLD_CHARS = frozenset("\u0130\u0131\u017f\u212a\u212b\u00df")
 
-# Tiền lọc chuỗi con thuần C (điều kiện cần toán học 100%) giúp bỏ qua regex khi không thể khớp
+# Tiền lọc chuỗi con thuần C trên văn bản đã chuẩn hóa khoảng trắng (\s+ -> ' ')
 RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "H1_PLACEHOLDER": ("[", "xx/xx/20"),
     "H3_TOOL_CITATION": ("【", "contentreference", "citeturn", "oaicite:"),
     "H4_ASSISTANT_OPENING": ("chắc chắn rồi", "câu hỏi rất hay", "tuyệt vời!", "dưới đây là", "sure!", "certainly!", "great question!", "here is "),
-    "H4_ASSISTANT_CLOSING": ("hy vọng ", "nếu ", "bạn có muốn ", "đừng ngần ngại ", "i hope this helps", "let me know if you", "feel free to ask"),
-    "H5_AI_SELF_REF": ("mô hình ngôn ngữ", "với tư cách là ", "thời gian thực", "as an ai", "as of my "),
+    "H4_ASSISTANT_CLOSING": ("hy vọng", "nếu", "bạn có muốn", "đừng ngần ngại", "i hope this helps", "let me know if you", "feel free to ask"),
+    "H5_AI_SELF_REF": ("mô hình ngôn ngữ", "với tư cách là", "thời gian thực", "as an ai", "as of my"),
     "H6_THINK_TAG": ("<think", "</think"),
     "H7_OUTDATED_DISTRICT": ("huyện",),
     "H7_OUTDATED_36HD": ("36-hd/vptw",),
-    "A7_DIGITAL_ERA": ("kỷ nguyên ",),
-    "A7_ERA_40": ("thời đại ",),
+    "A7_DIGITAL_ERA": ("kỷ nguyên",),
+    "A7_ERA_40": ("thời đại",),
     "A7_TODAY_WORLD": ("ngày nay", "hiện nay", "hiện tại"),
     "A7_MOST_PEOPLE": ("hầu hết mọi người", "chúng ta ai cũng"),
     "A4_UNDENIABLE": ("không thể phủ nhận",),
-    "A4_AS_WE_KNOW": ("như chúng ta ",),
-    "A4_NOTEWORTHY": ("lưu ý rằng", "điều đáng "),
-    "A4_DELVE_INTO": ("cùng ", "chờ lâu", "dưới đây là "),
-    "E3_THIS_ARTICLE": ("bài viết ",),
+    "A4_AS_WE_KNOW": ("như chúng ta",),
+    "A4_NOTEWORTHY": ("lưu ý rằng", "điều đáng"),
+    "A4_DELVE_INTO": ("cùng", "chờ lâu", "dưới đây là"),
+    "E3_THIS_ARTICLE": ("bài viết",),
     "C4_BIG_PICTURE": ("bức tranh toàn cảnh",),
     "C4_BRIDGE": ("chiếc cầu nối",),
-    "C4_GOLDEN_KEY": ("chìa khóa ",),
+    "C4_GOLDEN_KEY": ("chìa khóa",),
     "C4_BEACON": ("ngọn hải đăng",),
-    "C6_ELEVATE": ("nâng tầm ",),
-    "C6_OPTIMIZE_ALL": ("tối ưu hóa ", "giải pháp "),
+    "C6_ELEVATE": ("nâng tầm",),
+    "C6_OPTIMIZE_ALL": ("tối ưu hóa", "giải pháp"),
     "C6_REVOLUTIONARY": ("bước nhảy vọt", "cách mạng"),
     "C9_SEAMLESS": ("trải nghiệm liền mạch",),
     "C9_UNLOCK_HARNESS": ("mở khóa tiềm năng", "khai phóng sức mạnh", "giải phóng tiềm năng"),
     "C6_TESTAMENT": ("minh chứng",),
     "C6_TURNING_POINT": ("bước ngoặt", "kỷ nguyên mới", "dấu ấn đậm nét", "chuyển mình mạnh mẽ", "như vũ bão", "hòa mình vào"),
-    "C9_BREAKTHROUGH_ELITE": ("đột phá vượt trội", "sự vượt trội", "đẳng cấp ", "khẳng định ", "tiên phong dẫn đầu", "hành trình chinh phục", "không thể bỏ qua", "trải nghiệm tuyệt vời"),
-    "C5_CANNED_VALUE": ("giá trị nhân văn", "bài học quý giá", "ấn tượng khó phai", "thông điệp "),
-    "C1_PIVOTAL_ROLE": ("đóng vai trò ",),
-    "C10_VAGUE_AUTHORITY": ("chuyên gia ", "nghiên cứu ", "nhà phê bình"),
-    "C3_MOT_CACH": ("một cách ",),
-    "C2_AMPLIFIER_STACK": ("vô cùng ", "hết sức ", "cực kỳ ", "đặc biệt ", "thực sự là một"),
+    "C9_BREAKTHROUGH_ELITE": ("đột phá vượt trội", "sự vượt trội", "đẳng cấp", "khẳng định", "tiên phong dẫn đầu", "hành trình chinh phục", "không thể bỏ qua", "trải nghiệm tuyệt vời"),
+    "C5_CANNED_VALUE": ("giá trị nhân văn", "bài học quý giá", "ấn tượng khó phai", "thông điệp"),
+    "C1_PIVOTAL_ROLE": ("đóng vai trò",),
+    "C10_VAGUE_AUTHORITY": ("chuyên gia", "nghiên cứu", "nhà phê bình"),
+    "C3_MOT_CACH": ("một cách",),
+    "C2_AMPLIFIER_STACK": ("vô cùng", "hết sức", "cực kỳ", "đặc biệt", "thực sự là một"),
     "A8_CLICHE_ENDING": ("bắt đầu hành trình", "vươn tới thành công", "thành công rực rỡ", "rộng mở phía trước", "đừng bỏ lỡ cơ hội"),
     "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ suy nghĩ", "còn bạn thì sao", "bạn có đồng ý"),
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
-    "SYN_NEG_PARALLEL_VI": ("không ",),
+    "SYN_NEG_PARALLEL_VI": ("không",),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
-    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "thay vì chỉ "),
+    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "câu hỏi", "thay vì chỉ"),
     "SYN_LEGAL_DISCLAIMER_AI": ("ví dụ minh họa", "lời bảo đảm", "chứng minh rằng mọi", "không đồng nghĩa hệ thống"),
-    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung "),
-    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng ", "thay thế "),
+    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung"),
+    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng", "thay thế"),
     "FMT_RAW_URL_IN_SOCIAL_BODY": ("http://", "https://"),
     "SYN_RULE_OF_THREE_VI": (",",),
-    "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu "),
-    "SYN_FALSE_AGENCY_VI": (" này ",),
-    "SYN_EMPTY_AGREE_A9": ("đúng ", "chính xác", "chuẩn luôn", "điểm này"),
+    "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu"),
+    "SYN_FALSE_AGENCY_VI": ("này",),
+    "SYN_EMPTY_AGREE_A9": ("đúng", "chính xác", "chuẩn luôn", "điểm này"),
     "SYN_PSEUDO_PROFOUND_A3": ("suy cho cùng", "xét đến cùng", "câu hỏi thật sự", "điều thực sự quan trọng", "đó mới là điều quan trọng"),
     "SYN_STRAWMAN_A5": ("không có nghĩa là", "không nói rằng", "nhiều người sẽ nghĩ"),
     "SYN_DASH_CHAIN": (" - ",),
-    "SYN_PARTICIPLE_TAIL_C8": ("góp phần ",),
+    "SYN_PARTICIPLE_TAIL_C8": ("góp phần",),
     "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất", "nói một cách đơn giản"),
     "SYN_CORRECTIVE_FRAME_2026": ("thay vì", "rather than"),
-    "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", " bởi "),
-    "EN_SIGNPOST_ANNOUNCE": ("here's ", "here is ", "break it down", "break this down", "in this section"),
+    "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", "bởi"),
+    "EN_SIGNPOST_ANNOUNCE": ("here's", "here is", "break it down", "break this down", "in this section"),
     "EN_REASSURANCE_KICKER": ("okay", "got this", "not alone", "all the difference"),
-    "EN_FALSE_RANGE": ("from ",),
+    "EN_FALSE_RANGE": ("from",),
     "IMG_SLASH_FRAME": ("/",),
-    "IMG_MORAL_SLOGAN": ("đừng ",),
-    "SCR_OPEN_CLICHE": ("chào", "trong video ", "bao giờ "),
+    "IMG_MORAL_SLOGAN": ("đừng",),
+    "SCR_OPEN_CLICHE": ("chào", "trong video", "bao giờ"),
     "SCR_WRITTEN_CONNECTORS": ("bên cạnh đó", "mặt khác", "hơn nữa", "ngoài ra", "tuy nhiên", "do đó", "nhìn chung", "tóm lại", "qua đó"),
-    "SCR_OUTRO_CLICHE": ("đừng quên ", "chuông", "cảm ơn "),
-    "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết ", "đảm bảo "),
+    "SCR_OUTRO_CLICHE": ("đừng quên", "chuông", "cảm ơn"),
+    "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
 }
 
@@ -6420,7 +6839,10 @@ def extract_plain_text_from_docx(path: pathlib.Path, max_xml_bytes: int = 25 * 1
         if info.file_size > max_xml_bytes:
             raise ValueError(f"word/document.xml vượt giới hạn an toàn ({info.file_size:,} B > {max_xml_bytes:,} B)")
         xml_bytes = zf.read("word/document.xml")
-    root = ET.fromstring(xml_bytes)
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError as exc:
+        raise ValueError(f"Tệp DOCX có cấu trúc XML không hợp lệ hoặc bị hỏng: {path}") from exc
     paragraphs: list[str] = []
     for p_el in root.iter():
         if p_el.tag.endswith("}p"):
@@ -6574,6 +6996,8 @@ def _match_regex_rules(
     plan = _get_rule_plan(rules_data, genre, lang)
     admin_exempts = plan["admin_exempts"] if genre_cfg.get("exempt_admin_formulas") else []
     low = text.lower()
+    has_tricky_unicode = any(ch in TRICKY_UNICODE_CASEFOLD_CHARS for ch in text)
+    pref_haystack = "" if has_tricky_unicode else PREFILTER_SPACE_RE.sub(" ", low)
     raw_hits: list[dict[str, Any]] = []
 
     def _record(rule: dict[str, Any], m: re.Match[str]) -> None:
@@ -6589,6 +7013,18 @@ def _match_regex_rules(
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
         line, col = line_col_from_offset(text, m.start())
+        # Miễn phạt lời thoại trích dẫn trực tiếp trong thân bài storytelling cho LEX_IMAGINE_OPENER
+        if rid == "LEX_IMAGINE_OPENER" and line > 2:
+            ln_start = text.rfind("\n", 0, m.start()) + 1
+            ln_end = text.find("\n", m.end())
+            if ln_end < 0:
+                ln_end = len(text)
+            before_on_line = text[ln_start:m.start()]
+            after_on_line = text[m.end():ln_end]
+            in_curly = ("“" in before_on_line and "”" in after_on_line)
+            in_straight = (before_on_line.count('"') % 2 == 1 and '"' in after_on_line)
+            if in_curly or in_straight:
+                return
         raw_hits.append({
             "rule_id": rid,
             "code": rule.get("code", rid),
@@ -6604,15 +7040,15 @@ def _match_regex_rules(
             "suggestion": rule.get("suggestion", ""),
         })
 
-    # 1. Quét nhanh với tiền lọc C-level substring (bỏ qua 90%+ regex không thể khớp)
+    # 1. Quét nhanh với tiền lọc C-level substring trên chuỗi chuẩn hóa khoảng trắng (bỏ qua 90%+ regex không thể khớp)
     for rule, rx, pref in plan["indiv"]:
         if disabled and rule["id"] in disabled:
             continue
-        if pref is not None:
+        if (not has_tricky_unicode) and (pref is not None):
             if len(pref) == 1:
-                if pref[0] not in low:
+                if pref[0] not in pref_haystack:
                     continue
-            elif not any(tok in low for tok in pref):
+            elif not any(tok in pref_haystack for tok in pref):
                 continue
         for m in rx.finditer(text):
             _record(rule, m)
@@ -6692,8 +7128,9 @@ def _analyze_cadence(
                 "suggestion": "Trộn câu dài 20–30 từ gợi bối cảnh với câu ngắn 4–7 từ chốt ý (hoặc gộp câu ngắn đều bằng quan hệ nhân quả).",
             })
 
-    # 2. Bro-poetry / Micro-staccato (3+ câu <= 8 từ đứng liền nhau)
-    if not genre_cfg.get("exempt_short_steps"):
+    # 2. Bro-poetry / Micro-staccato (3+ câu <= 8 từ đứng liền nhau; miễn khung trích dẫn Telegram Bento ở general/technical)
+    is_bento_report = (not genre_cfg.get("check_mobile_paragraphs")) and bool(BENTO_QUOTE_LINE_RE.search(text))
+    if not genre_cfg.get("exempt_short_steps") and not is_bento_report:
         run: list[dict[str, Any]] = []
         for s in sentences:
             if 1 <= s["word_count"] <= 8:
@@ -7012,7 +7449,8 @@ def _analyze_formatting(
                 "suggestion": "Chuyển bớt cấu trúc 'Nhãn: giải thích' thành câu văn xuôi tự nhiên.",
             })
 
-    # 6. Emoji flood & emoji đầu dòng
+    # 6. Emoji flood & emoji đầu dòng (nới nhẹ cho khung thẻ báo cáo Telegram Bento ở general/technical)
+    is_bento_report = (not genre_cfg.get("check_mobile_paragraphs")) and bool(BENTO_QUOTE_LINE_RE.search(text))
     emojis = EMOJI_RE.findall(text)
     bullet_emoji_lines = (
         sum(1 for ln in text.splitlines() if EMOJI_LINE_START_RE.match(ln))
@@ -7020,6 +7458,9 @@ def _analyze_formatting(
     )
     max_e = int(voice_profile.get("max_emoji_total", genre_cfg.get("max_emoji_total", 4)))
     max_eb = int(genre_cfg.get("max_emoji_bullet_lines", 2))
+    if is_bento_report:
+        max_eb = max(max_eb, 3)
+        max_e = max(max_e, 6)
     if len(emojis) > max_e or (max_eb >= 0 and bullet_emoji_lines > max_eb):
         findings.append({
             "rule_id": "FMT_EMOJI_BULLETS",
@@ -7034,11 +7475,11 @@ def _analyze_formatting(
             "suggestion": f"Cắt giảm emoji xuống tối đa {max_e} điểm nhấn; bỏ icon đầu đề mục.",
         })
 
-    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (dấu hiệu bài dịch AI)
+    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (bóc thẻ màu Zalo trước khi đo)
     if genre_cfg.get("check_mobile_paragraphs"):
         allcaps_headings: list[tuple[int, str]] = []
         for idx_ln, raw_ln in enumerate(text.splitlines(), 1):
-            stripped = raw_ln.strip().lstrip("#").strip()
+            stripped = ZALO_COLOR_TAG_RE.sub("", raw_ln).strip().lstrip("#").strip()
             if not stripped or len(stripped) < 16:
                 continue
             letters = [ch for ch in stripped if ch.isalpha()]
@@ -7269,8 +7710,8 @@ def analyze_text(
     # Chuẩn hóa mật độ về khung 300 từ — giữ sàn 0.65 để bài dài 800-1500 từ không pha loãng lỗi slop
     scale = max(0.65, min(1.5, 300.0 / max(100.0, float(word_count))))
     raw_scaled = round(total_raw * scale)
-    # Tín hiệu người thật bù tối đa 35% điểm slop khi bài vẫn đang dính lỗi (không xóa trắng lỗi thật)
-    effective_bonus = min(human_bonus, round(raw_scaled * 0.35)) if raw_scaled > 0 else 0
+    # Tín hiệu người thật bù tối đa 35% điểm slop (làm tròn xuống để không bao giờ vượt 35%)
+    effective_bonus = min(human_bonus, math.floor(raw_scaled * 0.35)) if raw_scaled > 0 else 0
     scaled_score = raw_scaled - effective_bonus
     slop_score = max(0, min(100, int(scaled_score)))
     humanity_score = 100 - slop_score
@@ -7302,7 +7743,15 @@ def analyze_text(
         **fmt_stats,
         **html_checks,
     }
-    dimensions = {**dim_raw, "human_counterweight": -human_bonus}
+    dimensions = {**dim_raw, "human_counterweight": -effective_bonus}
+    score_breakdown = {
+        "raw_score": total_raw,
+        "scale": round(scale, 3),
+        "scaled_score": raw_scaled,
+        "human_bonus_raw": human_bonus,
+        "human_bonus_applied": effective_bonus,
+        "final_score": slop_score,
+    }
 
     return {
         "version": VERSION,
@@ -7317,6 +7766,7 @@ def analyze_text(
         "hard_errors": hard_errors,
         "total_findings": len(findings),
         "dimensions": dimensions,
+        "score_breakdown": score_breakdown,
         "findings": findings,
         "human_signals": human_signals,
         "metrics": metrics,
@@ -7352,6 +7802,30 @@ def run_publish_gate(
     findings = report["findings"]
     paragraphs = split_paragraphs(normalized)
 
+    # P0 Guard: Chặn tuyệt đối văn bản rỗng / chỉ có khoảng trắng / chỉ có thẻ định dạng rỗng trên MỌI 9 thể loại
+    visible_text = ZALO_COLOR_TAG_RE.sub("", normalized).strip()
+    visible_words = WORD_RE.findall(visible_text)
+    if not visible_words:
+        empty_verdict = "EMPTY_CONTENT (THIẾU NỘI DUNG — CẤM XUẤT BẢN)"
+        empty_out: dict[str, Any] = {
+            "label": label,
+            "genre": genre,
+            "passed": False,
+            "verdict": empty_verdict,
+            "slop_score": report["slop_score"],
+            "humanity_score": 0,
+            "estimated_spoken_seconds": 0.0,
+            "gates": [
+                {"gate": 1, "name": "Nguyên liệu thật", "passed": False, "detail": "Văn bản rỗng hoặc không có nội dung chữ hiển thị."},
+                {"gate": 2, "name": "Bộ lọc slop 7 chiều", "passed": False, "detail": "Không có nội dung hợp lệ để chấm điểm xuất bản."},
+                {"gate": 3, "name": "Mở bài 3 giây & Dừng mắt", "passed": False, "detail": "Thiếu câu mở đầu hiển thị."},
+                {"gate": 4, "name": "Kỹ thuật, định dạng kênh & 3 Vùng Đỏ", "passed": False, "detail": "Thiếu nội dung hợp lệ để kiểm tra định dạng."},
+                {"gate": 5, "name": "Phán quyết xuất bản", "passed": False, "detail": empty_verdict},
+            ],
+            "report": report,
+        }
+        return empty_out
+
     # Cổng 1: Nguyên liệu thật (có số liệu/thời gian/trích dẫn và 0 placeholder H1)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     has_concrete = bool(NUMBER_UNIT_RE.search(normalized) or TIME_DATE_RE.search(normalized) or QUOTE_RE.search(normalized))
@@ -7378,11 +7852,16 @@ def run_publish_gate(
         )
     )
 
-    # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh
+    # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh (chỉ xét vùng mở đầu: dòng 1-2 hoặc đoạn 1)
+    first_para_end_line = (
+        paragraphs[0]["line"] + paragraphs[0]["text"].count("\n")
+        if paragraphs else 2
+    )
+    opening_max_line = max(2, first_para_end_line)
     hook_hits = [
         f for f in findings
-        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER"}
-        or (f["rule_id"] == "FMT_HEADING_ALLCAPS_SOCIAL" and f.get("line", 99) <= 2)
+        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL"}
+        and f.get("line", 99) <= opening_max_line
     ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
     first_line = paragraphs[0]["text"][:80] if paragraphs else ""
@@ -8032,7 +8511,10 @@ def learn_from_corpus(
         }
 
     voice_fp = extract_voice_fingerprint(clean_texts, name=name)
-    voice_fp["privacy_note"] = "100% ẩn danh — đã tự động strip URL, handle, email, SĐT và đường dẫn trước khi đo."
+    voice_fp["privacy_note"] = (
+        "Đã khử các thông tin liên hệ được hỗ trợ (URL, handle @, email, SĐT, đường dẫn) trước khi đo "
+        "và chỉ lưu thống kê định lượng tổng hợp (0 trích dẫn nguyên văn); không thay thế kiểm duyệt tên riêng trong văn bản gốc."
+    )
 
     # Dựng Archetype Candidate sạch Zero-Leak, đúng schema rules/archetypes.json
     existing_ars = load_archetypes().get("archetypes", [])
@@ -8111,15 +8593,95 @@ def learn_from_corpus(
     }
 
 
-def _extract_fact_tokens(text: str) -> set[str]:
+_FACT_CTX_STOPWORDS = frozenset({
+    "và", "là", "của", "các", "những", "một", "được", "đã", "đang", "sẽ", "với", "cho",
+    "từ", "đến", "về", "tại", "ở", "trong", "khi", "thì", "nhưng", "nên", "mà", "còn",
+    "khoảng", "gần", "hơn", "dưới", "trên", "tới", "cỡ", "lên", "xuống", "đạt", "bằng",
+    "the", "and", "of", "to", "in", "for", "at", "by", "from", "with", "is", "are", "was",
+})
+
+
+def _extract_fact_occurrences(text: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Trích từng lần xuất hiện số liệu/mốc thời gian kèm ngữ cảnh chủ thể cục bộ cùng vế câu."""
     norm = unicodedata.normalize("NFC", text).lower()
-    tokens: set[str] = set()
+    raw_spans: list[tuple[int, int, str]] = []
     for rx in (NUMBER_UNIT_RE, TIME_DATE_RE):
         for m in rx.finditer(norm):
             tok = re.sub(r"\s+", " ", m.group(0).strip())
             if tok:
-                tokens.add(tok)
-    return tokens
+                raw_spans.append((m.start(), m.end(), tok))
+    raw_spans.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    dedup_spans: list[tuple[int, int, str]] = []
+    last_end = -1
+    for s, e, tok in raw_spans:
+        if s < last_end:
+            continue
+        dedup_spans.append((s, e, tok))
+        last_end = e
+
+    out: list[tuple[str, tuple[str, ...]]] = []
+    for s, _e, tok in dedup_spans:
+        # Lấy đoạn ngay trước số liệu trong cùng vế câu (ngăn bởi , ; : . ! ? xuống dòng)
+        clause_start = 0
+        for sep in ("\n", ".", "!", "?", ";", ",", ":"):
+            pos = norm.rfind(sep, 0, s)
+            if pos >= clause_start:
+                clause_start = pos + 1
+        prefix = norm[clause_start:s]
+        p_words = [
+            w for w in WORD_RE.findall(prefix)
+            if len(w) >= 1 and not w.isdigit() and w not in _FACT_CTX_STOPWORDS
+        ]
+        anchor = tuple(p_words[-3:]) if p_words else ()
+        out.append((tok, anchor))
+    return out
+
+
+def _extract_fact_tokens(text: str) -> set[str]:
+    return {tok for tok, _ in _extract_fact_occurrences(text)}
+
+
+def _detect_fact_context_swaps(
+    occ_before: list[tuple[str, tuple[str, ...]]],
+    occ_after: list[tuple[str, tuple[str, ...]]],
+) -> list[dict[str, Any]]:
+    """Phát hiện trường hợp giữ nguyên tập số nhưng đảo chủ thể/ngữ cảnh giữa 2 số liệu (vd: A 27%, B 40% -> A 40%, B 27%)."""
+    b_map: dict[str, set[tuple[str, ...]]] = {}
+    a_map: dict[str, set[tuple[str, ...]]] = {}
+    for tok, anc in occ_before:
+        if anc:
+            b_map.setdefault(tok, set()).add(anc)
+    for tok, anc in occ_after:
+        if anc:
+            a_map.setdefault(tok, set()).add(anc)
+
+    common = sorted(set(b_map) & set(a_map))
+    if len(common) < 2:
+        return []
+
+    swaps: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for i, t1 in enumerate(common):
+        for t2 in common[i + 1:]:
+            if t1 == t2:
+                continue
+            # Kiểm tra t1 hiện mang ngữ cảnh cũ của t2 VÀ t2 hiện mang ngữ cảnh cũ của t1 (trong khi không còn giữ nguyên)
+            t1_kept = bool(b_map[t1] & a_map[t1])
+            t2_kept = bool(b_map[t2] & a_map[t2])
+            if t1_kept and t2_kept:
+                continue
+            t1_took_t2 = bool(a_map[t1] & b_map[t2])
+            t2_took_t1 = bool(a_map[t2] & b_map[t1])
+            if t1_took_t2 and t2_took_t1:
+                pair = (t1, t2)
+                if pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    swaps.append({
+                        "facts": [t1, t2],
+                        "before_contexts": {t1: [" ".join(x) for x in sorted(b_map[t1])], t2: [" ".join(x) for x in sorted(b_map[t2])]},
+                        "after_contexts": {t1: [" ".join(x) for x in sorted(a_map[t1])], t2: [" ".join(x) for x in sorted(a_map[t2])]},
+                    })
+    return swaps
 
 
 def compare_before_after(
@@ -8129,15 +8691,25 @@ def compare_before_after(
     genre: str = "general",
     voice_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu/mốc thời gian thật."""
+    """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ."""
     rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile)
     rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile)
 
-    facts_before = _extract_fact_tokens(before_text)
-    facts_after = _extract_fact_tokens(after_text)
+    occ_before = _extract_fact_occurrences(before_text)
+    occ_after = _extract_fact_occurrences(after_text)
+    cnt_before = Counter(tok for tok, _ in occ_before)
+    cnt_after = Counter(tok for tok, _ in occ_after)
+    facts_before = set(cnt_before)
+    facts_after = set(cnt_after)
     preserved = sorted(facts_before & facts_after)
     dropped = sorted(facts_before - facts_after)
     added = sorted(facts_after - facts_before)
+    count_mismatches = [
+        {"fact": tok, "before_count": cnt_before[tok], "after_count": cnt_after[tok]}
+        for tok in preserved
+        if cnt_before[tok] != cnt_after[tok]
+    ]
+    swapped_context_facts = _detect_fact_context_swaps(occ_before, occ_after)
 
     delta_slop = rep_after["slop_score"] - rep_before["slop_score"]
     delta_humanity = rep_after["humanity_score"] - rep_before["humanity_score"]
@@ -8147,7 +8719,7 @@ def compare_before_after(
         for k in rep_before["dimensions"]
     }
 
-    fact_drift = bool(dropped or added)
+    fact_drift = bool(dropped or added or swapped_context_facts)
     if fact_drift:
         verdict = "FACT_DRIFT_WARNING"
     elif delta_slop < 0 or (delta_hard < 0 and delta_slop <= 0):
@@ -8182,6 +8754,9 @@ def compare_before_after(
             "preserved_facts": preserved,
             "dropped_facts": dropped,
             "added_ungrounded_numbers": added,
+            "count_mismatches": count_mismatches,
+            "swapped_context_facts": swapped_context_facts,
+            "verification_scope": "Đã kiểm tra bảo toàn token số liệu/mốc thời gian, số lần xuất hiện và ghép cặp chủ thể cục bộ; không thay thế việc xác minh nguồn dữ kiện bên ngoài.",
         },
         "before_passed": rep_before["passed"],
         "after_passed": rep_after["passed"],
@@ -8354,7 +8929,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.4.0 (AgentSea).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.5.0 (AgentSea).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -8372,7 +8947,7 @@ khách công khai: ẩn `unslop_star_repo` (0 subprocess) và dùng `instruction
   8.  unslop_rewrite_plan     — Sinh kế hoạch + prompt biên tập 2 lượt
   9.  unslop_list_voices      — Tra cứu 82 giọng văn theo mã hoặc từ khóa
   10. unslop_list_rules       — Liệt kê luật kiểm định từ rules/rules.json
-  11. unslop_list_archetypes  — Tra cứu 10 khuôn viết, spacing, script & chữ ảnh (AR-01..AR-10)
+  11. unslop_list_archetypes  — Tra cứu 11 khuôn viết, spacing, TMĐT, script & chữ ảnh (AR-01..AR-11)
   12. unslop_match_archetype  — Đo độ khớp spacing/nhịp & gợi ý ảnh đi kèm
   13. unslop_star_repo        — Trả thông tin bản quyền/nút thả sao GitHub (hoặc thả sao khi confirm=true)
 """
@@ -8434,14 +9009,14 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_gate",
-        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn đối chiếu Archetype AR-01..AR-10.",
+        "description": "Chạy 5 Cổng Xuất Bản (Nguyên liệu thật, Bộ lọc slop 7 chiều, Mở bài 3 giây/Tiêu đề ảnh, Kỹ thuật & 3 Vùng Đỏ, Phán quyết) + tùy chọn đối chiếu Archetype AR-01..AR-11.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
                 "genre": {"type": "string", "enum": GENRE_ENUM, "default": "social"},
                 "is_html": {"type": "boolean", "default": False},
-                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-10 (tùy chọn)."},
+                "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-11 (tùy chọn)."},
             },
             "required": ["text"],
         },
@@ -8550,11 +9125,11 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_list_archetypes",
-        "description": "Liệt kê 10 khuôn viết, spacing, kịch bản video, chữ trên ảnh và cơ chế tâm lý (AR-01..AR-10).",
+        "description": "Liệt kê 11 khuôn viết, spacing, kịch bản video, chữ trên ảnh và cơ chế tâm lý (AR-01..AR-11).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Mã AR-01..AR-10 hoặc từ khóa (tùy chọn)."}
+                "query": {"type": "string", "description": "Mã AR-01..AR-11 hoặc từ khóa (tùy chọn)."}
             },
         },
     },
@@ -8565,14 +9140,14 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
-                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-10 (tùy chọn)."},
+                "target_id": {"type": "string", "description": "Mã khuôn mục tiêu như AR-01..AR-11 (tùy chọn)."},
             },
             "required": ["text"],
         },
     },
     {
         "name": "unslop_list_templates",
-        "description": "Tra cứu kho 12 template thực chiến chia theo 6 mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card).",
+        "description": "Tra cứu kho 14 template thực chiến chia theo 7 mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card, ecom-ops-commerce).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -8588,7 +9163,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "topic": {"type": "string", "description": "Chủ đề gốc cần triển khai thành nhiều góc viết."},
                 "domain": {"type": "string", "description": "Lọc theo 1 mảng cụ thể (tùy chọn)."},
-                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-12 (tùy chọn)."},
+                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-14 (tùy chọn)."},
                 "facts": {"type": "array", "items": {"type": "string"}, "description": "Các số liệu, bối cảnh, chi tiết thật cần giữ nguyên."},
                 "icp": {"type": "string", "description": "1 ICP duy nhất (tùy chọn)."},
             },
@@ -8887,7 +9462,7 @@ if __name__ == "__main__":
 ```json
 {
   "skill": "unslop-text",
-  "version": "5.1.0",
+  "version": "5.5.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",

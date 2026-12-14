@@ -45,7 +45,8 @@ class TestUnslopCore(unittest.TestCase):
         rep = core.analyze_text(sample, label="natural.md", genre="social")
         self.assertLessEqual(rep["slop_score"], 15)
         self.assertTrue(rep["passed"])
-        self.assertLess(rep["dimensions"]["human_counterweight"], 0)
+        self.assertGreater(rep["score_breakdown"]["human_bonus_raw"], 0)
+        self.assertEqual(rep["dimensions"]["human_counterweight"], -rep["score_breakdown"]["human_bonus_applied"])
         self.assertTrue(rep["human_signals"])
 
     def test_administrative_genre_exempts_standard_formulas_and_catches_h7(self) -> None:
@@ -174,7 +175,7 @@ class TestUnslopCore(unittest.TestCase):
         res = core.match_archetype(ar03_sample, target_id="AR-03")
         self.assertEqual(res["selected"]["id"], "AR-03")
         self.assertGreaterEqual(res["selected"]["fit_score"], 75)
-        self.assertEqual(len(res["ranking"]), 10)
+        self.assertEqual(len(res["ranking"]), 11)
 
     def test_script_and_visual_text_genres(self) -> None:
         bad_script = (
@@ -294,9 +295,115 @@ class TestUnslopCore(unittest.TestCase):
             self.assertLessEqual(gate["slop_score"], 15, msg=f"Bản {idx} có SlopScore cao: {gate['slop_score']}")
 
         tpls = core.list_templates()
-        self.assertEqual(len(tpls), 12)
+        self.assertEqual(len(tpls), 14)
+        ecom_tpls = core.list_templates(domain="ecom-ops-commerce")
+        self.assertEqual([t["id"] for t in ecom_tpls], ["TPL-13", "TPL-14"])
+        ar11_text = (
+            "Bài toán biên lãi sàn quý tới\n"
+            "Game khó hơn rồi. Mấy tuần nay nhiều shop nhỏ bắt đầu thấy gọng kìm chi phí khi phí sàn tăng thêm 2,5% còn biên lãi ròng chỉ còn 7%.\n"
+            "Ai nhập chính ngạch phải cõng vốn đọng kho 45 ngày, kiểm định, hóa đơn và hoàn đơn 9%. Càng chạy nhiều đơn càng mỏng tiền mặt.\n"
+            "Bên mình gom quy trình đóng gói với đối soát tự động cho 4 kho vừa. Cắt gọn 18 triệu tiền nhân sự cố định mỗi tháng mà vẫn giữ giao trong ngày.\n"
+            "Quý tới chắc còn gắt hơn nữa. Ai muốn xem bảng P&L mẫu thì nhắn trực tiếp nhé."
+        )
+        m11 = core.match_archetype(ar11_text, target_id="AR-11")
+        self.assertEqual(m11["selected"]["id"], "AR-11")
+        self.assertGreaterEqual(m11["selected"]["fit_score"], 85)
+        g11 = core.run_publish_gate(ar11_text, genre="social", target_archetype="AR-11")
+        self.assertTrue(g11["passed"], msg=str(g11["gates"]))
         brief = core.compose_multi_angle_brief("Kiểm sổ quỹ 18 phút", facts=["12 người", "4 tiếng xuống 18 phút"])
         self.assertEqual(brief["angle_count"], 5)
+
+    def test_astra_p0_empty_content_fails_all_nine_genres(self) -> None:
+        all_genres = list(core.load_rules()["genres"].keys())
+        self.assertGreaterEqual(len(all_genres), 9)
+        for sample in ("", "   \n\t  ", "[cam]   [/cam]"):
+            for g in all_genres:
+                res = core.run_publish_gate(sample, genre=g)
+                self.assertFalse(res["passed"], msg=f"Empty input {sample!r} falsely PASSED genre={g}")
+                self.assertIn("EMPTY_CONTENT", res["verdict"])
+
+    def test_astra_p1_prefilter_differential_soundness(self) -> None:
+        rules_data = core.load_rules()
+        evals = json.loads((core.ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))["cases"]
+        samples = [(c["id"], c["input"], c["genre"]) for c in evals] + [
+            ("agree-punct-1", "Hoàn toàn đúng. Tôi đã đọc.", "social"),
+            ("agree-punct-2", "Bạn nói đúng. Tôi đã xem lại.", "social"),
+            ("agree-upper", "HOÀN TOÀN ĐÚNG. Tôi đã đọc.", "social"),
+            ("imagine-dblspace", "Hãy thử tưởng  tượng cảnh này.", "social"),
+            ("rhetorical-dblspace", "Vậy bạn sẽ  làm gì?", "social"),
+            ("contrastive-tab", "Lợi ích không\tnằm\tở số lượng. Nó nằm ở chất lượng.", "social"),
+            ("contrastive-question", "Câu hỏi hữu ích lúc này không phải là giao bao nhiêu việc. Câu hỏi là việc nào giao được.", "social"),
+            ("dash-tab", "doanh thu\t-\tchi phí\t-\tthuế", "social"),
+            ("moral-tab", "Đừng\tchờ đợi mà hãy hành động ngay.", "social"),
+            ("script-dblspace", "Trong  video  hôm  nay  em  sẽ chia sẻ 3 mẹo.", "script"),
+            ("tricky-unicode-i", "İn this section, let's break it down clearly.", "english"),
+        ]
+        orig_pref = dict(core.RULE_PREFILTERS)
+        try:
+            for cid, txt, genre in samples:
+                r_fast = core.analyze_text(txt, genre=genre, rules_data=rules_data)
+                core.RULE_PREFILTERS.clear()
+                core._RULE_PLAN_CACHE.clear()
+                r_full = core.analyze_text(txt, genre=genre, rules_data=rules_data)
+                core.RULE_PREFILTERS.update(orig_pref)
+                core._RULE_PLAN_CACHE.clear()
+                self.assertEqual(
+                    [f["rule_id"] for f in r_fast["findings"]],
+                    [f["rule_id"] for f in r_full["findings"]],
+                    msg=f"Prefilter mismatch on {cid}",
+                )
+        finally:
+            core.RULE_PREFILTERS.clear()
+            core.RULE_PREFILTERS.update(orig_pref)
+            core._RULE_PLAN_CACHE.clear()
+
+        # Verify specific fixed catches explicitly
+        self.assertIn("SYN_EMPTY_AGREE_A9", {f["rule_id"] for f in core.analyze_text("Hoàn toàn đúng. Tôi đã đọc.", genre="social")["findings"]})
+        self.assertIn("LEX_IMAGINE_OPENER", {f["rule_id"] for f in core.analyze_text("Hãy thử tưởng  tượng cảnh này.", genre="social")["findings"]})
+        self.assertIn("A7_RHETORICAL_TITLE_HOOK", {f["rule_id"] for f in core.analyze_text("Vậy bạn sẽ  làm gì?", genre="social")["findings"]})
+        self.assertIn("SYN_CONTRASTIVE_REFRAME_2026", {f["rule_id"] for f in core.analyze_text("Câu hỏi hữu ích lúc này không phải là giao bao nhiêu việc. Câu hỏi là việc nào giao được.", genre="social")["findings"]})
+        # Concrete everyday phrase must NOT false-positive
+        self.assertNotIn("SYN_CONTRASTIVE_REFRAME_2026", {f["rule_id"] for f in core.analyze_text("Thay vì chỉ dùng bút, tôi dùng phấn.", genre="social")["findings"]})
+
+    def test_astra_p1_fact_guard_swapped_subjects_and_score_breakdown(self) -> None:
+        cmp_swap = core.compare_before_after("A tăng 27%, B tăng 40%.", "A tăng 40%, B tăng 27%.", genre="social")
+        self.assertEqual(cmp_swap["verdict"], "FACT_DRIFT_WARNING")
+        self.assertFalse(cmp_swap["fact_preservation"]["safe"])
+        self.assertTrue(cmp_swap["fact_preservation"]["swapped_context_facts"])
+
+        # Score breakdown & strict floor <= 35% bonus
+        rep = core.analyze_text("Sáng nay lúc 8 giờ, thật ra đây là bức tranh toàn cảnh cho 12 đơn hàng nhé.", genre="social")
+        bd = rep["score_breakdown"]
+        self.assertLessEqual(bd["human_bonus_applied"], int(bd["scaled_score"] * 0.35))
+        self.assertEqual(rep["dimensions"]["human_counterweight"], -bd["human_bonus_applied"])
+
+    def test_astra_p1_gate3_dialogue_zalo_tags_telegram_bento_and_bad_docx(self) -> None:
+        # Dialogue in body must NOT fail Gate 3 opening hook
+        story = "Sáng nay lúc 8 giờ, tôi giao 12 đơn ở chợ.\n\nMẹ bảo: “Hãy thử tưởng tượng con ở nhà một mình.”"
+        g_story = core.run_publish_gate(story, genre="social")
+        self.assertTrue(g_story["passed"], msg=str(g_story["gates"]))
+
+        # Zalo color tag wrapping ALL CAPS heading must STILL be caught in social
+        z_caps = core.analyze_text("[cam]THÔNG BÁO LỊCH NGHỈ TẾT[/cam]", genre="social")
+        self.assertIn("FMT_HEADING_ALLCAPS_SOCIAL", {f["rule_id"] for f in z_caps["findings"]})
+        # Normal Zalo color report must remain 0 slop
+        z_ok = core.analyze_text("[cam]Giá[/cam] [do]12 đơn[/do] [xanh]đã xong[/xanh]", genre="general")
+        self.assertEqual(z_ok["slop_score"], 0)
+
+        # Telegram Bento quote-bullet report in general must NOT false-positive bro-poetry/emoji-bullets
+        bento = "> • Sáng nay giao 12 đơn.\n> • Đã thu tiền.\n✅ Xong.\n🟢 Hệ thống chạy ổn."
+        b_rep = core.analyze_text(bento, genre="general")
+        b_ids = {f["rule_id"] for f in b_rep["findings"]}
+        self.assertNotIn("CAD_BRO_POETRY", b_ids)
+        self.assertNotIn("FMT_EMOJI_BULLETS", b_ids)
+
+        # Malformed DOCX XML raises clean ValueError
+        with tempfile.TemporaryDirectory() as td:
+            bad_docx = pathlib.Path(td) / "bad.docx"
+            with zipfile.ZipFile(bad_docx, "w") as zf:
+                zf.writestr("word/document.xml", "<w:document><w:body><unclosed>")
+            with self.assertRaises(ValueError):
+                core.extract_plain_text_from_docx(bad_docx)
 
 
 if __name__ == "__main__":

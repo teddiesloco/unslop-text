@@ -1,4 +1,4 @@
-# Hướng dẫn cài đặt `unslop-text` cho mọi Agent Coding & CI (v5.4.0)
+# Hướng dẫn cài đặt `unslop-text` cho mọi Agent Coding & CI (v5.5.0)
 
 `unslop-text` (MIT · **AgentSea**) chạy **100% offline bằng thư viện chuẩn Python 3.10+** — không cần API key, không cần cài thư viện ngoài.
 

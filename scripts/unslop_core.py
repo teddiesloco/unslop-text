@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 9 hồ sơ thể loại, cổng xuất bản 5 bước,
-dọn rác kỹ thuật an toàn, học corpus ẩn danh (50–100+ bài), đối chiếu trước/sau bảo toàn
-dữ kiện và benchmark cho unslop-text v5.3.0 (AgentSea).
+dọn rác kỹ thuật an toàn, học corpus định lượng (50–100+ bài), đối chiếu trước/sau bảo toàn
+dữ kiện và benchmark cho unslop-text v5.5.0 (AgentSea).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -22,7 +22,7 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.4.0"
+VERSION = "5.5.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -42,73 +42,77 @@ SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 PROSE_COLON_RE = re.compile(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}")
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
+BENTO_QUOTE_LINE_RE = re.compile(r"^\s*>\s*[•\-*]", re.MULTILINE)
+PREFILTER_SPACE_RE = re.compile(r"\s+")
+TRICKY_UNICODE_CASEFOLD_CHARS = frozenset("\u0130\u0131\u017f\u212a\u212b\u00df")
 
-# Tiền lọc chuỗi con thuần C (điều kiện cần toán học 100%) giúp bỏ qua regex khi không thể khớp
+# Tiền lọc chuỗi con thuần C trên văn bản đã chuẩn hóa khoảng trắng (\s+ -> ' ')
 RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "H1_PLACEHOLDER": ("[", "xx/xx/20"),
     "H3_TOOL_CITATION": ("【", "contentreference", "citeturn", "oaicite:"),
     "H4_ASSISTANT_OPENING": ("chắc chắn rồi", "câu hỏi rất hay", "tuyệt vời!", "dưới đây là", "sure!", "certainly!", "great question!", "here is "),
-    "H4_ASSISTANT_CLOSING": ("hy vọng ", "nếu ", "bạn có muốn ", "đừng ngần ngại ", "i hope this helps", "let me know if you", "feel free to ask"),
-    "H5_AI_SELF_REF": ("mô hình ngôn ngữ", "với tư cách là ", "thời gian thực", "as an ai", "as of my "),
+    "H4_ASSISTANT_CLOSING": ("hy vọng", "nếu", "bạn có muốn", "đừng ngần ngại", "i hope this helps", "let me know if you", "feel free to ask"),
+    "H5_AI_SELF_REF": ("mô hình ngôn ngữ", "với tư cách là", "thời gian thực", "as an ai", "as of my"),
     "H6_THINK_TAG": ("<think", "</think"),
     "H7_OUTDATED_DISTRICT": ("huyện",),
     "H7_OUTDATED_36HD": ("36-hd/vptw",),
-    "A7_DIGITAL_ERA": ("kỷ nguyên ",),
-    "A7_ERA_40": ("thời đại ",),
+    "A7_DIGITAL_ERA": ("kỷ nguyên",),
+    "A7_ERA_40": ("thời đại",),
     "A7_TODAY_WORLD": ("ngày nay", "hiện nay", "hiện tại"),
     "A7_MOST_PEOPLE": ("hầu hết mọi người", "chúng ta ai cũng"),
     "A4_UNDENIABLE": ("không thể phủ nhận",),
-    "A4_AS_WE_KNOW": ("như chúng ta ",),
-    "A4_NOTEWORTHY": ("lưu ý rằng", "điều đáng "),
-    "A4_DELVE_INTO": ("cùng ", "chờ lâu", "dưới đây là "),
-    "E3_THIS_ARTICLE": ("bài viết ",),
+    "A4_AS_WE_KNOW": ("như chúng ta",),
+    "A4_NOTEWORTHY": ("lưu ý rằng", "điều đáng"),
+    "A4_DELVE_INTO": ("cùng", "chờ lâu", "dưới đây là"),
+    "E3_THIS_ARTICLE": ("bài viết",),
     "C4_BIG_PICTURE": ("bức tranh toàn cảnh",),
     "C4_BRIDGE": ("chiếc cầu nối",),
-    "C4_GOLDEN_KEY": ("chìa khóa ",),
+    "C4_GOLDEN_KEY": ("chìa khóa",),
     "C4_BEACON": ("ngọn hải đăng",),
-    "C6_ELEVATE": ("nâng tầm ",),
-    "C6_OPTIMIZE_ALL": ("tối ưu hóa ", "giải pháp "),
+    "C6_ELEVATE": ("nâng tầm",),
+    "C6_OPTIMIZE_ALL": ("tối ưu hóa", "giải pháp"),
     "C6_REVOLUTIONARY": ("bước nhảy vọt", "cách mạng"),
     "C9_SEAMLESS": ("trải nghiệm liền mạch",),
     "C9_UNLOCK_HARNESS": ("mở khóa tiềm năng", "khai phóng sức mạnh", "giải phóng tiềm năng"),
     "C6_TESTAMENT": ("minh chứng",),
     "C6_TURNING_POINT": ("bước ngoặt", "kỷ nguyên mới", "dấu ấn đậm nét", "chuyển mình mạnh mẽ", "như vũ bão", "hòa mình vào"),
-    "C9_BREAKTHROUGH_ELITE": ("đột phá vượt trội", "sự vượt trội", "đẳng cấp ", "khẳng định ", "tiên phong dẫn đầu", "hành trình chinh phục", "không thể bỏ qua", "trải nghiệm tuyệt vời"),
-    "C5_CANNED_VALUE": ("giá trị nhân văn", "bài học quý giá", "ấn tượng khó phai", "thông điệp "),
-    "C1_PIVOTAL_ROLE": ("đóng vai trò ",),
-    "C10_VAGUE_AUTHORITY": ("chuyên gia ", "nghiên cứu ", "nhà phê bình"),
-    "C3_MOT_CACH": ("một cách ",),
-    "C2_AMPLIFIER_STACK": ("vô cùng ", "hết sức ", "cực kỳ ", "đặc biệt ", "thực sự là một"),
+    "C9_BREAKTHROUGH_ELITE": ("đột phá vượt trội", "sự vượt trội", "đẳng cấp", "khẳng định", "tiên phong dẫn đầu", "hành trình chinh phục", "không thể bỏ qua", "trải nghiệm tuyệt vời"),
+    "C5_CANNED_VALUE": ("giá trị nhân văn", "bài học quý giá", "ấn tượng khó phai", "thông điệp"),
+    "C1_PIVOTAL_ROLE": ("đóng vai trò",),
+    "C10_VAGUE_AUTHORITY": ("chuyên gia", "nghiên cứu", "nhà phê bình"),
+    "C3_MOT_CACH": ("một cách",),
+    "C2_AMPLIFIER_STACK": ("vô cùng", "hết sức", "cực kỳ", "đặc biệt", "thực sự là một"),
     "A8_CLICHE_ENDING": ("bắt đầu hành trình", "vươn tới thành công", "thành công rực rỡ", "rộng mở phía trước", "đừng bỏ lỡ cơ hội"),
     "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ suy nghĩ", "còn bạn thì sao", "bạn có đồng ý"),
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
-    "SYN_NEG_PARALLEL_VI": ("không ",),
+    "SYN_NEG_PARALLEL_VI": ("không",),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
-    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "thay vì chỉ "),
+    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "câu hỏi", "thay vì chỉ"),
     "SYN_LEGAL_DISCLAIMER_AI": ("ví dụ minh họa", "lời bảo đảm", "chứng minh rằng mọi", "không đồng nghĩa hệ thống"),
-    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung "),
-    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng ", "thay thế "),
+    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung"),
+    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng", "thay thế"),
     "FMT_RAW_URL_IN_SOCIAL_BODY": ("http://", "https://"),
     "SYN_RULE_OF_THREE_VI": (",",),
-    "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu "),
-    "SYN_FALSE_AGENCY_VI": (" này ",),
-    "SYN_EMPTY_AGREE_A9": ("đúng ", "chính xác", "chuẩn luôn", "điểm này"),
+    "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu"),
+    "SYN_FALSE_AGENCY_VI": ("này",),
+    "SYN_EMPTY_AGREE_A9": ("đúng", "chính xác", "chuẩn luôn", "điểm này"),
     "SYN_PSEUDO_PROFOUND_A3": ("suy cho cùng", "xét đến cùng", "câu hỏi thật sự", "điều thực sự quan trọng", "đó mới là điều quan trọng"),
     "SYN_STRAWMAN_A5": ("không có nghĩa là", "không nói rằng", "nhiều người sẽ nghĩ"),
     "SYN_DASH_CHAIN": (" - ",),
-    "SYN_PARTICIPLE_TAIL_C8": ("góp phần ",),
+    "SYN_PARTICIPLE_TAIL_C8": ("góp phần",),
     "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất", "nói một cách đơn giản"),
     "SYN_CORRECTIVE_FRAME_2026": ("thay vì", "rather than"),
-    "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", " bởi "),
-    "EN_SIGNPOST_ANNOUNCE": ("here's ", "here is ", "break it down", "break this down", "in this section"),
+    "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", "bởi"),
+    "EN_SIGNPOST_ANNOUNCE": ("here's", "here is", "break it down", "break this down", "in this section"),
     "EN_REASSURANCE_KICKER": ("okay", "got this", "not alone", "all the difference"),
-    "EN_FALSE_RANGE": ("from ",),
+    "EN_FALSE_RANGE": ("from",),
     "IMG_SLASH_FRAME": ("/",),
-    "IMG_MORAL_SLOGAN": ("đừng ",),
-    "SCR_OPEN_CLICHE": ("chào", "trong video ", "bao giờ "),
+    "IMG_MORAL_SLOGAN": ("đừng",),
+    "SCR_OPEN_CLICHE": ("chào", "trong video", "bao giờ"),
     "SCR_WRITTEN_CONNECTORS": ("bên cạnh đó", "mặt khác", "hơn nữa", "ngoài ra", "tuy nhiên", "do đó", "nhìn chung", "tóm lại", "qua đó"),
-    "SCR_OUTRO_CLICHE": ("đừng quên ", "chuông", "cảm ơn "),
-    "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết ", "đảm bảo "),
+    "SCR_OUTRO_CLICHE": ("đừng quên", "chuông", "cảm ơn"),
+    "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
 }
 
@@ -403,7 +407,10 @@ def extract_plain_text_from_docx(path: pathlib.Path, max_xml_bytes: int = 25 * 1
         if info.file_size > max_xml_bytes:
             raise ValueError(f"word/document.xml vượt giới hạn an toàn ({info.file_size:,} B > {max_xml_bytes:,} B)")
         xml_bytes = zf.read("word/document.xml")
-    root = ET.fromstring(xml_bytes)
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError as exc:
+        raise ValueError(f"Tệp DOCX có cấu trúc XML không hợp lệ hoặc bị hỏng: {path}") from exc
     paragraphs: list[str] = []
     for p_el in root.iter():
         if p_el.tag.endswith("}p"):
@@ -557,6 +564,8 @@ def _match_regex_rules(
     plan = _get_rule_plan(rules_data, genre, lang)
     admin_exempts = plan["admin_exempts"] if genre_cfg.get("exempt_admin_formulas") else []
     low = text.lower()
+    has_tricky_unicode = any(ch in TRICKY_UNICODE_CASEFOLD_CHARS for ch in text)
+    pref_haystack = "" if has_tricky_unicode else PREFILTER_SPACE_RE.sub(" ", low)
     raw_hits: list[dict[str, Any]] = []
 
     def _record(rule: dict[str, Any], m: re.Match[str]) -> None:
@@ -572,6 +581,18 @@ def _match_regex_rules(
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
         line, col = line_col_from_offset(text, m.start())
+        # Miễn phạt lời thoại trích dẫn trực tiếp trong thân bài storytelling cho LEX_IMAGINE_OPENER
+        if rid == "LEX_IMAGINE_OPENER" and line > 2:
+            ln_start = text.rfind("\n", 0, m.start()) + 1
+            ln_end = text.find("\n", m.end())
+            if ln_end < 0:
+                ln_end = len(text)
+            before_on_line = text[ln_start:m.start()]
+            after_on_line = text[m.end():ln_end]
+            in_curly = ("“" in before_on_line and "”" in after_on_line)
+            in_straight = (before_on_line.count('"') % 2 == 1 and '"' in after_on_line)
+            if in_curly or in_straight:
+                return
         raw_hits.append({
             "rule_id": rid,
             "code": rule.get("code", rid),
@@ -587,15 +608,15 @@ def _match_regex_rules(
             "suggestion": rule.get("suggestion", ""),
         })
 
-    # 1. Quét nhanh với tiền lọc C-level substring (bỏ qua 90%+ regex không thể khớp)
+    # 1. Quét nhanh với tiền lọc C-level substring trên chuỗi chuẩn hóa khoảng trắng (bỏ qua 90%+ regex không thể khớp)
     for rule, rx, pref in plan["indiv"]:
         if disabled and rule["id"] in disabled:
             continue
-        if pref is not None:
+        if (not has_tricky_unicode) and (pref is not None):
             if len(pref) == 1:
-                if pref[0] not in low:
+                if pref[0] not in pref_haystack:
                     continue
-            elif not any(tok in low for tok in pref):
+            elif not any(tok in pref_haystack for tok in pref):
                 continue
         for m in rx.finditer(text):
             _record(rule, m)
@@ -675,8 +696,9 @@ def _analyze_cadence(
                 "suggestion": "Trộn câu dài 20–30 từ gợi bối cảnh với câu ngắn 4–7 từ chốt ý (hoặc gộp câu ngắn đều bằng quan hệ nhân quả).",
             })
 
-    # 2. Bro-poetry / Micro-staccato (3+ câu <= 8 từ đứng liền nhau)
-    if not genre_cfg.get("exempt_short_steps"):
+    # 2. Bro-poetry / Micro-staccato (3+ câu <= 8 từ đứng liền nhau; miễn khung trích dẫn Telegram Bento ở general/technical)
+    is_bento_report = (not genre_cfg.get("check_mobile_paragraphs")) and bool(BENTO_QUOTE_LINE_RE.search(text))
+    if not genre_cfg.get("exempt_short_steps") and not is_bento_report:
         run: list[dict[str, Any]] = []
         for s in sentences:
             if 1 <= s["word_count"] <= 8:
@@ -995,7 +1017,8 @@ def _analyze_formatting(
                 "suggestion": "Chuyển bớt cấu trúc 'Nhãn: giải thích' thành câu văn xuôi tự nhiên.",
             })
 
-    # 6. Emoji flood & emoji đầu dòng
+    # 6. Emoji flood & emoji đầu dòng (nới nhẹ cho khung thẻ báo cáo Telegram Bento ở general/technical)
+    is_bento_report = (not genre_cfg.get("check_mobile_paragraphs")) and bool(BENTO_QUOTE_LINE_RE.search(text))
     emojis = EMOJI_RE.findall(text)
     bullet_emoji_lines = (
         sum(1 for ln in text.splitlines() if EMOJI_LINE_START_RE.match(ln))
@@ -1003,6 +1026,9 @@ def _analyze_formatting(
     )
     max_e = int(voice_profile.get("max_emoji_total", genre_cfg.get("max_emoji_total", 4)))
     max_eb = int(genre_cfg.get("max_emoji_bullet_lines", 2))
+    if is_bento_report:
+        max_eb = max(max_eb, 3)
+        max_e = max(max_e, 6)
     if len(emojis) > max_e or (max_eb >= 0 and bullet_emoji_lines > max_eb):
         findings.append({
             "rule_id": "FMT_EMOJI_BULLETS",
@@ -1017,11 +1043,11 @@ def _analyze_formatting(
             "suggestion": f"Cắt giảm emoji xuống tối đa {max_e} điểm nhấn; bỏ icon đầu đề mục.",
         })
 
-    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (dấu hiệu bài dịch AI)
+    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (bóc thẻ màu Zalo trước khi đo)
     if genre_cfg.get("check_mobile_paragraphs"):
         allcaps_headings: list[tuple[int, str]] = []
         for idx_ln, raw_ln in enumerate(text.splitlines(), 1):
-            stripped = raw_ln.strip().lstrip("#").strip()
+            stripped = ZALO_COLOR_TAG_RE.sub("", raw_ln).strip().lstrip("#").strip()
             if not stripped or len(stripped) < 16:
                 continue
             letters = [ch for ch in stripped if ch.isalpha()]
@@ -1252,8 +1278,8 @@ def analyze_text(
     # Chuẩn hóa mật độ về khung 300 từ — giữ sàn 0.65 để bài dài 800-1500 từ không pha loãng lỗi slop
     scale = max(0.65, min(1.5, 300.0 / max(100.0, float(word_count))))
     raw_scaled = round(total_raw * scale)
-    # Tín hiệu người thật bù tối đa 35% điểm slop khi bài vẫn đang dính lỗi (không xóa trắng lỗi thật)
-    effective_bonus = min(human_bonus, round(raw_scaled * 0.35)) if raw_scaled > 0 else 0
+    # Tín hiệu người thật bù tối đa 35% điểm slop (làm tròn xuống để không bao giờ vượt 35%)
+    effective_bonus = min(human_bonus, math.floor(raw_scaled * 0.35)) if raw_scaled > 0 else 0
     scaled_score = raw_scaled - effective_bonus
     slop_score = max(0, min(100, int(scaled_score)))
     humanity_score = 100 - slop_score
@@ -1285,7 +1311,15 @@ def analyze_text(
         **fmt_stats,
         **html_checks,
     }
-    dimensions = {**dim_raw, "human_counterweight": -human_bonus}
+    dimensions = {**dim_raw, "human_counterweight": -effective_bonus}
+    score_breakdown = {
+        "raw_score": total_raw,
+        "scale": round(scale, 3),
+        "scaled_score": raw_scaled,
+        "human_bonus_raw": human_bonus,
+        "human_bonus_applied": effective_bonus,
+        "final_score": slop_score,
+    }
 
     return {
         "version": VERSION,
@@ -1300,6 +1334,7 @@ def analyze_text(
         "hard_errors": hard_errors,
         "total_findings": len(findings),
         "dimensions": dimensions,
+        "score_breakdown": score_breakdown,
         "findings": findings,
         "human_signals": human_signals,
         "metrics": metrics,
@@ -1335,6 +1370,30 @@ def run_publish_gate(
     findings = report["findings"]
     paragraphs = split_paragraphs(normalized)
 
+    # P0 Guard: Chặn tuyệt đối văn bản rỗng / chỉ có khoảng trắng / chỉ có thẻ định dạng rỗng trên MỌI 9 thể loại
+    visible_text = ZALO_COLOR_TAG_RE.sub("", normalized).strip()
+    visible_words = WORD_RE.findall(visible_text)
+    if not visible_words:
+        empty_verdict = "EMPTY_CONTENT (THIẾU NỘI DUNG — CẤM XUẤT BẢN)"
+        empty_out: dict[str, Any] = {
+            "label": label,
+            "genre": genre,
+            "passed": False,
+            "verdict": empty_verdict,
+            "slop_score": report["slop_score"],
+            "humanity_score": 0,
+            "estimated_spoken_seconds": 0.0,
+            "gates": [
+                {"gate": 1, "name": "Nguyên liệu thật", "passed": False, "detail": "Văn bản rỗng hoặc không có nội dung chữ hiển thị."},
+                {"gate": 2, "name": "Bộ lọc slop 7 chiều", "passed": False, "detail": "Không có nội dung hợp lệ để chấm điểm xuất bản."},
+                {"gate": 3, "name": "Mở bài 3 giây & Dừng mắt", "passed": False, "detail": "Thiếu câu mở đầu hiển thị."},
+                {"gate": 4, "name": "Kỹ thuật, định dạng kênh & 3 Vùng Đỏ", "passed": False, "detail": "Thiếu nội dung hợp lệ để kiểm tra định dạng."},
+                {"gate": 5, "name": "Phán quyết xuất bản", "passed": False, "detail": empty_verdict},
+            ],
+            "report": report,
+        }
+        return empty_out
+
     # Cổng 1: Nguyên liệu thật (có số liệu/thời gian/trích dẫn và 0 placeholder H1)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     has_concrete = bool(NUMBER_UNIT_RE.search(normalized) or TIME_DATE_RE.search(normalized) or QUOTE_RE.search(normalized))
@@ -1361,11 +1420,16 @@ def run_publish_gate(
         )
     )
 
-    # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh
+    # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh (chỉ xét vùng mở đầu: dòng 1-2 hoặc đoạn 1)
+    first_para_end_line = (
+        paragraphs[0]["line"] + paragraphs[0]["text"].count("\n")
+        if paragraphs else 2
+    )
+    opening_max_line = max(2, first_para_end_line)
     hook_hits = [
         f for f in findings
-        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER"}
-        or (f["rule_id"] == "FMT_HEADING_ALLCAPS_SOCIAL" and f.get("line", 99) <= 2)
+        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL"}
+        and f.get("line", 99) <= opening_max_line
     ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
     first_line = paragraphs[0]["text"][:80] if paragraphs else ""
@@ -2015,7 +2079,10 @@ def learn_from_corpus(
         }
 
     voice_fp = extract_voice_fingerprint(clean_texts, name=name)
-    voice_fp["privacy_note"] = "100% ẩn danh — đã tự động strip URL, handle, email, SĐT và đường dẫn trước khi đo."
+    voice_fp["privacy_note"] = (
+        "Đã khử các thông tin liên hệ được hỗ trợ (URL, handle @, email, SĐT, đường dẫn) trước khi đo "
+        "và chỉ lưu thống kê định lượng tổng hợp (0 trích dẫn nguyên văn); không thay thế kiểm duyệt tên riêng trong văn bản gốc."
+    )
 
     # Dựng Archetype Candidate sạch Zero-Leak, đúng schema rules/archetypes.json
     existing_ars = load_archetypes().get("archetypes", [])
@@ -2094,15 +2161,95 @@ def learn_from_corpus(
     }
 
 
-def _extract_fact_tokens(text: str) -> set[str]:
+_FACT_CTX_STOPWORDS = frozenset({
+    "và", "là", "của", "các", "những", "một", "được", "đã", "đang", "sẽ", "với", "cho",
+    "từ", "đến", "về", "tại", "ở", "trong", "khi", "thì", "nhưng", "nên", "mà", "còn",
+    "khoảng", "gần", "hơn", "dưới", "trên", "tới", "cỡ", "lên", "xuống", "đạt", "bằng",
+    "the", "and", "of", "to", "in", "for", "at", "by", "from", "with", "is", "are", "was",
+})
+
+
+def _extract_fact_occurrences(text: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Trích từng lần xuất hiện số liệu/mốc thời gian kèm ngữ cảnh chủ thể cục bộ cùng vế câu."""
     norm = unicodedata.normalize("NFC", text).lower()
-    tokens: set[str] = set()
+    raw_spans: list[tuple[int, int, str]] = []
     for rx in (NUMBER_UNIT_RE, TIME_DATE_RE):
         for m in rx.finditer(norm):
             tok = re.sub(r"\s+", " ", m.group(0).strip())
             if tok:
-                tokens.add(tok)
-    return tokens
+                raw_spans.append((m.start(), m.end(), tok))
+    raw_spans.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    dedup_spans: list[tuple[int, int, str]] = []
+    last_end = -1
+    for s, e, tok in raw_spans:
+        if s < last_end:
+            continue
+        dedup_spans.append((s, e, tok))
+        last_end = e
+
+    out: list[tuple[str, tuple[str, ...]]] = []
+    for s, _e, tok in dedup_spans:
+        # Lấy đoạn ngay trước số liệu trong cùng vế câu (ngăn bởi , ; : . ! ? xuống dòng)
+        clause_start = 0
+        for sep in ("\n", ".", "!", "?", ";", ",", ":"):
+            pos = norm.rfind(sep, 0, s)
+            if pos >= clause_start:
+                clause_start = pos + 1
+        prefix = norm[clause_start:s]
+        p_words = [
+            w for w in WORD_RE.findall(prefix)
+            if len(w) >= 1 and not w.isdigit() and w not in _FACT_CTX_STOPWORDS
+        ]
+        anchor = tuple(p_words[-3:]) if p_words else ()
+        out.append((tok, anchor))
+    return out
+
+
+def _extract_fact_tokens(text: str) -> set[str]:
+    return {tok for tok, _ in _extract_fact_occurrences(text)}
+
+
+def _detect_fact_context_swaps(
+    occ_before: list[tuple[str, tuple[str, ...]]],
+    occ_after: list[tuple[str, tuple[str, ...]]],
+) -> list[dict[str, Any]]:
+    """Phát hiện trường hợp giữ nguyên tập số nhưng đảo chủ thể/ngữ cảnh giữa 2 số liệu (vd: A 27%, B 40% -> A 40%, B 27%)."""
+    b_map: dict[str, set[tuple[str, ...]]] = {}
+    a_map: dict[str, set[tuple[str, ...]]] = {}
+    for tok, anc in occ_before:
+        if anc:
+            b_map.setdefault(tok, set()).add(anc)
+    for tok, anc in occ_after:
+        if anc:
+            a_map.setdefault(tok, set()).add(anc)
+
+    common = sorted(set(b_map) & set(a_map))
+    if len(common) < 2:
+        return []
+
+    swaps: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for i, t1 in enumerate(common):
+        for t2 in common[i + 1:]:
+            if t1 == t2:
+                continue
+            # Kiểm tra t1 hiện mang ngữ cảnh cũ của t2 VÀ t2 hiện mang ngữ cảnh cũ của t1 (trong khi không còn giữ nguyên)
+            t1_kept = bool(b_map[t1] & a_map[t1])
+            t2_kept = bool(b_map[t2] & a_map[t2])
+            if t1_kept and t2_kept:
+                continue
+            t1_took_t2 = bool(a_map[t1] & b_map[t2])
+            t2_took_t1 = bool(a_map[t2] & b_map[t1])
+            if t1_took_t2 and t2_took_t1:
+                pair = (t1, t2)
+                if pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    swaps.append({
+                        "facts": [t1, t2],
+                        "before_contexts": {t1: [" ".join(x) for x in sorted(b_map[t1])], t2: [" ".join(x) for x in sorted(b_map[t2])]},
+                        "after_contexts": {t1: [" ".join(x) for x in sorted(a_map[t1])], t2: [" ".join(x) for x in sorted(a_map[t2])]},
+                    })
+    return swaps
 
 
 def compare_before_after(
@@ -2112,15 +2259,25 @@ def compare_before_after(
     genre: str = "general",
     voice_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu/mốc thời gian thật."""
+    """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ."""
     rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile)
     rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile)
 
-    facts_before = _extract_fact_tokens(before_text)
-    facts_after = _extract_fact_tokens(after_text)
+    occ_before = _extract_fact_occurrences(before_text)
+    occ_after = _extract_fact_occurrences(after_text)
+    cnt_before = Counter(tok for tok, _ in occ_before)
+    cnt_after = Counter(tok for tok, _ in occ_after)
+    facts_before = set(cnt_before)
+    facts_after = set(cnt_after)
     preserved = sorted(facts_before & facts_after)
     dropped = sorted(facts_before - facts_after)
     added = sorted(facts_after - facts_before)
+    count_mismatches = [
+        {"fact": tok, "before_count": cnt_before[tok], "after_count": cnt_after[tok]}
+        for tok in preserved
+        if cnt_before[tok] != cnt_after[tok]
+    ]
+    swapped_context_facts = _detect_fact_context_swaps(occ_before, occ_after)
 
     delta_slop = rep_after["slop_score"] - rep_before["slop_score"]
     delta_humanity = rep_after["humanity_score"] - rep_before["humanity_score"]
@@ -2130,7 +2287,7 @@ def compare_before_after(
         for k in rep_before["dimensions"]
     }
 
-    fact_drift = bool(dropped or added)
+    fact_drift = bool(dropped or added or swapped_context_facts)
     if fact_drift:
         verdict = "FACT_DRIFT_WARNING"
     elif delta_slop < 0 or (delta_hard < 0 and delta_slop <= 0):
@@ -2165,6 +2322,9 @@ def compare_before_after(
             "preserved_facts": preserved,
             "dropped_facts": dropped,
             "added_ungrounded_numbers": added,
+            "count_mismatches": count_mismatches,
+            "swapped_context_facts": swapped_context_facts,
+            "verification_scope": "Đã kiểm tra bảo toàn token số liệu/mốc thời gian, số lần xuất hiện và ghép cặp chủ thể cục bộ; không thay thế việc xác minh nguồn dữ kiện bên ngoài.",
         },
         "before_passed": rep_before["passed"],
         "after_passed": rep_after["passed"],
