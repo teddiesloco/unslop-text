@@ -1,0 +1,11 @@
+{
+  "name": "unslop-text",
+  "version": "5.0.0",
+  "description": "Zero-dependency Vietnamese & English anti-slop prose engine: 7-dimension SlopScore linter, 7 genre profiles, 82 voices, 8 layout/rhythm archetypes, 5 publish gates, 3 Red Zones, CLI, and 10-tool MCP server.",
+  "mcpServers": {
+    "unslop-text": {
+      "command": "python3",
+      "args": ["${extensionPath}/scripts/unslop_mcp.py"]
+    }
+  }
+}

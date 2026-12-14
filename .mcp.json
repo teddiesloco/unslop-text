@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "unslop-text": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/unslop_mcp.py"]
+    }
+  }
+}

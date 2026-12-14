@@ -1,0 +1,124 @@
+# Chuyển đổi, bán hàng trực tiếp và kể chuyện không mùi AI
+
+Áp dụng cho: trang bán hàng (sales page), trang đích (landing page), thư chào hàng, bài viết xây dựng niềm tin, chuỗi email/tin nhắn nuôi dưỡng, kịch bản video bán hàng hoặc kể chuyện thương hiệu.
+
+Mục tiêu: **bán hàng sắc bén bằng cấu trúc tâm lý thật và bằng chứng thật, tuyệt đối không trượt sang sáo ngữ quảng cáo hay giọng AI phóng đại.** Mọi thành phẩm đều phải qua `python3 scripts/unslop_cli.py gate <file> --genre sales`.
+
+---
+
+## 1. Bước 0 trước khi viết một chữ nào: ICP Insight & 5 Mức Nhận Biết
+
+Không bao giờ viết cho "mọi người". Áp dụng **Luật 1 bài = 1 chân dung khách hàng (1 ICP)**.
+
+### 1.1. Chẩn đoán Chân dung Khách hàng (ICP) & Ngôn ngữ thật (VoC)
+Trước khi đặt bút, điền đủ 5 mảnh bằng lời khách hàng thật (từ bình luận, tin nhắn, cuộc gọi hỗ trợ — không đoán suông):
+1. **Việc họ đang cố hoàn thành (Job-to-be-done):** công việc chức năng, cảm xúc và xã hội họ muốn xong trong quý này.
+2. **Nỗi đau thật lúc 2 giờ sáng (Bleeding Neck):** chi phí ẩn, lỗi lặp lại, cảm giác bế tắc họ ngại nói ra.
+3. **Cách cũ đã thử nhưng hỏng:** họ đã mua/làm gì trước đây và tại sao nó gãy?
+4. **3 câu nghi ngờ lớn nhất:** rào cản khiến họ chưa trả tiền (giá, thời gian, sợ không làm được, sợ bị lừa).
+5. **Từ ngữ nguyên văn của khách (Voice of Customer):** giữ nguyên cách họ gọi tên vấn đề; không dịch lại thành tiếng "quản trị học" khô cứng.
+
+### 1.2. 5 Mức Nhận Biết Khách Hàng (Awareness Levels)
+Viết sai tầng nhận biết là lỗi đốt ngân sách tốn kém nhất:
+
+| Tầng | Trạng thái người đọc | Điểm mở đầu bắt buộc |
+|---|---|---|
+| 1. Chưa biết vấn đề | Chưa nhận ra mình đang mất tiền/thời gian | Mở bằng một sự thật bất ngờ, câu chuyện đời thật hoặc số liệu giật mình |
+| 2. Biết nỗi đau | Đang mệt vì vấn đề nhưng chưa rõ lối ra | Tả chính xác triệu chứng để họ thấy mình trong đó (hiệu ứng soi gương) |
+| 3. Biết nhóm giải pháp | Đang so sánh các phương án khác nhau | Trình bày cơ chế khác biệt và lý do cách cũ thất bại |
+| 4. Biết sản phẩm của bạn | Đã theo dõi, còn lưỡng lự niềm tin/giá | Đưa ca thực tế, xử lý 3 câu phản đối, đảo ngược rủi ro |
+| 5. Sẵn sàng mua | Chỉ chờ lý do hành động ngay | Nói thẳng gói ưu đãi, cách nhận và thời hạn thật |
+
+---
+
+## 2. Đề xuất giá trị (Value Proposition) & Phương trình Offer không thể từ chối
+
+### 2.1. Khung Value Proposition (Khớp 1–1)
+Mỗi tính năng nêu ra phải nối thẳng với một nỗi đau hoặc kết quả cụ thể của khách, gói gọn trong một câu rõ ràng:
+
+> *Dành cho [nhóm ICP cụ thể] đang gặp [nỗi đau đo được], giải pháp giúp [kết quả cụ thể] trong [mốc thời gian thật] mà không phải [rào cản/hy sinh họ ghét nhất], nhờ [cơ chế khác biệt].*
+
+Nếu câu này chứa chữ như "toàn diện", "tối ưu hóa", "đẳng cấp", "nâng tầm" → **viết lại ngay**.
+
+### 2.2. Phương trình Giá trị & Cấu trúc Offer Giá Trị Cao
+Giá trị cảm nhận của một lời chào hàng tăng khi tăng tử số và ép mẫu số về sát 0:
+
+```
+Giá trị = (Kết quả mơ ước × Độ tin chắc sẽ đạt được) ÷ (Thời gian chờ × Công sức & Hy sinh)
+```
+
+Cấu trúc trình bày Offer rõ ràng, minh bạch (tuân thủ Vùng Đỏ 1 — không bịa số liệu hay FOMO giả):
+1. **Sản phẩm lõi:** giải quyết trực diện vấn đề chính.
+2. **Xếp tầng giá trị (Value Stack):** tách từng phần hỗ trợ/tài liệu/mẫu sẵn giải quyết đúng từng rào cản phụ; ghi giá trị quy đổi hợp lý nếu có căn cứ, không kê khống.
+3. **Bằng chứng cụ thể:** ca thực tế, ảnh chụp quy trình thật, thông số trước/sau. Thiếu bằng chứng thật thì đánh dấu `[cần bổ sung: bằng chứng thật]`.
+4. **Đảo ngược rủi ro (Risk Reversal):** cam kết hoàn tiền, dùng thử, bảo hành hoặc điều kiện đồng hành thật sự thực hiện được.
+5. **Một lời kêu gọi hành động duy nhất (1 CTA):** nói rõ bấm vào đâu, mất bao lâu, bước tiếp theo xảy ra điều gì.
+
+---
+
+## 3. Khung Copywriting Phản Hồi Trực Tiếp 5 Bước (Bẻ gãy phòng thủ)
+
+Dùng cho thư bán hàng dài, bài quảng cáo chuyển đổi cao, hoặc phần dẫn của trang bán hàng:
+
+1. **Móc nghịch lý (Counter-Intuitive Hook):** đi ngược niềm tin đám đông đang làm theo nhưng không ra kết quả. Ví dụ: *"Đừng cố đăng bài mỗi ngày nếu 2 dòng đầu chưa trả lời vì sao người lạ phải dừng tay."*
+2. **Chọc đúng nỗi đau thầm kín (Hidden Bleeding Neck):** tả bằng chi tiết đời thực (giờ giấc, bảng tính, tin nhắn bỏ sót, cảm giác làm mãi không gọn), không nói nỗi đau trừu tượng.
+3. **Chỉ kẻ thù chung & giải tội (Common Enemy & Absolution):** nói rõ vấn đề không nằm ở việc họ kém, mà do công cụ/quy trình cũ hoặc cách làm sai cấu trúc.
+4. **Cơ chế mới độc bản (New Mechanism):** đặt tên rõ ràng cho cách vận hành mới và giải thích ngắn gọn vì sao nó giải quyết được điểm nghẽn mà cách cũ bó tay.
+5. **Lời đề nghị không rủi ro & CTA gọn (No-Brainer Offer):** chốt gói, điều kiện bảo vệ người mua, và đúng 1 bước hành động tiếp theo.
+
+---
+
+## 4. Khung Kể Chuyện Chuyển Đổi (Storytelling Thực Chiến)
+
+### 4.1. Nguyên lý cốt lõi: Kể chuyện ≠ Kể lể
+Tránh hai bẫy phá hỏng bài kể chuyện:
+- **Tâm lý nạn nhân:** than vãn, đổ lỗi cho hoàn cảnh mà không có quyết định thay đổi.
+- **Tâm lý khoe khoang:** kể thành tích nhưng không cho thấy vấp ngã và bài học người đọc dùng được.
+
+### 4.2. Ba dạng câu chuyện kinh doanh cốt lõi
+1. **Tìm lý do (Finding Your Why):** từng tin/làm theo cách X → gặp mâu thuẫn thật → quyết định đổi hướng → lý do theo đuổi công việc hiện tại. (Hợp bài nhân hiệu, trang Giới thiệu.)
+2. **Hành trình chế tạo giải pháp (Inventor's Journey):** chạm bế tắc X → nghi ngờ "chắc có cách gọn hơn" → thử phương án A/B/C và thất bại thật → tạo ra cơ chế Y → kết quả đo được. (Hợp ra mắt sản phẩm, trang bán hàng, pitch.)
+3. **Bài học trả giá (Lesson Learned):** từng đứng đúng chỗ người đọc đang đứng → trả giá cụ thể vì sai lầm → đúc rút 1 nguyên lý ngắn → chia sẻ để người đọc không vấp lại. (Hợp bài MXH, chuỗi email nuôi dưỡng.)
+
+### 4.3. Khung kịch bản 6 nhịp (Áp cho bài viết, email & video 45–90s)
+1. **Hook (1,5–3 giây / 1–2 dòng đầu):** nghịch lý, con số phản trực giác, câu hỏi thật hoặc hé lộ kết quả — bắt buộc gieo một vòng lặp tò mò.
+2. **Bối cảnh (Premise — 2–4 câu):** đặt mốc thời gian, nơi chốn, nhân vật cụ thể ("quay phim được").
+3. **Xung đột leo thang (Conflict):** đẩy tới điểm chạm đáy với chi tiết giác quan thật; không vội giải quyết sớm.
+4. **Quyết định & Hành động (Resolution):** bước ngoặt do nhân vật tự nhận trách nhiệm và làm một việc cụ thể.
+5. **Phần thưởng / Insight (Reward — 1–2 câu):** một nguyên lý sắc bén, khớp trực tiếp với giá trị cốt lõi sản phẩm.
+6. **Kết nối & 1 CTA tự nhiên (Conclusion):** giới thiệu giải pháp như bước hệ thống hóa từ bài học trên; chỉ 1 lời mời gọn, không thúc ép thô.
+
+### 4.4. Trục biên tập 4 cấp độ chất lượng
+- **Cấp 1 (Nhạt):** thông tin chung chung, ai viết cũng giống nhau → bỏ.
+- **Cấp 2 (Khoe):** liệt kê thành tích nhưng người đọc không mang về được gì → sửa.
+- **Cấp 3 (Có quan điểm):** có góc nhìn rõ nhưng thiếu chất liệu đời thật → bổ sung ca cụ thể.
+- **Cấp 4 (Đạt chuẩn xuất bản):** chi tiết thật + vấp ngã/ma sát thật + bài học rõ + 1 bước người đọc làm thử được trong ≤ 10 phút.
+
+---
+
+## 5. Kiến trúc Trang Bán Hàng (Sales Page 8 Khối) & Chuỗi Chăm Sóc 70/30
+
+### 5.1. Trang bán hàng 8 khối chuẩn chuyển đổi
+1. **Đầu trang (Hero):** 1 câu định vị ICP + kết quả cụ thể + bằng chứng gần nhất + 1 nút hành động chính.
+2. **Soi gương nỗi đau:** 3–4 tình huống đời thực khách hàng đang vướng.
+3. **Kẻ thù chung & Cơ chế mới:** giải thích vì sao cách cũ kẹt và cơ chế mới xử lý khác ở đâu.
+4. **Quy trình / Cấu trúc giải pháp:** cho thấy rõ bên trong gồm những gì, từng bước vận hành ra sao.
+5. **Bằng chứng & Ca thực tế:** số liệu thật, ảnh chụp thật, trích lời thật (thiếu → `[cần bổ sung]`).
+6. **Xếp tầng Offer & Minh bạch giá:** giá trị từng phần, ai phù hợp và **ai KHÔNG phù hợp**.
+7. **Đảo ngược rủi ro & FAQ xử lý 3–5 câu nghi ngờ lớn nhất.**
+8. **Chốt cuối trang:** tóm tắt ngắn gọn kết quả + 1 CTA duy nhất.
+
+### 5.2. Chuỗi Email / Tin nhắn nuôi dưỡng 70/30
+- Tỉ lệ **70% giá trị thật** (câu chuyện, checklist, mẫu làm thử, phá 1 định kiến) — **30% lời mời rõ ràng**.
+- Mỗi email/tin chỉ mang **1 ý chính và 1 CTA**; tự dừng chuỗi chào hàng khi người nhận đã hoàn tất đăng ký.
+
+## 6. Kiểm định bắt buộc trước khi xuất
+
+Chạy hai lệnh sau trên bản thảo (Markdown hoặc HTML):
+
+```bash
+python3 scripts/unslop_cli.py lint salespage.html --genre sales
+python3 scripts/unslop_cli.py gate salespage.html --genre sales
+```
+
+Đạt khi: `SlopScore ≤ 25`, `0 lỗi cứng`, vượt `5/5 cổng xuất bản`, không bịa số liệu hay cam kết Vùng Đỏ 1.

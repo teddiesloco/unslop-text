@@ -1,0 +1,848 @@
+{
+  "schema_version": "5.0.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text: 7 chiều đo định lượng, 7 hồ sơ thể loại, miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
+  "genres": {
+    "general": {
+      "label": "Chung (mặc định)",
+      "max_words_per_paragraph": 90,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_admin_h7": false,
+      "check_red_zones": false,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.22,
+      "min_sd_cadence": 3.0,
+      "max_emoji_total": 4,
+      "max_emoji_bullet_lines": 2,
+      "human_particle_bonus": true
+    },
+    "administrative": {
+      "label": "Hành chính nhà nước & Văn bản tổ chức (Nghị định 30, 05-HD/VPTW)",
+      "max_words_per_paragraph": 180,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_admin_h7": true,
+      "check_red_zones": false,
+      "exempt_admin_formulas": true,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.14,
+      "min_sd_cadence": 2.0,
+      "max_emoji_total": 0,
+      "max_emoji_bullet_lines": 0,
+      "human_particle_bonus": false
+    },
+    "technical": {
+      "label": "Kỹ thuật, vận hành, phiếu thao tác & tài liệu phần mềm",
+      "max_words_per_paragraph": 120,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_admin_h7": false,
+      "check_red_zones": true,
+      "exempt_admin_formulas": true,
+      "exempt_short_steps": true,
+      "min_cv_cadence": 0.16,
+      "min_sd_cadence": 2.2,
+      "max_emoji_total": 1,
+      "max_emoji_bullet_lines": 0,
+      "human_particle_bonus": false
+    },
+    "social": {
+      "label": "Mạng xã hội (Facebook, X, Threads, Zalo)",
+      "max_words_per_paragraph": 45,
+      "check_mobile_paragraphs": true,
+      "check_hook_3s": true,
+      "check_admin_h7": false,
+      "check_red_zones": false,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.28,
+      "min_sd_cadence": 3.5,
+      "max_emoji_total": 3,
+      "max_emoji_bullet_lines": 2,
+      "human_particle_bonus": true
+    },
+    "sales": {
+      "label": "Trang bán hàng, Copywriting, Offer, Email & Kịch bản video",
+      "max_words_per_paragraph": 45,
+      "check_mobile_paragraphs": true,
+      "check_hook_3s": true,
+      "check_admin_h7": false,
+      "check_red_zones": true,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.28,
+      "min_sd_cadence": 3.5,
+      "max_emoji_total": 3,
+      "max_emoji_bullet_lines": 1,
+      "human_particle_bonus": true
+    },
+    "academic": {
+      "label": "Giáo dục, sư phạm & nghiên cứu học thuật",
+      "max_words_per_paragraph": 140,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_admin_h7": false,
+      "check_red_zones": false,
+      "exempt_admin_formulas": true,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.20,
+      "min_sd_cadence": 2.6,
+      "max_emoji_total": 0,
+      "max_emoji_bullet_lines": 0,
+      "human_particle_bonus": false
+    },
+    "english": {
+      "label": "Tiếng Anh (X, LinkedIn, Email, README, Prose)",
+      "max_words_per_paragraph": 75,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_admin_h7": false,
+      "check_red_zones": false,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.25,
+      "min_sd_cadence": 3.2,
+      "max_emoji_total": 2,
+      "max_emoji_bullet_lines": 1,
+      "human_particle_bonus": false
+    }
+  },
+  "admin_exempt_phrases": [
+    "chủ trì, phối hợp",
+    "theo chức năng, nhiệm vụ được giao",
+    "theo dõi, đôn đốc, tổng hợp",
+    "thiết thực, tiết kiệm, hiệu quả",
+    "kịp thời, đồng bộ, hiệu quả",
+    "nghiêm túc, kịp thời",
+    "bảo đảm thiết thực",
+    "giải quyết thủ tục hành chính",
+    "kính trình",
+    "căn cứ nghị định",
+    "căn cứ quy định",
+    "căn cứ hướng dẫn",
+    "ủy ban nhân dân"
+  ],
+  "rules": [
+    {
+      "id": "H1_PLACEHOLDER",
+      "code": "H1",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "any",
+      "label": "Chỗ trống mẫu chưa điền",
+      "pattern": "\\[(?:Tên(?:\\s+của\\s+bạn|\\s+người\\s+nhận|\\s+công\\s+ty|\\s+sản\\s+phẩm|\\s+dịch\\s+vụ)?|Chèn\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày/tháng/năm|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\]|\\bXX/XX/20\\d{2}\\b",
+      "suggestion": "Điền thông tin thật từ người dùng hoặc chuyển thành [cần bổ sung: ...] và báo rõ."
+    },
+    {
+      "id": "H3_TOOL_CITATION",
+      "code": "H3",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "any",
+      "label": "Ký hiệu trích nguồn kỹ thuật của công cụ AI",
+      "pattern": "【[^】]{1,40}】|:contentReference\\[[^\\]]*\\]|\\bciteturn\\d+[a-z0-9_]+\\b|oaicite:\\d+",
+      "suggestion": "Xóa sạch dấu trích nguồn kỹ thuật; nếu cần dẫn nguồn thì ghi nguồn thật đã kiểm chứng."
+    },
+    {
+      "id": "H4_ASSISTANT_OPENING",
+      "code": "H4",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "any",
+      "label": "Lời mở đầu của trợ lý AI lọt vào thành phẩm",
+      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*Dưới đây|Dưới đây là (?:bản|bài|nội dung|mẫu|gợi ý|danh sách|kết quả)|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
+      "suggestion": "Xóa bỏ lớp vỏ hội thoại trợ lý, giữ nguyên phần nội dung chính."
+    },
+    {
+      "id": "H4_ASSISTANT_CLOSING",
+      "code": "H4",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "any",
+      "label": "Lời kết mời gọi của trợ lý AI lọt vào thành phẩm",
+      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|thông tin) này (?:sẽ )?hữu ích|Nếu (?:bạn )?cần (?:thêm|chỉnh sửa|tôi giúp)|Nếu bạn muốn,? mình có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
+      "suggestion": "Cắt bỏ toàn bộ lời mời gọi cuối câu của trợ lý khỏi văn bản thành phẩm."
+    },
+    {
+      "id": "H5_AI_SELF_REF",
+      "code": "H5",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "any",
+      "label": "Lời tự nhận là mô hình AI hoặc mốc kiến thức",
+      "pattern": "là một mô hình ngôn ngữ|với tư cách là (?:một )?(?:AI|trợ lý AI|mô hình)|tôi không thể truy cập thông tin thời gian thực|as an ai language model|as of my (?:last|knowledge) (?:update|cutoff)",
+      "suggestion": "Xóa câu tự nhận AI; nếu thiếu dữ liệu mới thì gắn [cần kiểm tra số liệu mới]."
+    },
+    {
+      "id": "H6_THINK_TAG",
+      "code": "H6",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 12,
+      "lang": "any",
+      "label": "Rác thẻ suy luận nội bộ (<think>)",
+      "pattern": "</?think(?:ing)?>",
+      "suggestion": "Xóa sạch khối thẻ suy luận nội bộ khỏi văn bản."
+    },
+    {
+      "id": "H6_FOREIGN_SCRIPT_LEAK",
+      "code": "H6",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "vi",
+      "label": "Ký tự ngoài hệ chữ Việt/Latin (CJK hoặc Cyrillic) lẫn giữa câu",
+      "pattern": "[\\u4e00-\\u9fff\\u3400-\\u4dbf\\u0400-\\u04ff]{1,}",
+      "suggestion": "Dịch sang tiếng Việt đúng nghĩa hoặc xóa ký tự lạ lọt từ mô hình đa ngôn ngữ."
+    },
+    {
+      "id": "H7_OUTDATED_DISTRICT",
+      "code": "H7",
+      "dimension": "artifacts",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["administrative"],
+      "label": "Đơn vị cấp huyện có thể đã lỗi thời (từ 01/7/2025 áp dụng chính quyền 2 cấp)",
+      "pattern": "(?:ủy ban nhân dân|ubnd|hội đồng nhân dân|hđnd|chủ tịch|cấp)\\s+huyện\\b",
+      "suggestion": "Không tự sửa tên cơ quan; đánh dấu [cần kiểm tra: mô hình chính quyền 2 cấp tỉnh - xã từ 01/7/2025]."
+    },
+    {
+      "id": "H7_OUTDATED_36HD",
+      "code": "H7",
+      "dimension": "artifacts",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["administrative"],
+      "label": "Căn cứ Hướng dẫn 36-HD/VPTW đã được thay thế từ 27/5/2026",
+      "pattern": "36-HD/VPTW",
+      "suggestion": "Đánh dấu [cần kiểm tra: văn bản ban hành sau 27/5/2026 đối chiếu Hướng dẫn 05-HD/VPTW và Quy định 399-QĐ/TW]."
+    },
+    {
+      "id": "A7_DIGITAL_ERA",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Mở bài thời đại hóa: trong kỷ nguyên số / AI",
+      "pattern": "trong kỷ nguyên (?:số|ai|trí tuệ nhân tạo|công nghệ|mới|hội nhập)",
+      "suggestion": "Cắt hẳn cụm thời đại hóa; mở bằng mốc thời gian thật hoặc tình huống cụ thể."
+    },
+    {
+      "id": "A7_ERA_40",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Mở bài thời đại hóa: trong thời đại 4.0 / số",
+      "pattern": "trong thời đại (?:số|4\\.0|công nghệ|ai|hiện nay|bùng nổ|hội nhập)",
+      "suggestion": "Bỏ câu mở thời đại; nêu thẳng chuyện xảy ra ở đâu, với ai."
+    },
+    {
+      "id": "A7_TODAY_WORLD",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Mở bài khuôn: trong thế giới / bối cảnh ngày nay",
+      "pattern": "trong (?:thế giới|bối cảnh)(?: xã hội)?(?: hiện đại| số| cạnh tranh khốc liệt| thị trường)? (?:ngày nay|hiện nay|hiện tại)",
+      "suggestion": "Xóa câu dọn đường; vào thẳng hiện tượng hoặc con số thật."
+    },
+    {
+      "id": "A7_MOST_PEOPLE",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Mở bài khuôn: hầu hết mọi người đều nghĩ/tin...",
+      "pattern": "hầu hết mọi người (?:đều )?(?:nghĩ|tin|cho rằng|thường)|(?:trong cuộc sống,?\\s+)?mỗi (?:người )?(?:trong )?chúng ta ai cũng",
+      "suggestion": "Đổi sang một trường hợp cụ thể hoặc chính trải nghiệm của người viết."
+    },
+    {
+      "id": "A4_UNDENIABLE",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Cụm dọn họng: không thể phủ nhận rằng",
+      "pattern": "không thể phủ nhận(?: rằng)?",
+      "suggestion": "Xóa cụm đệm này và phát biểu thẳng nhận định."
+    },
+    {
+      "id": "A4_AS_WE_KNOW",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Cụm dọn họng: như chúng ta đã biết",
+      "pattern": "như chúng ta (?:đều |đã )?biết",
+      "suggestion": "Nếu người đọc đã biết thì bỏ hẳn; viết luôn phần thông tin mới."
+    },
+    {
+      "id": "A4_NOTEWORTHY",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Cụm dọn họng: cần phải lưu ý rằng / điều đáng chú ý là",
+      "pattern": "cần phải lưu ý rằng|điều đáng (?:chú ý|nói) là",
+      "suggestion": "Bỏ rào chữ, nêu thẳng chi tiết cần lưu ý."
+    },
+    {
+      "id": "A4_DELVE_INTO",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Màn dạo đầu: hãy cùng đi sâu / khám phá / tìm hiểu",
+      "pattern": "(?:hãy )?cùng (?:nhau )?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?: hành trình)?)|chúng ta hãy cùng (?:tìm hiểu|khám phá)|không để các bạn phải chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
+      "suggestion": "Cắt màn dạo đầu, vào thẳng ý đầu tiên."
+    },
+    {
+      "id": "E3_THIS_ARTICLE",
+      "code": "E3",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Viết về chính văn bản ở ngôi thứ ba",
+      "pattern": "bài viết này (?:sẽ giúp bạn|nhằm mục đích|sẽ khám phá|sẽ bật mí|sẽ đi sâu)|bài viết dưới đây sẽ",
+      "suggestion": "Bỏ giới thiệu về chính bài viết; nói thẳng về đối tượng."
+    },
+    {
+      "id": "C4_BIG_PICTURE",
+      "code": "C4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Ẩn dụ sáo: bức tranh toàn cảnh",
+      "pattern": "bức tranh toàn cảnh",
+      "suggestion": "Thay bằng tên việc cụ thể: bản tổng hợp 3 ý, toàn bộ quy trình..."
+    },
+    {
+      "id": "C4_BRIDGE",
+      "code": "C4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Ẩn dụ sáo: chiếc cầu nối",
+      "pattern": "chiếc cầu nối(?: vững chắc| quan trọng)?",
+      "suggestion": "Nói rõ thứ này nối khâu A với khâu B bằng cách nào."
+    },
+    {
+      "id": "C4_GOLDEN_KEY",
+      "code": "C4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Ẩn dụ sáo: chìa khóa vàng / vạn năng / thành công",
+      "pattern": "chìa khóa (?:vàng|vạn năng|(?:của |dẫn đến |để )?thành công)",
+      "suggestion": "Nêu tên thói quen hoặc bước làm cụ thể tạo ra kết quả."
+    },
+    {
+      "id": "C4_BEACON",
+      "code": "C4",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Ẩn dụ sáo: ngọn hải đăng",
+      "pattern": "ngọn hải đăng",
+      "suggestion": "Bỏ ẩn dụ sáo; nói bằng từ đời thường."
+    },
+    {
+      "id": "C6_ELEVATE",
+      "code": "C6",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Phóng đại: nâng tầm vị thế / thương hiệu / trải nghiệm",
+      "pattern": "nâng tầm (?:vị thế|giá trị|thương hiệu|hiệu suất|trải nghiệm|nhan sắc|cuộc sống|chất lượng)",
+      "suggestion": "Đổi sang kết quả đo được: nhanh hơn mấy phút, giảm mấy phần trăm lỗi."
+    },
+    {
+      "id": "C6_OPTIMIZE_ALL",
+      "code": "C6",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Phóng đại: tối ưu hóa toàn diện / giải pháp toàn diện",
+      "pattern": "tối ưu hóa (?:toàn diện|tối đa)|giải pháp (?:toàn diện|may đo)",
+      "suggestion": "Nêu đúng 1 khâu được tối ưu và mức cải thiện cụ thể."
+    },
+    {
+      "id": "C6_REVOLUTIONARY",
+      "code": "C6",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Phóng đại: bước nhảy vọt / mang tính cách mạng",
+      "pattern": "bước nhảy vọt(?: mang tính cách mạng)?|mang tính cách mạng|cuộc cách mạng trong",
+      "suggestion": "Đưa số liệu trước và sau thay vì gọi là cách mạng."
+    },
+    {
+      "id": "C9_SEAMLESS",
+      "code": "C9",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Dịch thô từ tiếng Anh: trải nghiệm liền mạch",
+      "pattern": "trải nghiệm liền mạch",
+      "suggestion": "Mô tả thao tác gọn ra sao (ví dụ: bấm 1 nút là xong, không phải đổi tab)."
+    },
+    {
+      "id": "C9_UNLOCK_HARNESS",
+      "code": "C9",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Dịch thô: mở khóa tiềm năng / khai phóng sức mạnh",
+      "pattern": "mở khóa tiềm năng|khai phóng sức mạnh|giải phóng tiềm năng",
+      "suggestion": "Nói thẳng việc người dùng làm được ngay sau khi áp dụng."
+    },
+    {
+      "id": "C6_TESTAMENT",
+      "code": "C6",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Dịch thô: đóng vai trò như một minh chứng / minh chứng rõ nét",
+      "pattern": "đóng vai trò như một minh chứng|(?:là |như một )?minh chứng rõ nét(?: cho)?",
+      "suggestion": "Đưa thẳng số liệu hoặc ca thực tế, bỏ phần tự dán nhãn minh chứng."
+    },
+    {
+      "id": "C6_TURNING_POINT",
+      "code": "C6",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Thổi phồng ý nghĩa: đánh dấu bước ngoặt / mở ra kỷ nguyên mới",
+      "pattern": "(?:đánh dấu |là |tạo ra )?một bước ngoặt(?: lớn| quan trọng)?|mở ra kỷ nguyên mới|để lại dấu ấn đậm nét|chuyển mình mạnh mẽ|phát triển như vũ bão|hòa mình vào",
+      "suggestion": "Giữ sự kiện thật, bỏ phần gán tầm vóc lịch sử."
+    },
+    {
+      "id": "C9_BREAKTHROUGH_ELITE",
+      "code": "C9",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Giọng quảng cáo rỗng: đột phá vượt trội / đẳng cấp / tiên phong dẫn đầu",
+      "pattern": "đột phá vượt trội|sự vượt trội đáng kinh ngạc|đẳng cấp (?:thượng lưu|vượt thời gian|hoàng gia|quốc tế)|khẳng định (?:đẳng cấp|vị thế|phong cách sống)|tiên phong dẫn đầu(?: xu hướng| thị trường)?|hành trình chinh phục|điểm đến không thể bỏ qua|trải nghiệm tuyệt vời",
+      "suggestion": "Nêu bằng chứng, chất liệu, thời gian bảo hành hoặc con số xác thực."
+    },
+    {
+      "id": "C5_CANNED_VALUE",
+      "code": "C5",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Kết luận dán sẵn: giá trị nhân văn sâu sắc / bài học quý giá",
+      "pattern": "giá trị nhân văn(?: vô cùng)? sâu sắc|bài học quý giá|để lại ấn tượng khó phai|thông điệp (?:vô cùng )?ý nghĩa",
+      "suggestion": "Phát biểu thẳng nội dung bài học/thông điệp bằng một câu cụ thể."
+    },
+    {
+      "id": "C1_PIVOTAL_ROLE",
+      "code": "C1",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Sáo ngữ: đóng vai trò quan trọng / then chốt / không thể thiếu",
+      "pattern": "đóng vai trò (?:vô cùng |hết sức |cực kỳ )?(?:quan trọng|then chốt|không thể thiếu|quyết định)",
+      "suggestion": "Thay bằng động từ cụ thể: thứ đó giúp gì, chặn lỗi gì, giữ điều gì."
+    },
+    {
+      "id": "C10_VAGUE_AUTHORITY",
+      "code": "C10",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Mượn uy tín mơ hồ không tên nguồn",
+      "pattern": "(?:các|nhiều) chuyên gia (?:cho rằng|khẳng định|khuyên)|nhiều nghiên cứu (?:đã )?chỉ ra|theo các nhà phê bình",
+      "suggestion": "Nêu tên nguồn, tác giả, năm cụ thể; không có thì bỏ câu dựa uy tín."
+    },
+    {
+      "id": "C3_MOT_CACH",
+      "code": "C3",
+      "dimension": "lexical",
+      "severity": "info",
+      "weight": 3,
+      "lang": "vi",
+      "label": "Cấu trúc dịch kiểu 'một cách + tính từ'",
+      "pattern": "một cách (?:vô cùng |hết sức |cực kỳ )?(?:sâu sắc|hiệu quả|sinh động|tinh tế|nhanh chóng|toàn diện|dễ dàng|khẩn trương|chuyên nghiệp|liền mạch|độc đáo)",
+      "suggestion": "Bỏ 'một cách', dùng thẳng động từ hoặc tính từ gọn."
+    },
+    {
+      "id": "C2_AMPLIFIER_STACK",
+      "code": "C2",
+      "dimension": "lexical",
+      "severity": "info",
+      "weight": 3,
+      "lang": "vi",
+      "label": "Phó từ khuếch đại nặng",
+      "pattern": "\\b(?:vô cùng sâu sắc|vô cùng quan trọng|hết sức quan trọng|cực kỳ quan trọng|đặc biệt quan trọng|thực sự là một)\\b",
+      "suggestion": "Bỏ phó từ khuếch đại và thêm bằng chứng cụ thể."
+    },
+    {
+      "id": "A8_CLICHE_ENDING",
+      "code": "A8",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Kết bài & CTA sáo rỗng",
+      "pattern": "(?:hãy )?bắt đầu hành trình(?: của bạn)?(?: ngay hôm nay)?|vươn tới thành công|thành công rực rỡ|tương lai đang rộng mở phía trước|đừng bỏ lỡ cơ hội(?: tuyệt vời này)?",
+      "suggestion": "Dừng ở ý mạnh nhất hoặc một bước hành động cụ thể, có thời hạn rõ."
+    },
+    {
+      "id": "A8_ENGAGEMENT_BAIT",
+      "code": "A8",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Câu kết xin tương tác khuôn mẫu",
+      "pattern": "bạn nghĩ sao(?: về điều này)?\\??\\s*(?:hãy )?bình luận|hãy (?:bình luận|chia sẻ suy nghĩ của bạn)(?: ở phần bình luận| bên dưới)?|còn bạn thì sao\\?|bạn có đồng ý không\\?",
+      "suggestion": "Bỏ câu hỏi xã giao rỗng; hỏi đúng một chi tiết nghề nghiệp thật hoặc dừng gọn."
+    },
+    {
+      "id": "A8_INBOX_URGENCY",
+      "code": "A8",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "genres_only": ["social", "sales"],
+      "label": "CTA thúc ép kiểu quảng cáo thô",
+      "pattern": "inbox ngay(?: để được tư vấn)?|số lượng có hạn(?: hãy nhanh tay)?|nhanh tay đăng ký kẻo lỡ",
+      "suggestion": "Nêu rõ cách nhận hỗ trợ, khung giờ làm việc hoặc lý do giới hạn thật có căn cứ."
+    },
+    {
+      "id": "SYN_NEG_PARALLEL_VI",
+      "code": "A1",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Phủ định song song ('không chỉ ... mà còn' / 'không đơn thuần ... mà là')",
+      "pattern": "không (?:chỉ|đơn thuần)(?: dừng lại ở)?\\s+[^.!?\\n]{2,80}\\s+mà (?:còn|là)",
+      "suggestion": "Nói thẳng vế chính; chỉ giữ đối lập khi thật sự bác bỏ một hiểu lầm phổ biến."
+    },
+    {
+      "id": "SYN_NOT_X_BUT_Y_VI",
+      "code": "A1",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Cấu trúc đối xứng 'không phải X, mà là Y'",
+      "pattern": "không phải(?: là)?\\s+[^.!?\\n]{2,55},\\s*mà(?: chính)? là",
+      "suggestion": "Khẳng định thẳng Y nếu không cần sửa hiểu lầm thật của người đọc."
+    },
+    {
+      "id": "SYN_RULE_OF_THREE_VI",
+      "code": "B1",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Bộ ba tính từ cân xứng khuôn AI",
+      "pattern": "(?:nhanh chóng|dễ dàng|thông minh|tiện lợi|sâu sắc|an toàn|sinh động),\\s*(?:chính xác|tiết kiệm|an toàn|linh hoạt|tinh tế|ổn định|gợi hình|hiệu quả)(?:,\\s*|\\s+(?:và|&)\\s+)(?:hiệu quả|thông minh|bền vững|vượt trội|tiện lợi|giàu cảm xúc|gợi cảm)",
+      "suggestion": "Phá bộ ba cân xứng: giữ đúng 1 kết quả có số đo hoặc đổi cấu trúc bất đối xứng."
+    },
+    {
+      "id": "SYN_COPULA_AVOID_VI",
+      "code": "C11",
+      "dimension": "syntax",
+      "severity": "info",
+      "weight": 4,
+      "lang": "vi",
+      "label": "Né từ 'là/có' (copula avoidance)",
+      "pattern": "đóng vai trò như một|được xem như là|mang trong mình (?:một |sự )|sở hữu (?:một |những )?(?:ưu điểm|tính năng|tiềm năng|sức mạnh)",
+      "suggestion": "Dùng thẳng 'là' hoặc 'có' cho câu gọn và sáng."
+    },
+    {
+      "id": "SYN_FALSE_AGENCY_VI",
+      "code": "F0",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Gán ý chí cho vật vô tri (false agency)",
+      "pattern": "(?:bài viết|bản kế hoạch|tài liệu|công cụ|giải pháp|hệ thống) này (?:khám phá|nỗ lực mang lại|hứa hẹn sẽ mang đến|kể câu chuyện về)",
+      "suggestion": "Đưa chủ thể người thật làm chủ ngữ (tôi, đội ngũ, nhóm vận hành)."
+    },
+    {
+      "id": "SYN_EMPTY_AGREE_A9",
+      "code": "A9",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Câu đồng tình rỗng đứng riêng mở đầu",
+      "pattern": "(?:^|\\n)\\s*(?:Đúng chuyện đó|Đúng vậy|Chính xác|Chuẩn luôn|Hoàn toàn đúng|Bạn nói đúng|Điểm này rất đáng chú ý)\\.\\s+",
+      "suggestion": "Bỏ câu đệm đồng ý, vào thẳng thông tin hoặc lý do mới."
+    },
+    {
+      "id": "SYN_PSEUDO_PROFOUND_A3",
+      "code": "A3",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Câu châm ngôn giả / dàn dựng sâu sắc",
+      "pattern": "(?:suy cho cùng|xét đến cùng),\\s+[^.!?\\n]{4,60}\\s+(?:chính là|là ngôn ngữ của|là tấm gương)|câu hỏi thật sự là|điều thực sự quan trọng là|đó mới là điều quan trọng\\.",
+      "suggestion": "Thay châm ngôn chung chung bằng nhận định cụ thể gắn dữ kiện."
+    },
+    {
+      "id": "SYN_STRAWMAN_A5",
+      "code": "A5",
+      "dimension": "syntax",
+      "severity": "info",
+      "weight": 4,
+      "lang": "vi",
+      "label": "Cãi với phản bác chưa ai nêu",
+      "pattern": "nói vậy không có nghĩa là|tôi không nói rằng|có thể nhiều người sẽ nghĩ.{2,45}nhưng",
+      "suggestion": "Bỏ vế rào trước; phát biểu thẳng điều muốn khẳng định."
+    },
+    {
+      "id": "SYN_DASH_CHAIN",
+      "code": "B6",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Gạch ngang nối chuỗi hành động kiểu liệt kê công nghiệp",
+      "pattern": "[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}",
+      "suggestion": "Viết thành câu mạch lạc dùng dấu phẩy hoặc liên từ tự nhiên."
+    },
+    {
+      "id": "SYN_PARTICIPLE_TAIL_C8",
+      "code": "C8",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Đuôi 'góp phần đảm bảo / khẳng định / phản ánh' gắn thừa",
+      "pattern": ",\\s*góp phần (?:đảm bảo|khẳng định|nâng cao|thúc đẩy|làm nổi bật)[^.!?\\n]{4,60}",
+      "suggestion": "Cắt đuôi tâng bốc thừa; giữ nguyên sự kiện hoặc kết quả đo được."
+    },
+    {
+      "id": "SYN_MORE_THAN_EVER",
+      "code": "C2",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "So sánh rỗng 'hơn bao giờ hết' / 'một trong những yếu tố quan trọng nhất'",
+      "pattern": "hơn bao giờ hết|một trong những yếu tố quan trọng nhất|nói một cách đơn giản(?: là)?",
+      "suggestion": "Thay bằng mốc so sánh thật (so với quý trước, so với năm ngoái)."
+    },
+    {
+      "id": "SYN_CORRECTIVE_FRAME_2026",
+      "code": "A5",
+      "dimension": "syntax",
+      "severity": "info",
+      "weight": 4,
+      "lang": "any",
+      "label": "Khung rào đón điều chỉnh (kiểu 2026: 'nên được hiểu như X thay vì Y')",
+      "pattern": "(?:nên được (?:hiểu|xem|coi) (?:như|là) [^.!?\\n]{3,45} thay vì|should be (?:treated|viewed|understood) as [^.!?\\n]{3,45} rather than)",
+      "suggestion": "Nêu thẳng mức độ chắc chắn của dữ kiện thay vì rào kiểu đối chiếu hai vế."
+    },
+    {
+      "id": "SYN_MT_VI_N9",
+      "code": "G9",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "label": "Trật tự dịch máy từ tiếng Anh ('Điều này là quan trọng để...', 'Nó là cần thiết...')",
+      "pattern": "(?:điều này|nó) là (?:quan trọng|cần thiết|hữu ích) (?:để|rằng)|được (?:sáng tác|viết|tạo ra|phát triển) bởi\\s+",
+      "suggestion": "Đảo sang trật tự chủ động tự nhiên của tiếng Việt."
+    },
+    {
+      "id": "EN_SLOP_WORDS",
+      "code": "EN1",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 6,
+      "lang": "any",
+      "label": "Từ vựng AI slop tiếng Anh",
+      "pattern": "\\b(?:delve|delving|tapestry|testament|pivotal|beacon|foster(?:ing)?|harness(?:ing)?|unlock(?:ing)?|elevate|game-changer|seamless(?:ly)?|bespoke|embark(?:ing)?|revolutioniz(?:e|ing)|meticulous(?:ly)?|intricate|vibrant|ever-evolving|cutting-edge|realm|underscore(?:s|d)?|bolster(?:ing)?)\\b",
+      "suggestion": "Thay bằng động từ/danh từ đời thường cụ thể (hoặc tiếng Việt tự nhiên nếu bài tiếng Việt)."
+    },
+    {
+      "id": "EN_SLOP_PHRASES",
+      "code": "EN2",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 7,
+      "lang": "en",
+      "label": "Cụm từ sáo rỗng tiếng Anh đặc trưng LLM",
+      "pattern": "\\b(?:in today'?s fast-paced world|comprehensive solution|vital role|plays? a (?:key|pivotal|crucial) role|stands? as a testament|marks? a pivotal moment|let'?s dive in|deep dive into|navigate the complexities|at its core|let that sink in|the future looks bright|exciting times ahead|not just a tool)\\b",
+      "suggestion": "Cắt sạch cụm rỗng và đi thẳng vào dữ kiện cụ thể."
+    },
+    {
+      "id": "EN_NEG_PARALLEL",
+      "code": "EN3",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "en",
+      "label": "Phủ định song song tiếng Anh ('not just X, it's Y' / 'not X, but Y')",
+      "pattern": "\\b(?:it'?s )?not (?:just|merely|only) [^.!?\n]{2,50}(?:,|—|--|;)\\s*(?:it'?s|but(?: rather| also)?)\\b",
+      "suggestion": "State Y directly without the staged contrast."
+    },
+    {
+      "id": "IMG_SLASH_FRAME",
+      "code": "IMG1",
+      "dimension": "formatting",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales"],
+      "label": "Khung gạch chéo '/ ... /' kiểu poster template AI",
+      "pattern": "(?:^|\\s)/[^/\\n]{8,60}/(?:\\s|$)",
+      "suggestion": "Bỏ khung gạch chéo lặp khuôn; trình bày câu chữ tự nhiên."
+    },
+    {
+      "id": "IMG_MORAL_SLOGAN",
+      "code": "IMG2",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales"],
+      "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
+      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
+      "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
+    },
+    {
+      "id": "RED1_UNVERIFIED_MONEY_CLAIM",
+      "code": "RED1",
+      "dimension": "artifacts",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["sales"],
+      "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
+      "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
+      "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
+    },
+    {
+      "id": "RED3_SECRET_LEAK",
+      "code": "RED3",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 15,
+      "lang": "any",
+      "genres_only": ["technical", "sales"],
+      "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
+      "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
+      "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
+    }
+  ],
+  "platform_signatures": {
+    "N1": {
+      "name": "Kiểu N1 — Hội thoại đa dụng",
+      "signals": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "SYN_NEG_PARALLEL_VI", "EN_SLOP_WORDS", "FMT_EMOJI_BULLETS", "FMT_EM_DASH"]
+    },
+    "N2": {
+      "name": "Kiểu N2 — Gắn tìm kiếm, nặng bảng/danh sách",
+      "signals": ["C2_AMPLIFIER_STACK", "FMT_BOLD_LABEL_BULLETS", "A4_NOTEWORTHY"]
+    },
+    "N3": {
+      "name": "Kiểu N3 — Thiên tranh luận, câu cụt kịch tính",
+      "signals": ["CAD_BRO_POETRY", "SYN_PSEUDO_PROFOUND_A3", "A4_DELVE_INTO"]
+    },
+    "N4": {
+      "name": "Kiểu N4 — Văn xuôi dài, rào đón hai mặt",
+      "signals": ["SYN_STRAWMAN_A5", "SYN_CORRECTIVE_FRAME_2026", "A4_NOTEWORTHY"]
+    },
+    "N5": {
+      "name": "Kiểu N5 — Trợ lý văn phòng có trích nguồn số",
+      "signals": ["H3_TOOL_CITATION", "H4_ASSISTANT_CLOSING"]
+    },
+    "N6": {
+      "name": "Kiểu N6 — Mô hình đa ngôn ngữ thiên Hán-Việt / thẻ suy luận",
+      "signals": ["H6_THINK_TAG", "H6_FOREIGN_SCRIPT_LEAK", "C1_PIVOTAL_ROLE", "C3_MOT_CACH"]
+    },
+    "N8": {
+      "name": "Kiểu N8 — Công cụ tìm kiếm trích nguồn",
+      "signals": ["H3_TOOL_CITATION", "C10_VAGUE_AUTHORITY"]
+    },
+    "N9": {
+      "name": "Kiểu N9 — Văn dịch máy",
+      "signals": ["SYN_MT_VI_N9", "C3_MOT_CACH", "C9_SEAMLESS", "C9_UNLOCK_HARNESS"]
+    },
+    "N10": {
+      "name": "Kiểu N10 — Văn content SEO tự động",
+      "signals": ["A7_DIGITAL_ERA", "A7_ERA_40", "C6_OPTIMIZE_ALL", "A8_CLICHE_ENDING", "A8_INBOX_URGENCY"]
+    }
+  },
+  "human_signals": {
+    "vi_final_particles": [
+      "nhỉ", "đấy", "nhé", "chứ", "nha", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận"
+    ],
+    "vi_reduplicatives": [
+      "lấm tấm", "lục cục", "lơ mơ", "chênh vênh", "chông chênh", "lủng củng",
+      "rườm rà", "lắt nhắt", "loay hoay", "lần mò", "rời rạc", "đều tăm tắp",
+      "mập mờ", "nhấp nhổm", "lầm bầm", "cặm cụi", "khô khốc", "cụt lủn",
+      "trơ trọi", "tỉnh táo", "bỡ ngỡ", "ngờ ngợ", "vội vã", "thong thả"
+    ]
+  },
+  "three_red_zones": [
+    {
+      "id": "RED-1",
+      "name": "Đỏ 1 — Tiền, Giá Bán & Cam Kết",
+      "rules": [
+        "Không tự bịa giá bán, khuyến mãi, cam kết doanh thu hoặc chính sách hoàn tiền ngoài tài liệu chuẩn.",
+        "Thiếu số liệu thật thì đánh dấu [cần bổ sung: ...] và dừng hỏi người chịu trách nhiệm."
+      ]
+    },
+    {
+      "id": "RED-2",
+      "name": "Đỏ 2 — Dữ Liệu Thật & Môi Trường Vận Hành",
+      "rules": [
+        "Không sửa đè tệp gốc hoặc dữ liệu sản xuất khi chưa chạy thử (--dry-run) và được xác nhận.",
+        "Không tự thay tên cơ quan, địa danh, căn cứ pháp lý, thông số an toàn; chỉ gắn [cần kiểm tra]."
+      ]
+    },
+    {
+      "id": "RED-3",
+      "name": "Đỏ 3 — Bí Mật, Quyền Riêng Tư & Phát Công Khai",
+      "rules": [
+        "Không để lọt khóa API, token, cookie, thông tin cá nhân nhạy cảm vào bản nháp hay báo cáo.",
+        "Không tự phát hành công khai trước khi vượt đủ 5 Cổng Xuất Bản và có duyệt cuối của người thật."
+      ]
+    }
+  ]
+}

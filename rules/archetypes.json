@@ -1,0 +1,166 @@
+{
+  "schema_version": "5.0.0",
+  "description": "8 Archetype văn phong, spacing, bố cục, hình ảnh và diễn biến viral chưng cất định lượng trên 549 bài mẫu dài hạn (75–80 bài/nhóm) + đối chiếu chuẩn quốc tế (hoàn toàn ẩn danh, 0 tên cá nhân hay bên thứ ba).",
+  "archetypes": [
+    {
+      "id": "AR-01",
+      "name": "Kỹ sư thực chiến — Phân tích lỗi thật & phản biện kỹ thuật",
+      "use_cases": ["Chia sẻ kinh nghiệm lập trình/AI", "Bóc lỗi thực tế", "Phân tích chi phí hạ tầng", "Công cụ tự làm"],
+      "metrics_target": {
+        "median_words": [60, 450],
+        "viral_sweet_spot_words": [150, 420],
+        "avg_para_words": [16, 30],
+        "avg_sentence_words": [12, 19],
+        "cv_min": 0.40,
+        "block_sd_min": 8.0,
+        "double_newline_spacing": true,
+        "emoji_max": 2,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Tách khối bằng dòng trống rõ ràng (20–26 từ/khối). Nhóm bài chia sẻ cao nhất có độ dài ~195 từ (gấp 5 lần status ngắn) và biến thiên nhịp CV vọt lên ~0,60; link mã nguồn đặt ở bình luận hoặc dòng tái bút cuối.",
+      "visual_language": "100% bài viral mạnh nhất kèm ảnh chứng cứ thật: ảnh chụp đoạn bài/bảng benchmark bôi highlight đúng 1–2 dòng đắt giá nhất, hóa đơn/cấu hình thật, hoặc đồ họa nền tối kỹ thuật tối giản.",
+      "hook_pattern": "Mở bằng một nhận định phổ biến trong ngoặc kép rồi lật ngược ngay dòng 2 bằng con số thiệt hại thật hoặc sự cố vừa gặp.",
+      "psychology_insight": "Tạo uy tín bằng 'da thịt thật' (skin in the game): dám tự cười lỗi của mình, đưa thông số thật và chia sẻ giải pháp dùng được ngay."
+    },
+    {
+      "id": "AR-02",
+      "name": "Kiến trúc sư hệ thống — Nén chặt chữ & ảnh thông số/sơ đồ",
+      "use_cases": ["Tổng hợp model/kiến trúc", "So sánh phần cứng/phần mềm", "Góc nhìn ngược về thiết kế hệ thống"],
+      "metrics_target": {
+        "median_words": [25, 1800],
+        "viral_sweet_spot_words": [50, 220],
+        "avg_para_words": [18, 32],
+        "avg_sentence_words": [13, 19],
+        "cv_min": 0.28,
+        "block_sd_min": 8.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Xu hướng dài hạn nén chữ gọn mạnh (từ ~103 xuống ~48 từ cho bài kèm sơ đồ, giảm emoji 3 lần) hoặc gom thành sổ tay tra cứu sâu phân mục bằng đường kẻ '-----' với đơn vị đo chính xác tới 2 chữ số thập phân.",
+      "visual_language": "100% bài top viral đính kèm ảnh chụp terminal/TUI thật, README mã nguồn hoặc sơ đồ kiến trúc 3 tầng sắc nét; tuyệt đối 0 trang trí màu mè.",
+      "hook_pattern": "Tiêu đề định danh thẳng thứ người đọc cần lưu về tra cứu, không vòng vo, không cảm thán.",
+      "psychology_insight": "Đánh vào cơ chế share-to-save (lượt chia sẻ top 10% gấp 24 lần nhóm dưới): đóng vai trò sổ tay thực chiến tiết kiệm hàng giờ tự đo."
+    },
+    {
+      "id": "AR-03",
+      "name": "Tư duy & Khoảng thở tối giản — Luận sâu và nhịp đôi 0 emoji",
+      "use_cases": ["Bài tư duy chiến lược", "Tự nhận thức & lãnh đạo", "Bài lan truyền tỷ lệ chia sẻ cực cao"],
+      "metrics_target": {
+        "median_words": [70, 650],
+        "viral_sweet_spot_words": [85, 180],
+        "avg_para_words": [14, 32],
+        "avg_sentence_words": [10, 20],
+        "cv_min": 0.30,
+        "block_sd_min": 7.0,
+        "double_newline_spacing": true,
+        "emoji_max": 0,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "94–100% tách khối bằng dòng trống; kiên định 0 emoji xuyên suốt 100% bài viết. Hai trục phối hợp: bài ngắn nhịp đôi cô đọng (~110 từ, phần lớn thuần chữ) kéo viral chia sẻ cực mạnh, xen bài luận 400–550 từ nuôi chiều sâu.",
+      "visual_language": "Hai chuẩn đặc trưng: (1) Sơ đồ tư duy tối giản nền xám nhạt (#f2f2f2), so sánh 2 cột bằng nét vector mảnh + đúng 1 màu nhấn và >70% khoảng trắng; (2) Ảnh điện ảnh giàu tâm trạng, 0 chữ đè lên ảnh.",
+      "hook_pattern": "Câu hỏi tự soi chiếu thật hoặc cặp dòng ngắn 4–8 từ viết thường tạo khoảng lặng dừng mắt.",
+      "psychology_insight": "Khoảng trắng thị giác tạo khoảng nghỉ nhận thức; người đọc chia sẻ vì bài gọi tên chính xác cảm giác trưởng thành thầm lặng họ muốn tự nhắc mình."
+    },
+    {
+      "id": "AR-04",
+      "name": "Thẩm quyền tĩnh lặng — Tự sự dài & quan sát vi mô giàu bất đối xứng",
+      "use_cases": ["Bài nhân hiệu chuyên gia", "Kể chuyện hậu trường đội ngũ", "Tản văn sâu về công việc độc lập"],
+      "metrics_target": {
+        "median_words": [400, 2000],
+        "viral_sweet_spot_words": [900, 1800],
+        "avg_para_words": [38, 62],
+        "avg_sentence_words": [18, 32],
+        "cv_min": 0.40,
+        "block_sd_min": 20.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Đoạn văn xuôi giàu hơi thở (50–55 từ/khối) với độ bất đối xứng đoạn cực lớn (bSD 30–44 — bài top 10% dài ~1.636 từ có lượt share gấp >200 lần nhóm dưới). Dùng dấu '...' đứng riêng một dòng làm nhịp chuyển hồi; tuyệt đối không chặt vụn từng câu.",
+      "visual_language": "Ảnh đời thật mộc 100% tự chụp bằng điện thoại (không dàn dựng, không filter bóng lộn, không chèn chữ khẩu hiệu).",
+      "hook_pattern": "Mở bằng 1 hành động cụ thể có chi tiết giác quan hoặc quyết định ngược số đông (kèm con số/giờ giấc thật).",
+      "psychology_insight": "Phép thử bản sắc: nếu thay tên tác giả bằng người khác mà bài vẫn hợp lý thì bài hỏng. Độ sâu trải nghiệm thật xây niềm tin không thể sao chép."
+    },
+    {
+      "id": "AR-05",
+      "name": "Hệ thống kỷ luật & Nén ý sắc — Nhịp thoáng bậc thang 1–3–1",
+      "use_cases": ["Tái đóng khung tư duy công việc", "Kỷ luật cá nhân & doanh nghiệp 1 người", "Chuỗi bài nuôi dưỡng"],
+      "metrics_target": {
+        "median_words": [50, 580],
+        "viral_sweet_spot_words": [50, 140],
+        "avg_para_words": [12, 26],
+        "avg_sentence_words": [10, 17],
+        "cv_min": 0.38,
+        "block_sd_min": 7.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Siêu thoáng mắt (18–24 từ/khối, 87% dòng trống). Dữ liệu dài hạn cho thấy bài nén sắc (~57 từ, CV 0,50, cấu trúc đối lập 'Đừng gắn bó với... Hãy gắn bó với...') có sức lan tỏa gấp 16 lần bài kể dài lan man; bài dài 300–450 từ cần liệt kê có dấu chấm song hành rõ nét.",
+      "visual_language": "Ảnh chụp bằng chứng hành động thật (Proof-of-Work / xác nhận lịch trình thật) hoặc chân dung đời thường không diễn xuất; bài nén ý cực sắc thường chạy thuần chữ hiệu quả hơn.",
+      "hook_pattern": "Mốc thời gian dài gắn nghịch lý ngắn hoặc câu định nghĩa tách bản sắc dứt khoát 1 dòng.",
+      "psychology_insight": "Độ trong trẻo thị giác giúp người đọc nắm trọn một chuyển hóa tư duy chỉ trong 5 giây đọc lướt."
+    },
+    {
+      "id": "AR-06",
+      "name": "Chẩn đoán thực chiến & Góc nhìn chủ doanh nghiệp",
+      "use_cases": ["Phân tích chính sách/thị trường", "Bình luận vận hành thực tế", "Cảnh báo rủi ro kinh doanh"],
+      "metrics_target": {
+        "median_words": [75, 420],
+        "viral_sweet_spot_words": [120, 360],
+        "avg_para_words": [24, 40],
+        "avg_sentence_words": [16, 24],
+        "cv_min": 0.35,
+        "block_sd_min": 9.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Bài top viral (~141 từ, share gấp 83 lần nhóm dưới) phần lớn thuần chữ (71% không ảnh), CV 0,46, 0% kết dấu hỏi: mở bằng 1 câu chẩn đoán nóng → bước lùi nâng tầng góc nhìn → 2–3 gạch đầu dòng thực địa → chốt đối chiếu thời gian.",
+      "visual_language": "Khi cần ảnh, chỉ dùng ảnh hiện trường vận hành thật 100% (kho bãi, xưởng, đơn hàng, ánh đèn tự nhiên thô mộc) — cấm ảnh stock.",
+      "hook_pattern": "Gọi đúng nỗi lo tập thể đang nóng và tách khỏi đám đông bằng 1 tầng phân tích sâu hơn bề mặt.",
+      "psychology_insight": "Hiệu ứng người phát ngôn thay tiếng lòng: người trong nghề chia sẻ ngay khi thấy điều mình âm thầm cảm nhận được gọi tên chính xác."
+    },
+    {
+      "id": "AR-07",
+      "name": "Lạ hóa đời thường & Tâm lý thực dụng bình dân",
+      "use_cases": ["Bài chạm đại chúng", "Phá vỡ thói quen số đông", "Truyền đạt bài học tâm lý nhẹ nhàng"],
+      "metrics_target": {
+        "median_words": [85, 480],
+        "viral_sweet_spot_words": [140, 380],
+        "avg_para_words": [15, 26],
+        "avg_sentence_words": [11, 18],
+        "cv_min": 0.38,
+        "block_sd_min": 8.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Thuần chữ áp đảo (86% bài top viral không kèm ảnh, lượt share gấp 21 lần nhóm dưới), 0–1 emoji, khối 18–24 từ theo đúng nhịp trò chuyện đời thường; CV nhóm viral đạt tới 0,56 và bSD 13,7.",
+      "visual_language": "Ưu tiên text thuần 100% để câu chữ tự tỏa sáng; nếu kèm video/ảnh thì giữ chữ siêu tối giản 2–4 từ đánh đúng tâm lý tự trào.",
+      "hook_pattern": "Kỹ thuật lạ hóa (defamiliarization): mô tả một thói quen ai cũng coi là bình thường bằng chi tiết vật lý trần trụi để người đọc tự giật mình.",
+      "psychology_insight": "Đứng ngang hàng kể chuyện thân tình kèm chi tiết ký ức thật, tuyệt đối không lên bục giảng dạy đời."
+    },
+    {
+      "id": "AR-08",
+      "name": "Bản đồ ý tưởng & Phễu Cộng đồng → Sản phẩm (Short-form & Newsletter)",
+      "use_cases": ["Phân tích ngách cơ hội", "Chuỗi bài X/LinkedIn/Newsletter", "Xây cộng đồng trước khi ra sản phẩm"],
+      "metrics_target": {
+        "median_words": [80, 1200],
+        "viral_sweet_spot_words": [120, 300],
+        "avg_para_words": [10, 22],
+        "avg_sentence_words": [7, 15],
+        "cv_min": 0.32,
+        "block_sd_min": 6.0,
+        "double_newline_spacing": true,
+        "emoji_max": 0,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Câu ngắn nén chặt (6–15 từ cho dòng đầu), khoảng trắng cực thoáng. Áp dụng khung APAG (Vấn đề → Góc nhìn ngược → Lợi thế → Bước hành động) hoặc chuỗi ACP (Khán giả → Cộng đồng → Sản phẩm); viết phần thịt ý lõi trước rồi mới gọt mở bài.",
+      "visual_language": "Sơ đồ quy trình 1 trang gọn, ma trận 2×2 đơn sắc dễ lưu về hoặc ảnh kết quả cộng đồng thật.",
+      "hook_pattern": "Nhận định dứt khoát 6–12 từ không rào đón, hoặc bày công khai trọn bản đồ 1 cơ hội ngách.",
+      "psychology_insight": "Hào phóng bản đồ tư duy (generosity bias): tặng miễn phí toàn bộ khung suy nghĩ để tích tụ mật độ niềm tin trước khi bán khâu thực thi."
+    }
+  ]
+}

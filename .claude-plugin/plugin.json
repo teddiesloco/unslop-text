@@ -1,0 +1,8 @@
+{
+  "name": "unslop-text",
+  "version": "5.0.0",
+  "description": "Zero-dependency Vietnamese & English anti-slop prose engine, 7-dimension SlopScore linter, 82 voices, 8 writing/spacing archetypes, 5 publish gates, and 10-tool MCP stdio server.",
+  "license": "MIT",
+  "skills": ["."],
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,95 @@
+"""Kiểm thử máy chủ MCP stdio JSON-RPC 2.0 (khởi tạo + liệt kê + gọi đủ 10 công cụ)."""
+from __future__ import annotations
+
+import json
+import pathlib
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MCP_SCRIPT = str(ROOT / "scripts" / "unslop_mcp.py")
+
+
+class TestUnslopMCP(unittest.TestCase):
+    def _run_session(self, messages: list[dict], content_length: bool = False) -> list[dict]:
+        raw_in = b""
+        for msg in messages:
+            body = json.dumps(msg, ensure_ascii=False).encode("utf-8")
+            if content_length:
+                raw_in += f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+            else:
+                raw_in += body + b"\n"
+
+        proc = subprocess.run(
+            [sys.executable, MCP_SCRIPT],
+            input=raw_in,
+            capture_output=True,
+            cwd=str(ROOT),
+            timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr.decode("utf-8", "replace"))
+        out = proc.stdout
+        responses: list[dict] = []
+        if content_length:
+            idx = 0
+            while idx < len(out):
+                hdr_end = out.find(b"\r\n\r\n", idx)
+                if hdr_end == -1:
+                    break
+                hdr = out[idx:hdr_end].decode("ascii")
+                length = int(hdr.split(":", 1)[1].strip())
+                body_start = hdr_end + 4
+                body = out[body_start:body_start + length]
+                responses.append(json.loads(body.decode("utf-8")))
+                idx = body_start + length
+        else:
+            for line in out.decode("utf-8").splitlines():
+                if line.strip():
+                    responses.append(json.loads(line))
+        return responses
+
+    def test_mcp_initialize_and_all_10_tools(self) -> None:
+        calls = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": {"text": "Trong kỷ nguyên số, đây là chìa khóa vàng.", "genre": "social"}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "unslop_gate", "arguments": {"text": "Tuần trước mình giảm thời gian nhập liệu từ 3 tiếng xuống 20 phút nhờ bỏ 2 bước thừa.", "genre": "social"}}},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "unslop_clean", "arguments": {"text": "<think>abc</think>\nChắc chắn rồi! Dưới đây là bản gọn:\n\nKết quả đạt 92% 【1†source】."}}},
+            {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "unslop_extract_voice", "arguments": {"samples": ["Hôm nay mình xong sớm 20 phút đấy."], "name": "v1"}}},
+            {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "unslop_platform_hint", "arguments": {"text": "Chắc chắn rồi! Dưới đây là bài viết không chỉ đẹp mà còn nhanh. Nếu bạn muốn, mình có thể sửa thêm!"}}},
+            {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "unslop_rewrite_plan", "arguments": {"text": "Trong kỷ nguyên số, giải pháp toàn diện này rất tốt."}}},
+            {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "unslop_list_voices", "arguments": {"query": "DS-11"}}},
+            {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "unslop_list_rules", "arguments": {"dimension": "artifacts"}}},
+            {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "unslop_list_archetypes", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "unslop_match_archetype", "arguments": {"text": "Mình đo thử 120 tệp.\n\nTốc độ chạy giảm từ 3,4 giây còn 0,42 giây.", "target_id": "AR-01"}}},
+        ]
+        resps = self._run_session(calls, content_length=False)
+        by_id = {r["id"]: r for r in resps}
+
+        self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "unslop-text")
+        tools = by_id[3]["result"]["tools"]
+        self.assertEqual(len(tools), 10)
+
+        for cid in range(4, 14):
+            self.assertFalse(by_id[cid]["result"]["isError"], msg=f"Tool call id={cid} failed: {by_id[cid]}")
+            payload = json.loads(by_id[cid]["result"]["content"][0]["text"])
+            self.assertIsInstance(payload, dict)
+
+        # Kiểm kết quả cụ thể
+        self.assertEqual(json.loads(by_id[12]["result"]["content"][0]["text"])["count"], 8)
+        self.assertNotIn("<think>", json.loads(by_id[6]["result"]["content"][0]["text"])["cleaned_text"])
+
+    def test_mcp_content_length_framing(self) -> None:
+        resps = self._run_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        ], content_length=True)
+        self.assertEqual(len(resps), 2)
+        self.assertEqual(len(resps[1]["result"]["tools"]), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()
