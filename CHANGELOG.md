@@ -1,5 +1,20 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [6.0.0] — 2026-12-14
+### Fullstack Content Base Việt Nam: Living Persona · Phương Ngữ 3 Miền VN · Market Viral Research & Đa Concept · Spy & Clone Văn Phong · `ContentBundle v1`
+- **Living Persona & Adaptive Onboarding Interview (`scripts/unslop_persona.py`):**
+  - Phỏng vấn ngược thích ứng 2 chế độ (`quick` 2 lượt · 6 câu / `deep` 4 lượt · 15 câu, tối đa 3–4 câu/lượt, tự bỏ qua câu đã biết).
+  - **Protect-List Seam** (miễn luật mềm cho cụm cửa miệng đặc trưng nhưng **không bao giờ miễn Vùng Đỏ `RED-1..3` hay lỗi cứng**), **`never_say`**, **Story & Proof Bank**, **Confidence Zones**, **Edit-Diff Calibration** (tự học từ bản người dùng tự tay sửa nháp AI) và **Blind Voice Check** (`unslop persona check`).
+- **Bộ Phương Ngữ 3 Miền Việt Nam (`rules/dialects_vn.json`):** 4 hồ sơ `north` · `central` · `south` · `neutral` kèm 2 luật kiểm định tự động độc quyền **`DIALECT_MIX_CLASH`** (chặn trộn tiểu từ vùng miền vô duyên, miễn trích dẫn trực tiếp) và **`DIALECT_CARICATURE_OVERLOAD`** (chặn giả giọng lố).
+- **Competitor Spy & Clone Bất Kỳ Văn Phong Nào (`unslop spy` & `unslop persona clone` · MCP `unslop_spy_analyze` & `unslop_persona_clone`):** giải phẫu vi mô 8 lớp (độ dài/concept, viết thường-hoa, icon/cười chữ, dòng & khoảng cách, dấu câu `/100 từ`, câu đơn/phức & liên từ, đại từ & tiểu từ, tự nhận diện 3 miền), phân tầng TOP 20% Viral vs BOTTOM 50%, Counter-Positioning Playbook (clean-room) và sinh sẵn Living Persona JSON từ `.jsonl/.json/.csv/thư mục/URL` (hỗ trợ `APIFY_TOKEN` thuần stdlib).
+- **Market Viral Research, 10 Concept Matrix & Thể loại thứ 10 `micro_social` (`scripts/unslop_research.py`):**
+  - Bổ sung thể loại **`micro_social`** + khuôn **`AR-12`** + **`TPL-23`** cho **Status nền màu Facebook (5–28 từ)** & Threads 1-liner — xóa bỏ định kiến "bài dài mới viral".
+  - Bổ sung **`AR-13`** & **`TPL-24`** (chưng cất ẩn danh 100% chuẩn *Tâm tình gần gũi & Triết lý đời thường ứng dụng*: 0 hashtag, 0 ALL CAPS, gần như 0 dấu `!`, giải áp cuối bài).
+  - Mở rộng kho thực chiến lên **24 Template × 10 Mảng (`TPL-01..TPL-24`)**: thêm Threads VN, TikTok/Reels Caption + Pinned Comment, FB Group Seeding/Lead Magnet, Performance Ads 3 góc, Zalo OA/1-1, Copy 2 lớp & Visualize Image, YouTube Long Script, SEO/AEO/GEO.
+- **Viral Editorial Depth & Living Slop Tells (`rules/rules.json` + `unslop tell`):** nâng lên **73+ luật tích hợp** (`LEX_GENERIC_TRANSITION_BRIDGE`, `LEX_BORROWED_AUTHORITY_2026`, `LEX_ENGAGEMENT_HOLLOW_PROMPT`), đo **Narrative Loop Closure** (khóa vòng mở–kết) và nạp dấu AI slop mới tức thì qua `~/.unslop/custom_tells.json` (có chặn ReDoS).
+- **Hợp Đồng `ContentBundle v1` (`unslop bundle` / `unslop_export_bundle`):** từ 1 văn bản PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (Art Director prompt + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền & `social_variants`.
+- **CLI 22 lệnh & MCP 26 công cụ** (`--public-safe` mở 23 công cụ pure in-memory, khóa sạch ghi đĩa cục bộ & subprocess), **48 ca eval × 10 thể loại** (`F1=100.0%`, `FPR=0.0%`).
+
 ## [5.5.0] — 2026-12-14
 ### Bổ sung DNA Thực chiến TMĐT (`AR-11` + mảng `ecom-ops-commerce` với `TPL-13`, `TPL-14`) & Lớp Nền Chữ Gốc (Text-First Foundation)
 - **Khuôn viết mới `AR-11` (`rules/archetypes.json` + `references/khuon-viet-va-spacing.md`):** Chưng cất định lượng ẩn danh 100% từ 108 bài viết thực chiến ngành TMĐT/vận hành sàn (`28.768` từ, nâng tổng bộ mẫu lên **657 bài thật**): 0 emoji tuyệt đối (`100%` tập mẫu), tiêu đề nén 2–10 từ chữ thường chuẩn câu (lượt chia sẻ gấp `3,5×`), 77% bài TOP 20% thuần chữ vượt trội về chia sẻ (`6,88×` tương tác tổng), nhịp câu linh hoạt `CV >= 0,43` / `bSD >= 12` và chốt Soft-CTA hài khô không mùi bán hàng.

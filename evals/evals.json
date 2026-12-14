@@ -1,6 +1,6 @@
 {
   "skill": "unslop-text",
-  "version": "5.5.0",
+  "version": "6.0.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",
@@ -506,6 +506,50 @@
       "input": "Lỗi 502 lúc 09h14 xuất phát từ pool kết nối PostgreSQL chạm trần 100 kết nối do 3 job đối soát chạy chồng nhau.\n\nĐội hạ tầng đã tách cron sang 02h00 sáng, đặt timeout 15 giây cho truy vấn báo cáo và giữ p95 phản hồi về mức 120 ms.",
       "expect": [
         "SlopScore <= 15 cho báo cáo sự cố kỹ thuật sạch, giàu số liệu thật"
+      ]
+    },
+    {
+      "id": "micro-social-nen-mau-fb-sach-ar12",
+      "mode": "Chấm",
+      "genre": "micro_social",
+      "max_score": 15,
+      "forbid_rules": ["CAD_BRO_POETRY", "CAD_UNIFORM_RHYTHM", "CAD_MICRO_OVERFLOW"],
+      "input": "Người bận nhất phòng thường không phải người làm nhiều nhất, mà là người phải đi dọn lỗi nhiều nhất.",
+      "expect": [
+        "SlopScore <= 15 cho status nền màu Facebook 20 từ sắc gọn theo AR-12"
+      ]
+    },
+    {
+      "id": "micro-social-nen-mau-slop-va-qua-dai",
+      "mode": "Sửa",
+      "genre": "micro_social",
+      "min_score": 25,
+      "expect_rules": ["A7_DIGITAL_ERA", "C4_GOLDEN_KEY"],
+      "input": "Trong kỷ nguyên số ngày nay, tư duy mở chính là chìa khóa vàng giúp mỗi người vươn tới thành công rực rỡ.",
+      "expect": [
+        "Bắt sáo ngữ AI trên status nền màu micro_social"
+      ]
+    },
+    {
+      "id": "viral-depth-cau-noi-rong-low-info-gain",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["LEX_GENERIC_TRANSITION_BRIDGE", "LEX_BORROWED_AUTHORITY_2026"],
+      "input": "Hai thông tin đặt cạnh nhau mang đến một góc nhìn thực tế: cơ hội đã rõ hơn và rủi ro cũng rõ theo. Các chuyên gia hàng đầu đều đồng ý rằng đây là xu hướng tất yếu.",
+      "expect": [
+        "Bắt câu chuyển đoạn rỗng (A10) và mượn uy tín rỗng (C11)"
+      ]
+    },
+    {
+      "id": "viral-depth-gai-tuong-tac-may-moc",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 15,
+      "expect_rules": ["LEX_ENGAGEMENT_HOLLOW_PROMPT"],
+      "input": "Làm chủ shop nhỏ cực nhất là khâu tồn kho cuối tháng.\n\nBạn thuộc nhóm nào trong hai nhóm trên? Hãy để lại con số 1 nếu bạn đồng ý!",
+      "expect": [
+        "Bắt câu gài tương tác máy móc (A11)"
       ]
     }
   ]

@@ -1,0 +1,301 @@
+{
+  "schema_version": "6.0.0",
+  "description": "Bộ quy chuẩn ngôn ngữ và sắc thái 3 miền Việt Nam (Bắc · Trung · Nam · Trung Tính) có kỷ luật ngôn ngữ học: tự nhiên như người bản xứ nói ngoài đời, cấm trộn lẫn tiểu từ vùng miền vô duyên (DIALECT_MIX_CLASH) và cấm giả giọng lố/định kiến (DIALECT_CARICATURE_OVERLOAD).",
+  "dialects": {
+    "north": {
+      "id": "north",
+      "name": "Miền Bắc (Hà Nội · Đồng bằng Bắc Bộ)",
+      "regions": [
+        "Hà Nội",
+        "Hải Phòng",
+        "Quảng Ninh",
+        "Đồng bằng sông Hồng"
+      ],
+      "pronoun_pairs": [
+        "tôi / bạn",
+        "mình / anh em (ae)",
+        "em / anh chị",
+        "bọn mình / các bạn",
+        "tôi / các bác"
+      ],
+      "final_particles": [
+        "nhé",
+        "đấy",
+        "nhỉ",
+        "chứ",
+        "à",
+        "ạ",
+        "thôi",
+        "hẳn",
+        "cơ",
+        "đâu nhé"
+      ],
+      "natural_connectors": [
+        "thật ra",
+        "nói thẳng ra",
+        "kiểu như",
+        "có mà",
+        "khéo lại",
+        "chả mấy khi",
+        "cứ gọi là",
+        "ổn áp",
+        "hẳn hoi"
+      ],
+      "voiceover_pacing": "Nhịp sắc, dứt khoát, thiên lý lẽ hoặc châm biếm khô (dry wit); vào thẳng luận điểm, tiết chế cảm thán rườm rà.",
+      "distinctive_markers": [
+        "nhé",
+        "đấy",
+        "nhỉ",
+        "chả",
+        "hẳn",
+        "khéo lại",
+        "thật ra",
+        "cơ mà",
+        "bọn mình",
+        "các bác"
+      ],
+      "forbidden_clash_markers": [
+        "nha",
+        "nghen",
+        "hén",
+        "hông",
+        "hổng",
+        "thiệt ra",
+        "nói thiệt",
+        "quá trời",
+        "luôn á",
+        "chứ bộ",
+        "tụi mình",
+        "mấy bạn",
+        "rứa",
+        "răng mà",
+        "hỉ"
+      ],
+      "caricature_heavy_markers": [
+        "giời ơi",
+        "ố giời ơi",
+        "khiếp lắm cơ",
+        "cơ chứ lị",
+        "chết thật đấy",
+        "khổ quá cơ"
+      ],
+      "do_rules": [
+        "Dùng 1–2 tiểu từ đặt đúng điểm rơi câu chuyện (nhé, đấy, nhỉ, chứ) để câu có hơi người.",
+        "Giữ từ vựng phổ thông làm nền, thể hiện chất Bắc qua cách lập luận gọn, sắc và mỉa nhẹ duyên dáng."
+      ],
+      "dont_rules": [
+        "Tránh rải tiểu từ miền Nam (nha, nghen, hông, thiệt ra, quá trời) hoặc miền Trung (rứa, răng mà) lẫn trong cùng bài giọng Bắc.",
+        "Không viết giả giọng cường điệu hay cố tình sai chính tả."
+      ]
+    },
+    "central": {
+      "id": "central",
+      "name": "Miền Trung (Huế · Đà Nẵng · Bắc & Nam Trung Bộ tiết chế)",
+      "regions": [
+        "Đà Nẵng",
+        "Huế",
+        "Quảng Nam",
+        "Quảng Ngãi",
+        "Nghệ An",
+        "Hà Tĩnh"
+      ],
+      "pronoun_pairs": [
+        "mình / bạn",
+        "em / anh chị",
+        "mình / mọi người",
+        "tui / bà con (chỉ khi rất thân mật hoặc video đời thường)"
+      ],
+      "final_particles": [
+        "nghe",
+        "nhen",
+        "hỉ",
+        "chớ",
+        "thiệt tình",
+        "rứa"
+      ],
+      "natural_connectors": [
+        "thiệt tình",
+        "thiệt sự",
+        "nói thiệt",
+        "đỡ tốn",
+        "cực lắm",
+        "biểu sao",
+        "rứa là xong"
+      ],
+      "voiceover_pacing": "Chân chất, thẳng thắn, tình cảm mộc mạc và rõ ràng. Nguyên tắc vàng: giữ ~90% từ vựng phổ thông để cả 3 miền đọc/nghe hiểu liền, chỉ điểm xuyết 1–2 tiểu từ bản sắc đúng chỗ.",
+      "distinctive_markers": [
+        "nghe",
+        "nhen",
+        "hỉ",
+        "chớ",
+        "rứa",
+        "răng",
+        "thiệt tình",
+        "mô",
+        "tê"
+      ],
+      "forbidden_clash_markers": [
+        "nhé",
+        "nhỉ",
+        "chả mấy khi",
+        "bọn mình",
+        "luôn á",
+        "quá trời",
+        "hổng có",
+        "tới công chuyện"
+      ],
+      "caricature_heavy_markers": [
+        "mô tê răng rứa",
+        "răng mà rứa",
+        "chi mô",
+        "rứa hỉ",
+        "tê mô",
+        "eng ơi",
+        "mi tau"
+      ],
+      "do_rules": [
+        "Giữ nền từ vựng toàn quốc dễ hiểu; chỉ chấm 1–2 điểm nhấn nhẹ (thiệt tình, nghe, chớ, nhen) ở câu mở hoặc câu chốt thân mật.",
+        "Thể hiện bản sắc Miền Trung qua sự thật thà, chịu khó, thực tế và không màu mè."
+      ],
+      "dont_rules": [
+        "Tuyệt đối không nhồi dày đặc phương ngữ hẹp ('mô, tê, răng, rứa, mi, tau') khiến độc giả miền khác khó đọc hoặc tạo cảm giác diễn hài.",
+        "Không trộn tiểu từ Bắc ('nhé, nhỉ, chả') hay khẩu ngữ Sài Gòn đặc sệt ('luôn á, quá trời') vào giữa giọng Trung."
+      ]
+    },
+    "south": {
+      "id": "south",
+      "name": "Miền Nam (Sài Gòn · Đông Nam Bộ · Miền Tây)",
+      "regions": [
+        "TP.HCM",
+        "Đông Nam Bộ",
+        "Đồng bằng sông Cửu Long"
+      ],
+      "pronoun_pairs": [
+        "mình / mọi người",
+        "mình / anh em",
+        "em / anh chị",
+        "tụi mình / mấy bạn",
+        "tui / bạn (thân mật)",
+        "ổng / bả (kể chuyện đời thường)"
+      ],
+      "final_particles": [
+        "nha",
+        "nè",
+        "hen",
+        "hén",
+        "nghen",
+        "hông",
+        "luôn á",
+        "chứ bộ",
+        "dạ"
+      ],
+      "natural_connectors": [
+        "thiệt ra",
+        "nói thiệt",
+        "kiểu gì cũng",
+        "ngon lành",
+        "gọn ơ",
+        "hổng có",
+        "làm liền",
+        "quá trời",
+        "tới công chuyện"
+      ],
+      "voiceover_pacing": "Cởi mở, gần gũi, ấm áp, vào thẳng vấn đề nhanh; hay đặt 'dạ' đầu câu khi lễ phép, kể chuyện tự nhiên như đang ngồi cà phê nói chuyện.",
+      "distinctive_markers": [
+        "nha",
+        "nè",
+        "hen",
+        "hén",
+        "nghen",
+        "hông",
+        "hổng",
+        "thiệt ra",
+        "nói thiệt",
+        "tụi mình",
+        "mấy bạn",
+        "luôn á",
+        "quá trời"
+      ],
+      "forbidden_clash_markers": [
+        "nhé",
+        "đấy",
+        "nhỉ",
+        "chả",
+        "hẳn hoi",
+        "khéo lại",
+        "cơ mà",
+        "bọn mình",
+        "các bác",
+        "rứa",
+        "răng mà",
+        "hỉ"
+      ],
+      "caricature_heavy_markers": [
+        "trời đất ơi luôn á",
+        "quá trời quá đất luôn nè",
+        "thiệt tình luôn á trời",
+        "hổng chịu nổi luôn á",
+        "dzậy đó hen"
+      ],
+      "do_rules": [
+        "Mở bài nhanh, thân tình; dùng tự nhiên 'nha', 'nè', 'thiệt ra', 'nói thiệt', 'tụi mình' với mật độ vừa tay (1–2 điểm nhấn mỗi vài đoạn).",
+        "Trong văn kinh doanh/B2B giọng Nam, giữ nền phổ thông lịch sự và chỉ chấm nhẹ 'nha' hoặc 'dạ' ở chỗ giao tiếp."
+      ],
+      "dont_rules": [
+        "Cấm để AI tự rơi về thói quen miền Bắc mặc định ('đấy nhé', 'nhỉ', 'chả', 'bọn mình', 'các bác') khi người dùng đã chọn giọng Nam.",
+        "Không rải 'nha', 'nè', 'luôn á', 'quá trời' ở cuối mọi câu làm bài bị sến hoặc nhão."
+      ]
+    },
+    "neutral": {
+      "id": "neutral",
+      "name": "Phổ thông Toàn quốc (Hiện đại · Trung tính)",
+      "regions": [
+        "Toàn quốc",
+        "B2B",
+        "Báo chí",
+        "Tài liệu chính thức"
+      ],
+      "pronoun_pairs": [
+        "mình / bạn",
+        "tôi / anh chị",
+        "chúng tôi / quý khách",
+        "đội ngũ / bạn"
+      ],
+      "final_particles": [
+        "nhé"
+      ],
+      "natural_connectors": [
+        "thực tế là",
+        "nói gọn lại",
+        "điểm đáng chú ý là",
+        "kết quả là"
+      ],
+      "voiceover_pacing": "Rõ ràng, mạch lạc, giàu dữ kiện, dễ tiếp nhận trên cả 3 miền; phù hợp salepage toàn quốc, tài liệu chuyên môn, báo cáo và thương hiệu đại chúng.",
+      "distinctive_markers": [],
+      "forbidden_clash_markers": [
+        "hổng",
+        "hông",
+        "nghen",
+        "hén",
+        "luôn á",
+        "quá trời",
+        "rứa",
+        "răng mà",
+        "hỉ",
+        "chả mấy khi",
+        "cơ mà"
+      ],
+      "caricature_heavy_markers": [
+        "mô tê răng rứa",
+        "quá trời quá đất",
+        "giời ơi"
+      ],
+      "do_rules": [
+        "Dùng tiếng Việt phổ thông hiện đại, tự nhiên, tránh từ vùng miền quá hẹp để không tạo khoảng cách với độc giả miền khác."
+      ],
+      "dont_rules": [
+        "Không biến giọng trung tính thành giọng công sở sáo rỗng hay học thuật máy móc."
+      ]
+    }
+  }
+}

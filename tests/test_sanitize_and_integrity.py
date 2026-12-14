@@ -150,7 +150,7 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         self.assertIn("full:", proc.stdout)
 
     def test_branding_license_and_plugin_manifests_consistent(self) -> None:
-        expected_version = "5.5.0"
+        expected_version = "6.0.0"
         for req_file in ("LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml"):
             p = ROOT / req_file
             self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v5.5.0 (AgentSea · MIT).
+cho unslop-text v6.0.0 (AgentSea · MIT).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
-  1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 9-Genre
+  1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
   2. Throughput & Latency: Uncached 62-regex baseline vs Compiled Rule Plan + C-Prefilter (1,100 docs)
   3. Fact-Preservation Guard: 10 cặp Trước → Sau (5 bảo toàn số liệu + 5 đánh rơi/tự bịa số liệu)
   4. Anonymous Corpus Learner (`unslop learn`): 100 bài viết mẫu kèm 400 PII tokens & 10 bài slop nhiễu
@@ -188,11 +188,11 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v5.5.0 (7-Dim + 9-Genre)
+    # 3. unslop-text v6.0.0 (7-Dim + 10-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
-        "name": f"unslop-text v{core.VERSION} (7-Dim + 9-Genre)",
+        "name": f"unslop-text v{core.VERSION} (7-Dim + 10-Genre)",
         "tp": cm["tp"],
         "fp": cm["fp"],
         "tn": cm["tn"],
@@ -417,7 +417,7 @@ def render_benchmark_svg(data: dict[str, Any], theme: str = "dark") -> str:
 
   <!-- Header -->
   <text x="32" y="40" class="t" font-size="18" font-weight="700" fill="{fg}">unslop-text v{core.VERSION} — Benchmark Đo Lường Thực Tế</text>
-  <text x="32" y="61" class="m" font-size="11.5" fill="{muted}">Tự sinh từ scripts/unslop_bench.py · {data['eval_case_count']} ca × 9 thể loại · {env_str}</text>
+  <text x="32" y="61" class="m" font-size="11.5" fill="{muted}">Tự sinh từ scripts/unslop_bench.py · {data['eval_case_count']} ca × 10 thể loại · {env_str}</text>
   <rect x="752" y="22" width="176" height="28" rx="14" fill="{card}" stroke="{emerald}" stroke-width="1"/>
   <text x="840" y="40" text-anchor="middle" class="m" font-size="11.5" font-weight="700" fill="{emerald}">F1 {m_v5['f1']*100:.1f}% · FPR {m_v5['false_positive_rate']*100:.1f}%</text>
 
@@ -427,14 +427,14 @@ def render_benchmark_svg(data: dict[str, Any], theme: str = "dark") -> str:
   <text x="52" y="125" class="t" font-size="11" fill="{muted}">Cao hơn tốt hơn (F1) · Thấp hơn tốt hơn (phạt nhầm văn chuẩn)</text>
 
   <!-- Row 1: unslop-text v5.2 -->
-  <text x="52" y="156" class="t" font-size="12" font-weight="700" fill="{fg}">unslop-text v{core.VERSION} (7-Dim + 9-Genre)</text>
+  <text x="52" y="156" class="t" font-size="12" font-weight="700" fill="{fg}">unslop-text v{core.VERSION} (7-Dim + 10-Genre)</text>
   <text x="452" y="156" text-anchor="end" class="m" font-size="11.5" font-weight="700" fill="{emerald}">F1 {m_v5['f1']*100:.1f}% · FPR {m_v5['false_positive_rate']*100:.1f}%</text>
   <rect x="52" y="164" width="256" height="14" rx="4" fill="{track}"/>
   <rect x="52" y="164" width="{bar_w(m_v5['f1']*100)}" height="14" rx="4" fill="{emerald}"/>
   <text x="318" y="175" class="m" font-size="10" fill="{muted}">TP={m_v5['tp']} TN={m_v5['tn']} FP={m_v5['fp']} FN={m_v5['fn']}</text>
 
   <!-- Row 2: Single-Genre -->
-  <text x="52" y="206" class="t" font-size="12" fill="{fg}">7-Dim Single-Genre (không tách 9 thể loại)</text>
+  <text x="52" y="206" class="t" font-size="12" fill="{fg}">7-Dim Single-Genre (không tách 10 thể loại)</text>
   <text x="452" y="206" text-anchor="end" class="m" font-size="11.5" fill="{amber}">F1 {m_sg['f1']*100:.1f}% · FPR {m_sg['false_positive_rate']*100:.1f}%</text>
   <rect x="52" y="214" width="256" height="14" rx="4" fill="{track}"/>
   <rect x="52" y="214" width="{bar_w(m_sg['f1']*100)}" height="14" rx="4" fill="{amber}"/>
@@ -505,7 +505,7 @@ def render_benchmark_markdown(data: dict[str, Any]) -> str:
         f"> Tự động sinh trực tiếp bởi `python3 scripts/unslop_bench.py` (không hardcode số liệu).  ",
         f"> **Môi trường đo:** Python `{env['python']}` · `{env['system']}` · **0 external dependencies** · `{data['brand']}` (MIT)",
         "",
-        "## 1. Độ chính xác & Chống phạt nhầm trên 44 ca × 9 thể loại",
+        f"## 1. Độ chính xác & Chống phạt nhầm trên {data['eval_case_count']} ca × 10 thể loại",
         "",
         "| Phương pháp | TP | TN | FP | FN | Precision | Recall | **F1 Score** | **False Positive Rate** | Tách biệt (Slop vs Sạch) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -575,7 +575,7 @@ def main(argv: list[str] | None = None) -> int:
         perf = data["performance"]
         fp = data["fact_preservation"]
         lrn = data["corpus_learner_100"]
-        print(f"=== FULL BENCHMARK unslop-text v{data['version']} ({data['eval_case_count']} ca × 9 thể loại) ===")
+        print(f"=== FULL BENCHMARK unslop-text v{data['version']} ({data['eval_case_count']} ca × 10 thể loại) ===")
         for k in ("unslop_v52", "single_genre", "keyword_baseline"):
             m = acc[k]
             print(f"  {m['name']:38s} | F1={m['f1']*100:5.1f}% | FPR={m['false_positive_rate']*100:4.1f}% | gap=+{m['separation_gap']:.1f}")

@@ -6,15 +6,15 @@
     "url": "https://github.com/teddiesloco/unslop-text"
   },
   "metadata": {
-    "description": "unslop-text v5.5.0 (MIT) — Eliminate AI slop across text, video scripts, captions, visual copy, fanpages & salepages (7-dim SlopScore, 9 genres, 82 voices, 11 archetypes (AR-01..AR-11), 14 templates x 7 domains, 5 publish gates, corpus learner & 15-tool MCP server (--public-safe)).",
-    "version": "5.5.0"
+    "description": "unslop-text v6.0.0 (MIT) — Fullstack Anti-Slop & Content Base Engine (73+ rules, 10 genres incl. micro_social FB BG, Living Persona Interview/Clone & Edit-Diff, Competitor Spy, 3-Region VN Dialects, Market Viral Research, 13 archetypes AR-01..AR-13, 24 templates x 10 domains, ContentBundle v1 & 26-tool MCP server (--public-safe)).",
+    "version": "6.0.0"
   },
   "plugins": [
     {
       "name": "unslop-text",
       "source": ".",
-      "description": "Zero-dependency anti-slop content engine (CLI + 13 MCP tools + Skill) for Vietnamese & English text, scripts, captions, visual copy & salepages.",
-      "version": "5.5.0",
+      "description": "Zero-dependency anti-slop & fullstack Vietnamese/English content engine (22 CLI commands + 26 MCP tools + Living Persona + Competitor Spy + 3-Region VN Dialects + ContentBundle v1).",
+      "version": "6.0.0",
       "author": {
         "name": "AgentSea"
       },

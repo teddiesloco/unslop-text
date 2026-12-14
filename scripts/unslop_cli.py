@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.5.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.0.0 (AgentSea).
 
-14 lệnh chính:
-  lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
-  gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype (text/json/markdown)
+21 lệnh chính:
+  lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
+  gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
-  compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/mốc thời gian thật)
+  compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/chủ thể thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
+  persona    Living Persona Engine: interview (quick/deep), init, show, list, calibrate, check
+  dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
+  research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
+  hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
+  bundle     Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
+  tell       Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script & chữ trên ảnh (AR-01..AR-11)
-  template   Tra cứu 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
+  archetype  Tra cứu & đối chiếu 12 khuôn viết (AR-01..AR-12)
+  template   Tra cứu 23 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
-  rules      Liệt kê toàn bộ luật từ rules/rules.json
+  rules      Liệt kê toàn bộ 73+ luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
-  doctor     Tự kiểm toàn vẹn gói, rules, giọng văn, khuôn viết, plugin manifest & Zero-CJK
-  star       Thả 1 sao ủng hộ repo GitHub teddiesloco/unslop-text (qua gh CLI hoặc trình duyệt)
+  doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
+  star       Thả 1 sao ủng hộ repo GitHub teddiesloco/unslop-text
 """
 from __future__ import annotations
 
@@ -37,6 +43,8 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_persona as persona_mod  # noqa: E402
+import unslop_research as research_mod  # noqa: E402
 
 STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
 
@@ -107,6 +115,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
     cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
     vp = core.load_voice_profile(args.voice) if args.voice else {}
+    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    dialect = getattr(args, "dialect", None)
     genre = args.genre or cfg.get("default_genre", "general")
     fail_above = args.fail_above if args.fail_above is not None else int(cfg.get("fail_above", 40))
 
@@ -116,7 +126,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
     if args.demo:
         rep = core.analyze_text(
             DEMO_TEXT, label="demo", genre=genre, rules_data=rules,
-            user_config=cfg, voice_profile=vp, fail_above=fail_above,
+            user_config=cfg, voice_profile=vp, persona_profile=persona,
+            dialect=dialect, fail_above=fail_above,
         )
         reports.append(rep)
         raw_texts.append(DEMO_TEXT)
@@ -127,7 +138,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 plain, raw_html, label = _read_target("-")
                 reports.append(core.analyze_text(
                     plain, label=label, genre=genre, rules_data=rules,
-                    user_config=cfg, voice_profile=vp, raw_html=raw_html, fail_above=fail_above,
+                    user_config=cfg, voice_profile=vp, persona_profile=persona,
+                    dialect=dialect, raw_html=raw_html, fail_above=fail_above,
                 ))
                 raw_texts.append(plain)
                 continue
@@ -139,7 +151,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 plain, raw, is_html = core.read_document(fpath)
                 reports.append(core.analyze_text(
                     plain, label=str(fpath), genre=genre, rules_data=rules,
-                    user_config=cfg, voice_profile=vp, raw_html=(raw if is_html else None), fail_above=fail_above,
+                    user_config=cfg, voice_profile=vp, persona_profile=persona,
+                    dialect=dialect, raw_html=(raw if is_html else None), fail_above=fail_above,
                 ))
                 raw_texts.append(plain)
 
@@ -184,10 +197,12 @@ def cmd_gate(args: argparse.Namespace) -> int:
     rules = core.load_rules()
     cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
     vp = core.load_voice_profile(args.voice) if args.voice else {}
+    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
     plain, raw_html, label = _read_target(args.target)
     res = core.run_publish_gate(
         plain, label=label, genre=args.genre, raw_html=raw_html,
         rules_data=rules, user_config=cfg, voice_profile=vp,
+        persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
     )
     if args.format == "json":
@@ -195,12 +210,19 @@ def cmd_gate(args: argparse.Namespace) -> int:
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
     else:
-        print(f"=== 5 CỔNG XUẤT BẢN: {res['label']} (thể loại: {res['genre']}) ===")
+        dia_note = f" · miền: {res['dialect']}" if res.get("dialect") else ""
+        per_note = f" · persona: {res['persona_slug']}" if res.get("persona_slug") else ""
+        print(f"=== 5 CỔNG XUẤT BẢN: {res['label']} (thể loại: {res['genre']}{dia_note}{per_note}) ===")
         for g in res["gates"]:
             mark = "✅ ĐẠT " if g["passed"] else "❌ TRƯỢT"
             print(f"CỔNG {g['gate']} [{g['name']}]: {mark} — {g['detail']}")
         extra = f" | Thời lượng nói: ~{res['estimated_spoken_seconds']}s" if res["genre"] == "script" else ""
         print(f"SlopScore: {res['slop_score']}/100 | Humanity: {res['humanity_score']}/100{extra}")
+        if "persona_alignment" in res:
+            pa = res["persona_alignment"]
+            print(f"Độ khớp bản sắc ({pa['persona_slug']}): {pa['persona_fit_score']}/100 ({'ĐẠT' if pa['passed'] else 'CẦN CHỈNH'})")
+            for gap in pa["gaps"]:
+                print(f"  - {gap}")
         if "archetype_match" in res:
             sel = res["archetype_match"]["selected"]
             print(f"Khuôn {sel['id']} ({sel['name']}): độ khớp {sel['fit_score']}/100")
@@ -247,9 +269,14 @@ def cmd_clean(args: argparse.Namespace) -> int:
 
 def cmd_compare(args: argparse.Namespace) -> int:
     vp = core.load_voice_profile(args.voice) if args.voice else {}
+    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
     before_plain, _, _ = _read_target(args.before)
     after_plain, _, _ = _read_target(args.after)
-    res = core.compare_before_after(before_plain, after_plain, genre=args.genre, voice_profile=vp or None)
+    res = core.compare_before_after(
+        before_plain, after_plain, genre=args.genre,
+        voice_profile=vp or None, persona_profile=persona,
+        dialect=getattr(args, "dialect", None),
+    )
     if args.format == "json":
         print(json.dumps(res, ensure_ascii=False, indent=2))
     elif args.format == "markdown":
@@ -467,7 +494,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     print(f"F1 Score         : {bm['f1']*100:.1f}%")
     print(f"False Positive   : {bm['false_positive_rate']*100:.1f}%")
     print(f"Tách biệt điểm   : Slop TB={bm['avg_slop_case_score']} vs Sạch TB={bm['avg_clean_case_score']} (khoảng cách +{bm['separation_gap']} điểm)")
-    print("Phân bố theo 9 thể loại:")
+    print(f"Phân bố theo {len(res['by_genre'])} thể loại:")
     for g, st in sorted(bm["by_genre"].items()):
         print(f"  - {g:14s}: {st['correct']}/{st['cases']} đạt (slop={st['slop_cases']}, sạch={st['clean_cases']})")
     print(f"KET LUAN BENCHMARK: {'PASS' if bm['passed'] else 'FAIL'}")
@@ -586,6 +613,330 @@ def cmd_template(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_persona(args: argparse.Namespace) -> int:
+    if args.persona_cmd == "list":
+        items = persona_mod.list_personas()
+        if args.json:
+            print(json.dumps({"count": len(items), "personas": items}, ensure_ascii=False, indent=2))
+            return 0
+        if not items:
+            print(f"Chưa có hồ sơ persona nào trong {persona_mod.get_personas_dir()}.")
+            print("Khởi tạo nhanh: unslop persona init <slug> --dialect south --pronouns 'mình/anh em'")
+            return 0
+        print(f"Danh sách Living Persona ({len(items)} hồ sơ):")
+        for it in items:
+            print(
+                f"  {it['slug']:18s} | miền={it['dialect']:7s} | xưng={it['pronouns']:12s} | "
+                f"protect={it['protect_count']} | never={it['never_say_count']} | proof={it['story_proof_count']}"
+            )
+        return 0
+
+    if args.persona_cmd == "interview":
+        existing = persona_mod.load_persona(args.persona) if args.persona else None
+        res = persona_mod.get_interview_step(mode=args.mode, step=args.step, existing_persona=existing)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        print(f"=== PHỎNG VẤN NGƯỢC LIVING PERSONA ({res['mode'].upper()} · Lượt {res['current_step']}/{res['total_steps']} · Hoàn tất {res['completion_pct']}%) ===")
+        for q in res["questions"]:
+            print(f"  [{q['id']}] {q['question']}")
+            print(f"    ↳ Ví dụ: {q['example']}")
+        if not res["questions"]:
+            print("✅ Đã đủ thông tin cho lượt/chế độ này — sẵn sàng viết bài theo đúng bản sắc!")
+        return 0
+
+    if args.persona_cmd == "init":
+        data: dict[str, Any] = {
+            "slug": args.slug,
+            "display_name": args.name or args.slug,
+            "role": args.role or "",
+            "dialect": args.dialect,
+            "pronouns": args.pronouns,
+            "audience_icp": args.audience or "",
+            "common_enemy": args.enemy or "",
+            "emoji_budget": args.emoji_budget,
+            "protect_list": [x.strip() for x in args.protect.split(",") if x.strip()] if args.protect else [],
+            "signature_phrases": [x.strip() for x in args.protect.split(",") if x.strip()] if args.protect else [],
+            "never_say": [x.strip() for x in args.never_say.split(",") if x.strip()] if args.never_say else [],
+            "story_proof_bank": [x.strip() for x in args.proof.split(";") if x.strip()] if args.proof else [],
+        }
+        saved, fpath = persona_mod.save_persona(data, slug=args.slug)
+        if args.json:
+            print(json.dumps({"saved": True, "path": str(fpath), "persona": saved}, ensure_ascii=False, indent=2))
+        else:
+            print(f"✅ Đã lưu Living Persona '{saved['slug']}' (miền: {saved['dialect']}) → {fpath}")
+        return 0
+
+    if args.persona_cmd == "show":
+        p = persona_mod.load_persona(args.slug)
+        if args.json:
+            print(json.dumps(p, ensure_ascii=False, indent=2))
+            return 0
+        print(f"=== PERSONA: {p['slug']} ({p['display_name']}) ===")
+        print(f"  Vai / Miền / Xưng hô: {p['role'] or '-'} | {p['dialect']} | {p['pronouns']['self']}/{p['pronouns']['audience']}")
+        print(f"  ICP / Kẻ thù chung  : {p['audience_icp'] or '-'} | {p['common_enemy'] or '-'}")
+        print(f"  Protect-List ({len(p['protect_list'])}): {', '.join(p['protect_list'][:10]) or '-'}")
+        print(f"  Never-Say ({len(p['never_say'])}): {', '.join(p['never_say'][:10]) or '-'}")
+        print(f"  Story & Proof Bank  : {len(p['story_proof_bank'])} mục · Calibrations: {len(p['calibration_history'])}")
+        return 0
+
+    if args.persona_cmd == "calibrate":
+        persona = persona_mod.load_persona(args.persona)
+        ai_plain, _, _ = _read_target(args.ai_draft)
+        ed_plain, _, _ = _read_target(args.user_edited)
+        res = persona_mod.calibrate_persona_from_edit(ai_plain, ed_plain, persona, save=args.save)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        lr = res["learned"]
+        print(f"=== EDIT-DIFF CALIBRATION: {res['slug']} (độ giống: {res['similarity_ratio']}) ===")
+        print(f"  + Học never_say      : {', '.join(lr['added_never_say']) or '(không thêm)'}")
+        print(f"  + Học protect_list   : {', '.join(lr['added_protect_phrases']) or '(không thêm)'}")
+        print(f"  + Nhịp mới (EMA)     : câu TB {lr['updated_voice_metrics']['avg_sentence_words']} từ · đoạn ≤ {lr['updated_voice_metrics']['max_para_words']} từ · emoji ≤ {lr['updated_voice_metrics']['max_emoji_total']}")
+        if res["saved"]:
+            print(f"  ✅ Đã lưu cập nhật vào {res['saved_path']}")
+        else:
+            print("  (Dry-run — thêm cờ --save để lưu vĩnh viễn vào hồ sơ persona)")
+        return 0
+
+    if args.persona_cmd == "check":
+        persona = persona_mod.load_persona(args.persona)
+        plain, _, _ = _read_target(args.target)
+        res = core.check_persona_alignment(plain, persona, genre=args.genre)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res["passed"] else 1
+        mark = "✅ ĐẠT" if res["passed"] else "❌ LỆCH BẢN SẮC"
+        print(f"=== BLIND VOICE CHECK ({res['persona_slug']} · miền {res['dialect']}): {mark} ({res['persona_fit_score']}/100) ===")
+        for g in res["gaps"]:
+            print(f"  - {g}")
+        if res["checks"]["protected_phrases_used"]:
+            print(f"  Protect-List giữ nguyên: {', '.join(res['checks']['protected_phrases_used'])}")
+        return 0 if res["passed"] else 1
+
+    if args.persona_cmd == "clone":
+        records = core.load_corpus_records(args.source)
+        res = persona_mod.clone_persona_from_records(
+            records,
+            slug=args.slug,
+            display_name=args.name or args.slug,
+            role=args.role or "",
+            dialect_override=args.dialect,
+            formal_spelling=bool(args.formal_spelling),
+            sanitize_fn=core.sanitize_for_learning,
+            save=bool(args.save),
+        )
+        if args.out:
+            out_p = pathlib.Path(args.out)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_text(json.dumps(res["persona"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        bp = res["stylometry_blueprint"]
+        lp = bp["length_profile"]
+        p = res["persona"]
+        print(f"=== CLONE & LEARN PERSONA TỪ CORPUS: {p['slug']} ({bp['sample_count']} bài mẫu sạch) ===")
+        print(f"  Miền nhận diện : {p['dialect']} | Xưng hô: {p['pronouns']['self']}/{p['pronouns']['audience']} | Emoji TB: {p['emoji_budget']}")
+        print(f"  Nhịp & Spacing : TV {lp['median_words']} từ · đoạn TB {lp['avg_para_words']} từ · câu TB {lp['median_sentence_words']} từ (CV {lp['cv_median']})")
+        print(f"  Dấu câu /100 từ: dấu .={bp['punctuation_per_100_words'].get('period')} · ,={bp['punctuation_per_100_words'].get('comma')} · ...={bp['punctuation_per_100_words'].get('ellipsis')} · !={bp['punctuation_per_100_words'].get('exclamation')} · #={bp['punctuation_per_100_words'].get('hashtag')}")
+        print(f"  Câu phức       : {bp['syntax_profile']['complex_sentence_pct']}% | Liên từ: {', '.join(bp['syntax_profile']['top_connectors'][:6])}")
+        print(f"  Protect-List   : {', '.join(p['protect_list'][:8]) or '-'}")
+        if res["saved"]:
+            print(f"  ✅ Đã nạp Living Persona → {res['saved_path']}")
+        if args.out:
+            print(f"  ✅ Đã ghi JSON → {args.out}")
+        return 0
+    return 2
+
+
+def cmd_dialect(args: argparse.Namespace) -> int:
+    d_all = core.load_dialects().get("dialects", {})
+    if args.dialect_cmd == "list":
+        if args.json:
+            print(json.dumps({"count": len(d_all), "dialects": d_all}, ensure_ascii=False, indent=2))
+            return 0
+        print(f"Bộ quy chuẩn Phương Ngữ Việt Nam ({len(d_all)} hồ sơ):")
+        for k, d in d_all.items():
+            print(f"  {k:8s} | {d['name']} | tiểu từ: {', '.join(d['final_particles'][:5])}")
+        return 0
+    if args.dialect_cmd == "show":
+        k = args.name.strip().lower()
+        if k not in d_all:
+            print(f"Không tìm thấy phương ngữ '{args.name}'. Chọn: {', '.join(d_all.keys())}", file=sys.stderr)
+            return 1
+        d = d_all[k]
+        if args.json:
+            print(json.dumps(d, ensure_ascii=False, indent=2))
+            return 0
+        print(f"=== PHƯƠNG NGỮ: {d['id']} — {d['name']} ===")
+        print(f"  Xưng hô      : {', '.join(d['pronoun_pairs'])}")
+        print(f"  Tiểu từ chuẩn: {', '.join(d['final_particles'])}")
+        print(f"  Từ nối thật  : {', '.join(d['natural_connectors'])}")
+        print(f"  Nhịp nói     : {d['voiceover_pacing']}")
+        return 0
+    if args.dialect_cmd == "check":
+        plain, _, label = _read_target(args.target)
+        rep = core.analyze_text(plain, label=label, genre="social", dialect=args.dialect)
+        hits = [f for f in rep["findings"] if f["rule_id"].startswith("DIALECT_")]
+        ok = len(hits) == 0
+        if args.json:
+            print(json.dumps({"dialect": args.dialect, "passed": ok, "findings": hits}, ensure_ascii=False, indent=2))
+            return 0 if ok else 1
+        print(f"=== KIỂM PHƯƠNG NGỮ ({args.dialect}): {'✅ NHẤT QUÁN' if ok else f'⚠️ {len(hits)} ĐIỂM LỆCH'} ===")
+        for h in hits:
+            print(f"  Dòng {h['line']}: [{h['code']}] {h['label']} → {h['suggestion']}")
+        return 0 if ok else 1
+    return 2
+
+
+def cmd_research(args: argparse.Namespace) -> int:
+    signals = [x.strip() for x in args.signals.split(";") if x.strip()] if args.signals else None
+    persona = persona_mod.load_persona(args.persona) if args.persona else None
+    res = research_mod.build_viral_research_brief(
+        args.topic,
+        market_signals=signals,
+        audience=args.audience,
+        goal=args.goal,
+        dialect=args.dialect,
+        persona=persona,
+        preferred_length=args.length,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"=== VIRAL MARKET RESEARCH BRIEF: {res['topic']} (mục tiêu: {res['goal']} · miền: {res['dialect']}) ===")
+    print(f"Tín hiệu thị trường: {res['market_research_gate']['status']}")
+    print("Top 3 Concept đa độ dài đề xuất:")
+    for c in res["recommended_concepts"]:
+        lo, hi = c["word_range"]
+        img = "có Visualize Image" if c["needs_image"] else "thuần chữ / nền màu FB"
+        print(f"  • [{c['id']}] {c['name']} ({lo}–{hi} từ · {c['template_id']} · {c['archetype']} · {img})")
+    print("3 Góc Bẻ Sóng (Angle-Jacking):")
+    for a in res["angle_jacking_matrix"]:
+        print(f"  - {a['angle']}: {a['strategy']}")
+    return 0
+
+
+def cmd_hooks(args: argparse.Namespace) -> int:
+    facts = [x.strip() for x in args.facts.split(";") if x.strip()] if args.facts else None
+    res = research_mod.generate_hook_angles(args.topic, facts=facts, dialect=args.dialect, audience=args.audience)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"=== 4 GÓC MỞ BÀI & STATUS NỀN MÀU: {res['topic']} (miền: {res['dialect']}) ===")
+    for ang in res["angles"]:
+        print(f"  [{ang['angle_id']}] {ang['name']}")
+        print(f"    Khung: {ang['skeleton']}")
+    return 0
+
+
+def cmd_tell(args: argparse.Namespace) -> int:
+    if args.tell_cmd == "list":
+        tells = persona_mod.load_custom_tells()
+        if args.json:
+            print(json.dumps({"count": len(tells), "path": str(persona_mod.get_custom_tells_path()), "tells": tells}, ensure_ascii=False, indent=2))
+            return 0
+        print(f"Living Slop Tells cục bộ ({len(tells)} luật · {persona_mod.get_custom_tells_path()}):")
+        for t in tells:
+            print(f"  {t['id']:10s} | [{t['dimension']}/{t['severity']}] {t['label']}  /{t['pattern']}/")
+        return 0
+    if args.tell_cmd == "add":
+        res = persona_mod.add_custom_tell(
+            pattern=args.pattern, label=args.label, dimension=args.dimension,
+            severity=args.severity, weight=args.weight, suggestion=args.suggestion,
+            note=args.note, tell_id=args.id,
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"✅ Đã nạp Living Tell {res['added']['id']} (tổng {res['total_custom_tells']}) → {res['path']}")
+        return 0
+    if args.tell_cmd == "remove":
+        res = persona_mod.remove_custom_tell(args.tell_id)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"{'✅ Đã xóa' if res['removed'] else 'Không thấy'} {res['tell_id']} (còn {res['total_custom_tells']}).")
+        return 0 if res["removed"] else 1
+    return 2
+
+
+def cmd_spy(args: argparse.Namespace) -> int:
+    src = str(args.source).strip()
+    if src.startswith(("http://", "https://")):
+        if "facebook.com" in src.lower():
+            token = args.apify_token or os.environ.get("APIFY_TOKEN", "").strip()
+            if not token:
+                raise ValueError(
+                    "URL Facebook cần APIFY_TOKEN (đặt biến môi trường APIFY_TOKEN hoặc truyền --apify-token), "
+                    "hoặc truyền thẳng tệp .jsonl/.json/.csv/.md đã xuất từ phiên trình duyệt của bạn."
+                )
+            records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
+        else:
+            import urllib.request
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.0.0"})
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
+            plain = core.extract_plain_text_from_html(html_raw)
+            records = [{"text": b.strip()} for b in re.split(r"\n\s*\n", plain) if len(core.WORD_RE.findall(b)) >= 12]
+    else:
+        records = core.load_corpus_records(src)
+
+    res = persona_mod.spy_analyze_records(
+        records,
+        slug=args.slug,
+        display_name=args.name or args.slug,
+        role=args.role or "",
+        dialect_override=args.dialect,
+        formal_spelling=bool(args.formal_spelling),
+        sanitize_fn=core.sanitize_for_learning,
+        save_persona_flag=bool(args.save_persona),
+    )
+    if args.out_report:
+        rp = pathlib.Path(args.out_report)
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(persona_mod.format_spy_report_markdown(res), encoding="utf-8")
+    if args.out_persona:
+        pp = pathlib.Path(args.out_persona)
+        pp.parent.mkdir(parents=True, exist_ok=True)
+        pp.write_text(json.dumps(res["persona"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(persona_mod.format_spy_report_markdown(res))
+    if res["persona_saved"]:
+        print(f"✅ Đã nạp Living Persona '{res['slug']}' → {res['persona_saved_path']}")
+    if args.out_report:
+        print(f"✅ Đã lưu báo cáo Spy Markdown → {args.out_report}")
+    return 0
+
+
+def cmd_bundle(args: argparse.Namespace) -> int:
+    plain, _, _ = _read_target(args.target)
+    persona = persona_mod.load_persona(args.persona) if args.persona else None
+    bundle = core.export_content_bundle(
+        plain,
+        genre=args.genre,
+        topic=args.topic,
+        dialect=args.dialect,
+        persona_profile=persona,
+        visual_style=args.visual_style,
+        target_archetype=args.archetype,
+    )
+    if args.out:
+        out_p = pathlib.Path(args.out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.json or not args.out:
+        print(json.dumps(bundle, ensure_ascii=False, indent=2))
+    else:
+        gv = bundle["gate_verdict"]
+        print(f"✅ Đã xuất ContentBundle v1 ({gv['verdict']}, SlopScore {gv['slop_score']}/100) → {args.out}")
+    return 0 if bundle["gate_verdict"]["passed"] else 1
+
+
 def cmd_star(args: argparse.Namespace) -> int:
     """Nút thả sao 1 chạm cho repo GitHub teddiesloco/unslop-text."""
     state = _load_cli_state()
@@ -681,13 +1032,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     # 1. Core files exist
     required = [
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml",
-        "rules/rules.json", "rules/archetypes.json", "rules/templates.json",
+        "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py",
+        "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
         "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
         "references/vi-du-1-chu-de-5-goc.md", "references/quy-trinh-deep-research-viral.md",
+        "references/phuong-ngu-3-mien-va-ban-sac.md", "references/market-viral-research-va-concept-matrix.md",
     ]
     missing = [r for r in required if not (core.ROOT / r).exists()]
     checks.append(("Tệp cốt lõi & branding/license", len(missing) == 0, "đủ" if not missing else f"thiếu: {', '.join(missing)}"))
@@ -724,16 +1077,21 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                 re.compile(rule["pattern"])
             except re.error as e:
                 bad_rx.append(f"{rule['id']}: {e}")
-        checks.append(("rules/rules.json hợp lệ", len(bad_rx) == 0 and len(rdata["genres"]) >= 9, f"{len(rdata['rules'])} luật, {len(rdata['genres'])} thể loại" if not bad_rx else "; ".join(bad_rx)))
+        checks.append(("rules/rules.json hợp lệ", len(bad_rx) == 0 and len(rdata["genres"]) >= 10 and len(rdata["rules"]) >= 73, f"{len(rdata['rules'])} luật, {len(rdata['genres'])} thể loại" if not bad_rx else "; ".join(bad_rx)))
     except Exception as e:
         checks.append(("rules/rules.json hợp lệ", False, str(e)))
 
-    # 4. Voices & archetypes catalog count
+    # 4. Voices, archetypes, templates & dialects catalog count
     voices = core.list_voices()
     checks.append(("Danh mục giọng văn", len(voices) >= 80, f"{len(voices)} mã giọng"))
     ars = core.load_archetypes().get("archetypes", [])
     ar_range = f"{ars[0]['id']}..{ars[-1]['id']}" if ars else "0"
-    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 11, f"{len(ars)} khuôn ({ar_range})"))
+    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 13, f"{len(ars)} khuôn ({ar_range})"))
+    tpls = core.load_templates().get("templates", [])
+    doms = core.load_templates().get("domains", [])
+    checks.append(("Kho template micro-niche", len(tpls) >= 24 and len(doms) >= 10, f"{len(tpls)} template × {len(doms)} mảng"))
+    dials = core.load_dialects().get("dialects", {})
+    checks.append(("Bộ phương ngữ 3 miền VN", len(dials) >= 4, f"{len(dials)} hồ sơ ({', '.join(dials.keys())})"))
 
     # 5. Evals JSON valid
     try:
@@ -768,22 +1126,25 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     genres = list(core.load_rules()["genres"].keys())
+    dialects = list(core.load_dialects()["dialects"].keys())
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--no-star-prompt", action="store_true", default=argparse.SUPPRESS, help="Ẩn dòng gợi ý thả sao GitHub ở cuối output text")
 
     p = argparse.ArgumentParser(
         prog="unslop",
         parents=[common],
-        description=f"UNSLOP-TEXT v{core.VERSION} ({core.BRAND_NAME}) — triệt tận gốc AI slop cho mọi text, script, caption, chữ trên ảnh, fanpage & salepage.",
+        description=f"UNSLOP-TEXT v{core.VERSION} ({core.BRAND_NAME}) — triệt tận gốc AI slop, Living Persona, 3 miền VN, Market Viral Research & ContentBundle v1.",
     )
     p.add_argument("--version", action="version", version=f"unslop-text {core.VERSION} ({core.BRAND_NAME}) — {core.REPO_URL}")
     sub = p.add_subparsers(dest="command")
 
     # lint
-    p_lint = sub.add_parser("lint", parents=[common], help="Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại")
+    p_lint = sub.add_parser("lint", parents=[common], help="Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ & Persona")
     p_lint.add_argument("targets", nargs="*", help="Tệp, thư mục hoặc '-' cho stdin")
     p_lint.add_argument("--demo", action="store_true", help="Chạy ví dụ mẫu")
-    p_lint.add_argument("--genre", default=None, choices=genres, help="Hồ sơ thể loại (gồm script & visual_text)")
+    p_lint.add_argument("--genre", default=None, choices=genres, help="Hồ sơ thể loại (gồm micro_social, script & visual_text)")
+    p_lint.add_argument("--dialect", default=None, choices=dialects, help="Phương ngữ 3 miền VN (north/central/south/neutral)")
+    p_lint.add_argument("--persona", default=None, help="Slug hoặc tệp JSON Living Persona")
     p_lint.add_argument("--voice", default=None, help="Đường dẫn tệp JSON hồ sơ giọng")
     p_lint.add_argument("--config", default=None, help="Đường dẫn .unsloprc.json")
     p_lint.add_argument("--format", default="text", choices=["text", "json", "markdown", "sarif"], help="Định dạng đầu ra")
@@ -793,10 +1154,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint.set_defaults(func=cmd_lint)
 
     # gate
-    p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype")
+    p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype + Persona")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_gate.add_argument("--genre", default="social", choices=genres)
-    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-11")
+    p_gate.add_argument("--dialect", default=None, choices=dialects)
+    p_gate.add_argument("--persona", default=None)
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-12")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
@@ -815,6 +1178,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("before", help="Tệp bản gốc trước khi sửa")
     p_cmp.add_argument("after", help="Tệp bản mới sau khi sửa")
     p_cmp.add_argument("--genre", default="social", choices=genres)
+    p_cmp.add_argument("--dialect", default=None, choices=dialects)
+    p_cmp.add_argument("--persona", default=None)
     p_cmp.add_argument("--voice", default=None)
     p_cmp.add_argument("--format", default="text", choices=["text", "json", "markdown"])
     p_cmp.set_defaults(func=cmd_compare)
@@ -879,9 +1244,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_bm.set_defaults(func=cmd_benchmark)
 
     # archetype
-    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 11 khuôn viết, spacing, TMĐT, script và chữ trên ảnh (AR-01..AR-11)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 13 khuôn viết, spacing, TMĐT, script, chữ trên ảnh & status nền màu (AR-01..AR-13)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 11 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 13 khuôn viết")
     a_list.add_argument("--json", action="store_true")
     a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
@@ -893,9 +1258,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ar.set_defaults(func=cmd_archetype)
 
     # template
-    p_tpl = sub.add_parser("template", parents=[common], help="Kho 14 template × 7 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 24 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề")
     tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
-    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 12 template thực chiến theo mảng")
+    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 24 template thực chiến theo mảng")
     t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")
     t_list.add_argument("--json", action="store_true")
     t_show = tsub.add_parser("show", parents=[common], help="Xem chi tiết 1 template (VD: TPL-06)")
@@ -909,6 +1274,139 @@ def build_parser() -> argparse.ArgumentParser:
     t_cmp.add_argument("--icp", default=None, help="Chân dung 1 ICP duy nhất")
     t_cmp.add_argument("--json", action="store_true")
     p_tpl.set_defaults(func=cmd_template)
+
+    # persona
+    p_per = sub.add_parser("persona", parents=[common], help="Living Persona Engine: phỏng vấn ngược, lưu bản sắc, Edit-Diff & kiểm khớp")
+    psub = p_per.add_subparsers(dest="persona_cmd", required=True)
+    p_plist = psub.add_parser("list", parents=[common], help="Liệt kê các hồ sơ Living Persona đã lưu")
+    p_plist.add_argument("--json", action="store_true")
+    p_pint = psub.add_parser("interview", parents=[common], help="Lấy lượt câu hỏi phỏng vấn ngược (quick 6 câu / deep 15 câu)")
+    p_pint.add_argument("--mode", default="quick", choices=["quick", "deep"])
+    p_pint.add_argument("--step", type=int, default=None)
+    p_pint.add_argument("--persona", default=None, help="Slug persona sẵn có để bỏ qua câu đã biết")
+    p_pint.add_argument("--json", action="store_true")
+    p_pinit = psub.add_parser("init", parents=[common], help="Khởi tạo nhanh hồ sơ Living Persona")
+    p_pinit.add_argument("slug", help="Mã định danh chữ thường (VD: teddy-owner)")
+    p_pinit.add_argument("--name", default=None)
+    p_pinit.add_argument("--role", default="")
+    p_pinit.add_argument("--dialect", default="neutral", choices=dialects)
+    p_pinit.add_argument("--pronouns", default="mình/bạn")
+    p_pinit.add_argument("--audience", default="")
+    p_pinit.add_argument("--enemy", default="")
+    p_pinit.add_argument("--emoji-budget", type=int, default=1)
+    p_pinit.add_argument("--protect", default="", help="Các cụm Protect-List cách nhau bằng dấu phẩy")
+    p_pinit.add_argument("--never-say", default="", help="Các cụm cấm never_say cách nhau bằng dấu phẩy")
+    p_pinit.add_argument("--proof", default="", help="Các trải nghiệm/số thật cách nhau bằng dấu chấm phẩy ';'")
+    p_pinit.add_argument("--json", action="store_true")
+    p_pshow = psub.add_parser("show", parents=[common], help="Xem chi tiết 1 hồ sơ Living Persona")
+    p_pshow.add_argument("slug")
+    p_pshow.add_argument("--json", action="store_true")
+    p_pcal = psub.add_parser("calibrate", parents=[common], help="Edit-Diff Calibration: học từ bản sửa tay của người dùng")
+    p_pcal.add_argument("ai_draft", help="Tệp bản nháp AI viết")
+    p_pcal.add_argument("user_edited", help="Tệp bản người dùng đã sửa")
+    p_pcal.add_argument("--persona", required=True, help="Slug hoặc tệp JSON persona")
+    p_pcal.add_argument("--save", action="store_true", help="Lưu đè cập nhật vào tệp persona")
+    p_pcal.add_argument("--json", action="store_true")
+    p_pchk = psub.add_parser("check", parents=[common], help="Blind Voice Check: chấm độ khớp bản sắc bài viết")
+    p_pchk.add_argument("target", nargs="?", default="-")
+    p_pchk.add_argument("--persona", required=True)
+    p_pchk.add_argument("--genre", default="social", choices=genres)
+    p_pchk.add_argument("--json", action="store_true")
+    p_pcl = psub.add_parser("clone", parents=[common], help="Học & Clone DNA vi mô từ bất kỳ tập bài mẫu nào (.jsonl/.json/.csv/thư mục) thành Living Persona")
+    p_pcl.add_argument("source", help="Đường dẫn thư mục hoặc tệp .jsonl / .json / .csv / .md chứa bài mẫu cần học")
+    p_pcl.add_argument("--slug", required=True, help="Mã định danh persona mới (VD: brand-voice-cua-toi)")
+    p_pcl.add_argument("--name", default=None, help="Tên hiển thị của persona")
+    p_pcl.add_argument("--role", default="", help="Vai trò/ngữ cảnh sử dụng")
+    p_pcl.add_argument("--dialect", default=None, choices=dialects, help="Ép vùng miền (mặc định tự nhận diện từ bài mẫu)")
+    p_pcl.add_argument("--formal-spelling", action="store_true", help="Chuẩn hóa chính tả thương hiệu (giữ trọn nhịp/dấu câu nhưng tắt viết tắt cá nhân)")
+    p_pcl.add_argument("--save", action="store_true", help="Lưu thẳng vào ~/.unslop/personas/<slug>.json để dùng ngay")
+    p_pcl.add_argument("--out", default=None, help="Ghi thêm tệp Persona JSON ra đường dẫn chỉ định")
+    p_pcl.add_argument("--json", action="store_true")
+    p_per.set_defaults(func=cmd_persona)
+
+    # dialect
+    p_dia = sub.add_parser("dialect", parents=[common], help="Bộ Phương Ngữ 3 Miền VN (north · central · south · neutral)")
+    dsub = p_dia.add_subparsers(dest="dialect_cmd", required=True)
+    d_list = dsub.add_parser("list", parents=[common], help="Liệt kê 4 hồ sơ vùng miền")
+    d_list.add_argument("--json", action="store_true")
+    d_show = dsub.add_parser("show", parents=[common], help="Xem chi tiết quy chuẩn 1 vùng miền")
+    d_show.add_argument("name", choices=dialects)
+    d_show.add_argument("--json", action="store_true")
+    d_chk = dsub.add_parser("check", parents=[common], help="Kiểm tra lệch/trộn vùng miền (DIALECT_MIX_CLASH & CARICATURE)")
+    d_chk.add_argument("target", nargs="?", default="-")
+    d_chk.add_argument("--dialect", required=True, choices=dialects)
+    d_chk.add_argument("--json", action="store_true")
+    p_dia.set_defaults(func=cmd_dialect)
+
+    # research
+    p_res = sub.add_parser("research", parents=[common], help="Lập Market Viral Research Brief + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)")
+    p_res.add_argument("topic", help="Chủ đề hoặc vấn đề thị trường đang nóng")
+    p_res.add_argument("--signals", default="", help="Các tín hiệu thị trường vừa quét, cách nhau bằng ';'")
+    p_res.add_argument("--audience", default="chủ doanh nghiệp / người làm thực chiến tại Việt Nam")
+    p_res.add_argument("--goal", default="viral_reach", choices=list(research_mod.GOAL_TO_CONCEPTS.keys()))
+    p_res.add_argument("--dialect", default="neutral", choices=dialects)
+    p_res.add_argument("--length", default="auto", choices=["auto", "micro", "short", "visual", "long"])
+    p_res.add_argument("--persona", default=None)
+    p_res.add_argument("--json", action="store_true")
+    p_res.set_defaults(func=cmd_research)
+
+    # hooks
+    p_hk = sub.add_parser("hooks", parents=[common], help="Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook")
+    p_hk.add_argument("topic")
+    p_hk.add_argument("--facts", default="")
+    p_hk.add_argument("--dialect", default="neutral", choices=dialects)
+    p_hk.add_argument("--audience", default="người đọc mục tiêu")
+    p_hk.add_argument("--json", action="store_true")
+    p_hk.set_defaults(func=cmd_hooks)
+
+    # tell
+    p_tl = sub.add_parser("tell", parents=[common], help="Living Slop Tell Ingestion: nạp/xem/xóa dấu hiệu AI slop mới cục bộ")
+    tlsub = p_tl.add_subparsers(dest="tell_cmd", required=True)
+    tl_list = tlsub.add_parser("list", parents=[common])
+    tl_list.add_argument("--json", action="store_true")
+    tl_add = tlsub.add_parser("add", parents=[common])
+    tl_add.add_argument("--pattern", required=True)
+    tl_add.add_argument("--label", required=True)
+    tl_add.add_argument("--dimension", default="lexical")
+    tl_add.add_argument("--severity", default="warn")
+    tl_add.add_argument("--weight", type=int, default=6)
+    tl_add.add_argument("--suggestion", default="Viết lại cụ thể bằng lời nói tự nhiên.")
+    tl_add.add_argument("--note", default="")
+    tl_add.add_argument("--id", default=None)
+    tl_add.add_argument("--json", action="store_true")
+    tl_rm = tlsub.add_parser("remove", parents=[common])
+    tl_rm.add_argument("tell_id")
+    tl_rm.add_argument("--json", action="store_true")
+    p_tl.set_defaults(func=cmd_tell)
+
+    # spy
+    p_spy = sub.add_parser("spy", parents=[common], help="Spy & Giải phẫu DNA đối thủ / kênh công khai (.jsonl/.csv/thư mục/URL + Apify) → Báo cáo + Living Persona")
+    p_spy.add_argument("source", help="Đường dẫn tệp/thư mục bài mẫu đối thủ hoặc URL công khai (FB dùng APIFY_TOKEN)")
+    p_spy.add_argument("--slug", required=True, help="Mã định danh đối thủ / phong cách học được")
+    p_spy.add_argument("--name", default=None)
+    p_spy.add_argument("--role", default="")
+    p_spy.add_argument("--dialect", default=None, choices=dialects)
+    p_spy.add_argument("--formal-spelling", action="store_true", help="Chuẩn hóa chính tả thương hiệu (giữ trọn nhịp & dấu câu)")
+    p_spy.add_argument("--apify-token", default="", help="Token Apify nếu source là URL Facebook (mặc định đọc env APIFY_TOKEN)")
+    p_spy.add_argument("--max-posts", type=int, default=60, help="Số bài tối đa khi tải qua Apify")
+    p_spy.add_argument("--save-persona", action="store_true", help="Nạp thẳng kết quả thành Living Persona trong ~/.unslop/personas/<slug>.json")
+    p_spy.add_argument("--out-persona", default=None, help="Ghi thêm tệp Persona JSON")
+    p_spy.add_argument("--out-report", default=None, help="Xuất báo cáo giải phẫu Markdown")
+    p_spy.add_argument("--json", action="store_true")
+    p_spy.set_defaults(func=cmd_spy)
+
+    # bundle
+    p_bd = sub.add_parser("bundle", parents=[common], help="Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)")
+    p_bd.add_argument("target", nargs="?", default="-")
+    p_bd.add_argument("--genre", default="social", choices=genres)
+    p_bd.add_argument("--topic", default=None)
+    p_bd.add_argument("--dialect", default=None, choices=dialects)
+    p_bd.add_argument("--persona", default=None)
+    p_bd.add_argument("--archetype", default=None)
+    p_bd.add_argument("--visual-style", default=None, choices=["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor"])
+    p_bd.add_argument("--out", default=None, help="Ghi JSON ContentBundle ra tệp")
+    p_bd.add_argument("--json", action="store_true")
+    p_bd.set_defaults(func=cmd_bundle)
 
     # doctor
     p_doc = sub.add_parser("doctor", parents=[common], help="Tự kiểm tính toàn vẹn của gói & plugin manifests")

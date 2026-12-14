@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.5.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.5.0: 70 luật định lượng 7 chiều, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "6.0.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.0.0: 73 luật định lượng 7 chiều + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -60,6 +60,23 @@
       "min_sd_cadence": 3.5,
       "max_emoji_total": 3,
       "max_emoji_bullet_lines": 2,
+      "human_particle_bonus": true
+    },
+    "micro_social": {
+      "label": "Status Nền Màu Facebook, Threads 1-liner & Caption Siêu Ngắn (5–45 từ)",
+      "max_words_per_paragraph": 35,
+      "max_words_micro": 45,
+      "check_mobile_paragraphs": true,
+      "check_micro_budget": true,
+      "check_hook_3s": true,
+      "check_admin_h7": false,
+      "check_red_zones": true,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": true,
+      "min_cv_cadence": 0.0,
+      "min_sd_cadence": 0.0,
+      "max_emoji_total": 1,
+      "max_emoji_bullet_lines": 0,
       "human_particle_bonus": true
     },
     "sales": {
@@ -917,10 +934,44 @@
       "weight": 5,
       "lang": "vi",
       "case_sensitive": true,
-      "genres_only": ["visual_text", "social", "sales"],
+      "genres_only": ["visual_text", "social", "micro_social", "sales"],
       "label": "Chuỗi chữ IN HOA quá dài trên ảnh/caption gây rối mắt",
       "pattern": "(?:^|\\n)[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}(?:\\s+[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}){6,}",
       "suggestion": "Chỉ viết hoa đúng 1–4 từ khóa nhấn mạnh; phần còn lại dùng chữ thường dễ đọc lướt."
+    },
+    {
+      "id": "LEX_GENERIC_TRANSITION_BRIDGE",
+      "code": "A10",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "label": "Câu chuyển đoạn rỗng (Low Information Gain — đặt vào bài nào cũng vừa)",
+      "pattern": "(?:hai|những|các)\\s+thông\\s+tin\\s+(?:đặt\\s+cạnh\\s+nhau|này|trên)\\s+(?:mang\\s+đến|cho\\s+thấy)\\s+(?:một\\s+)?góc\\s+nhìn\\s+thực\\s+tế|điều\\s+này\\s+cho\\s+thấy\\s+(?:một\\s+)?sự\\s+thật\\s+(?:rõ\\s+ràng|không\\s+thể\\s+chối\\s+cãi)|nhìn\\s+vào\\s+bức\\s+tranh\\s+này,?\\s+(?:ta|chúng\\s+ta)\\s+có\\s+thể\\s+thấy\\s+rõ|từ\\s+những\\s+dữ\\s+kiện\\s+(?:trên|này),?\\s+có\\s+thể\\s+rút\\s+ra\\s+(?:một\\s+)?góc\\s+nhìn",
+      "suggestion": "Xóa câu cầu nối chung chung này; nhảy thẳng sang chi tiết thực tế, hệ quả đo được hoặc con số cụ thể kế tiếp."
+    },
+    {
+      "id": "LEX_BORROWED_AUTHORITY_2026",
+      "code": "C11",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "label": "Mượn uy tín rỗng không nêu tên/nguồn cụ thể",
+      "pattern": "các\\s+chuyên\\s+gia\\s+hàng\\s+đầu\\s+(?:đều\\s+)?(?:đồng\\s+ý|nhận\\s+định|khẳng\\s+định)\\s+rằng|thực\\s+tế\\s+đã\\s+chứng\\s+minh\\s+từ\\s+lâu\\s+rằng|không\\s+ai\\s+có\\s+thể\\s+phủ\\s+nhận\\s+tầm\\s+quan\\s+trọng\\s+của",
+      "suggestion": "Ghi rõ tên người/tổ chức/con số cụ thể hoặc nói thẳng từ trải nghiệm thật của chính bạn."
+    },
+    {
+      "id": "LEX_ENGAGEMENT_HOLLOW_PROMPT",
+      "code": "A11",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales"],
+      "label": "Câu gài tương tác máy móc kiểu khuôn mẫu MXH",
+      "pattern": "bạn\\s+thuộc\\s+nhóm\\s+nào\\s+trong\\s+(?:hai|2|ba|3)\\s+nhóm\\s+(?:trên|này)\\?|hãy\\s+để\\s+lại\\s+(?:con\\s+)?số\\s+1\\s+nếu\\s+bạn\\s+(?:đồng\\s+ý|thấy\\s+đúng)|tag\\s+ngay\\s+(?:người\\s+bạn|đồng\\s+nghiệp)\\s+cần\\s+đọc\\s+(?:bài|điều)\\s+này",
+      "suggestion": "Kết bằng 1 nhận định dứt khoát có chính kiến để người đọc tự muốn phản hồi thay vì mồi tương tác giả."
     },
     {
       "id": "RED1_UNVERIFIED_MONEY_CLAIM",
@@ -929,7 +980,7 @@
       "severity": "error",
       "weight": 12,
       "lang": "vi",
-      "genres_only": ["sales", "script", "visual_text", "social"],
+      "genres_only": ["sales", "script", "visual_text", "social", "micro_social"],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
       "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
@@ -941,7 +992,7 @@
       "severity": "error",
       "weight": 15,
       "lang": "any",
-      "genres_only": ["technical", "sales", "script", "visual_text", "social", "general"],
+      "genres_only": ["technical", "sales", "script", "visual_text", "social", "micro_social", "general"],
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
       "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
@@ -987,7 +1038,7 @@
   },
   "human_signals": {
     "vi_final_particles": [
-      "nhỉ", "đấy", "nhé", "chứ", "nha", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận", "ha", "hen", "nghen", "á"
+      "nhỉ", "đấy", "nhé", "chứ", "nha", "nè", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận", "ha", "hen", "hén", "nghen", "nghe", "nhen", "hỉ", "chớ", "á"
     ],
     "vi_reduplicatives": [
       "lấm tấm", "lục cục", "lơ mơ", "chênh vênh", "chông chênh", "lủng củng",

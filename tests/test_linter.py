@@ -175,7 +175,7 @@ class TestUnslopCore(unittest.TestCase):
         res = core.match_archetype(ar03_sample, target_id="AR-03")
         self.assertEqual(res["selected"]["id"], "AR-03")
         self.assertGreaterEqual(res["selected"]["fit_score"], 75)
-        self.assertEqual(len(res["ranking"]), 11)
+        self.assertEqual(len(res["ranking"]), 13)
 
     def test_script_and_visual_text_genres(self) -> None:
         bad_script = (
@@ -295,7 +295,7 @@ class TestUnslopCore(unittest.TestCase):
             self.assertLessEqual(gate["slop_score"], 15, msg=f"Bản {idx} có SlopScore cao: {gate['slop_score']}")
 
         tpls = core.list_templates()
-        self.assertEqual(len(tpls), 14)
+        self.assertEqual(len(tpls), 24)
         ecom_tpls = core.list_templates(domain="ecom-ops-commerce")
         self.assertEqual([t["id"] for t in ecom_tpls], ["TPL-13", "TPL-14"])
         ar11_text = (

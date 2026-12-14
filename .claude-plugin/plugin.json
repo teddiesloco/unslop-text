@@ -1,6 +1,6 @@
 {
   "name": "unslop-text",
-  "version": "5.5.0",
+  "version": "6.0.0",
   "description": "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual/carousel copy, fanpages & salepages: 7-dim SlopScore, 9 genres, 82 voices, 10 archetypes (AR-01..10), 5 publish gates, anonymous corpus learner & 13-tool MCP server.",
   "author": {
     "name": "AgentSea",

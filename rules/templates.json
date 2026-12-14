@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.2.0",
-  "description": "Kho 12 Template thực chiến chia theo 6 mảng nội dung (TPL-01..TPL-12) gắn trực tiếp với 9 genres & 10 Archetypes (AR-01..AR-10) để từ 1 chủ đề viết ra nhiều bài sắc bén đạt 5/5 cổng xuất bản.",
+  "schema_version": "6.0.0",
+  "description": "Kho 24 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-24) gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 13 Archetypes (AR-01..AR-13), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, video & bài sâu.",
   "domains": [
     {
       "id": "tech-ai-builder",
@@ -20,15 +20,27 @@
     },
     {
       "id": "video-reels-script",
-      "name": "Kịch bản Video ngắn, Reels, Shorts & Voiceover"
+      "name": "Kịch bản Video ngắn, Reels, Shorts, YouTube & Voiceover"
     },
     {
       "id": "visual-carousel-card",
-      "name": "Chữ trên Ảnh, Carousel Slide, Static Card & Thumbnail"
+      "name": "Chữ trên Ảnh, Visualize Image, Carousel Slide, Static Card & Poster"
     },
     {
       "id": "ecom-ops-commerce",
       "name": "Thương mại điện tử (TMĐT), Sàn, Biên lãi P&L & Vận hành Shop"
+    },
+    {
+      "id": "threads-short-social",
+      "name": "Status Nền Màu Facebook, Threads VN, TikTok Caption & FB Group Seeding"
+    },
+    {
+      "id": "performance-ads-zalo",
+      "name": "Performance Ads 3 Góc (Meta/TikTok VN) & Zalo OA / Chốt Đơn 1-1"
+    },
+    {
+      "id": "seo-aeo-longform",
+      "name": "Bài Trụ Cột SEO / AEO / GEO & Phân Tích Chuyên Sâu Không Mùi AI"
     }
   ],
   "templates": [
@@ -437,6 +449,279 @@
         "CẤM giọng dạy đời hay rào đón pháp chế dài dòng"
       ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 ảnh chụp thật quy trình/giao diện vận hành (không ảnh AI bóng nhựa)."
+    },
+    {
+      "id": "TPL-15",
+      "name": "Threads VN / X Micro-Take & Chuỗi Reply Mở Góc Nhìn",
+      "domain": "threads-short-social",
+      "genre": "micro_social",
+      "archetype": "AR-08",
+      "voice_code": "DS-10",
+      "target_words": [
+        15,
+        65
+      ],
+      "beats": [
+        "Post 1 (15–45 từ): Một phát ngôn có chính kiến sắc hoặc quan sát ngược đám đông về chuyện đang nóng — 0 rào đón, 0 emoji.",
+        "Reply 1 (20–50 từ): Đưa đúng 1 bằng chứng thật hoặc ví dụ đời thường chứng minh Post 1.",
+        "Reply 2 (15–40 từ): Gợi mở 1 góc nhìn khác để người đọc nhảy vào trao đổi lành mạnh."
+      ],
+      "required_facts": [
+        "1 quan sát/vấn đề thật đang được bàn trong ngành",
+        "1 ví dụ hoặc con số thực tế ở Reply 1"
+      ],
+      "avoid": [
+        "CẤM mở bài dài dòng kiểu blog",
+        "CẤM hashtag dày đặc và emoji công nghiệp",
+        "CẤM câu hỏi mồi tương tác sáo rỗng"
+      ],
+      "visual_pairing": "Thuần chữ 100% ở Post 1; nếu cần bằng chứng chỉ gắn 1 ảnh chụp màn hình thật ở Reply 1."
+    },
+    {
+      "id": "TPL-16",
+      "name": "TikTok / Reels Caption Bổ Trợ + Pinned Comment Seed",
+      "domain": "threads-short-social",
+      "genre": "social",
+      "archetype": "AR-09",
+      "voice_code": "DS-09",
+      "target_words": [
+        25,
+        85
+      ],
+      "beats": [
+        "Caption 1–2 dòng (20–55 từ): Chốt góc nhìn bổ trợ hoặc chi tiết hậu trường KHÔNG lặp lại y nguyên lời thoại trong video.",
+        "Pinned Comment (12–28 từ): Một câu bình luận ghim khơi đúng chỗ người xem muốn phản hồi hoặc kể trải nghiệm của họ.",
+        "3–5 hashtag đúng ngách cụ thể (tuyệt đối bỏ #fyp #xuhuong #viral vô nghĩa)."
+      ],
+      "required_facts": [
+        "1 chi tiết bổ trợ ngoài video hoặc con số/bối cảnh quay",
+        "Từ khóa ngách thật để hỗ trợ tìm kiếm TikTok/Reels"
+      ],
+      "avoid": [
+        "Không tóm tắt lại y nguyên kịch bản video",
+        "Không rải hashtag rác chung chung",
+        "Không viết caption dài 300 chữ không ai đọc"
+      ],
+      "visual_pairing": "Ảnh bìa khung 9:16 lấy từ cảnh thật rõ nét, chữ cover ≤ 6 từ đặt vùng an toàn giữa khung."
+    },
+    {
+      "id": "TPL-17",
+      "name": "Facebook Group Seeding & Lead Magnet Kéo Bình Luận Tự Nhiên",
+      "domain": "threads-short-social",
+      "genre": "social",
+      "archetype": "AR-05",
+      "voice_code": "DN-04",
+      "target_words": [
+        130,
+        320
+      ],
+      "beats": [
+        "1. Nêu thẳng vấn đề thực tế cả group đang vướng bằng giọng ngang hàng của thành viên (không giọng chuyên gia dạy đời).",
+        "2. Chia sẻ trọn vẹn 80% cách mình đã làm và kết quả đo thật ngay trong bài để ai đọc cũng áp dụng được liền.",
+        "3. Tặng file checklist/template/sheet tự làm kèm 1 lời nhắn tự nhiên mời bình luận từ khóa để gửi qua tin nhắn.",
+        "4. Tuyệt đối 0 giá bán, 0 link ngoài trong thân bài, 0 mùi lùa gà."
+      ],
+      "required_facts": [
+        "Kết quả thật sau khi áp dụng checklist/template",
+        "Ít nhất 3 bước cụ thể dùng được ngay mà không cần nhận quà"
+      ],
+      "avoid": [
+        "CẤM để giá bán hay link đích trong thân bài Group",
+        "CẤM FOMO giả ('chỉ tặng 20 người đầu tiên')",
+        "CẤM văn khen sản phẩm lố liễu"
+      ],
+      "visual_pairing": "1 ảnh chụp màn hình thật file checklist/sheet/quy trình đang chạy (highlight 1 vùng giá trị)."
+    },
+    {
+      "id": "TPL-18",
+      "name": "Performance Ads Copy 3 Góc Tâm Lý (Meta / TikTok Ads VN)",
+      "domain": "performance-ads-zalo",
+      "genre": "sales",
+      "archetype": "AR-05",
+      "voice_code": "DN-06",
+      "target_words": [
+        60,
+        180
+      ],
+      "beats": [
+        "Góc A (Nỗi đau trực diện — 125 ký tự đầu khóa mắt): Gọi thẳng điểm tốn tiền/tốn thời gian cụ thể trước nút Xem thêm.",
+        "Góc B (Bằng chứng / Before–After thật): Đặt thông số trước/sau hoặc tình huống sử dụng thật ngay dòng 1.",
+        "Góc C (Phản biện định kiến cũ): Chỉ rõ vì sao cách làm cũ đang rò tiền và giải pháp gọn hơn ở điểm nào.",
+        "Mỗi góc chốt bằng 1 CTA duy nhất rõ bước kế tiếp, sạch từ nhạy cảm chính sách quảng cáo."
+      ],
+      "required_facts": [
+        "1 nỗi đau đo được của khách hàng mục tiêu",
+        "1 bằng chứng/thông số sản phẩm có thật",
+        "1 ưu đãi hoặc bước thử không rủi ro"
+      ],
+      "avoid": [
+        "CẤM cam kết tuyệt đối 100%, x10 doanh thu hoặc từ cấm chính sách Meta/TikTok",
+        "CẤM nhồi 5 thông điệp trong 1 mẫu quảng cáo",
+        "CẤM emoji dày đặc đầu mọi dòng"
+      ],
+      "visual_pairing": "Ảnh so sánh 2 cột Before/After hoặc ảnh sản phẩm trong bối cảnh dùng thật, chữ trên ảnh ≤ 8 từ."
+    },
+    {
+      "id": "TPL-19",
+      "name": "Zalo OA Broadcast & Kịch Bản Nhắn Tin 1-1 / Chăm Khách",
+      "domain": "performance-ads-zalo",
+      "genre": "sales",
+      "archetype": "AR-02",
+      "voice_code": "DN-03",
+      "target_words": [
+        35,
+        95
+      ],
+      "beats": [
+        "1. Gọi đúng xưng hô và vùng miền tự nhiên (≤ 1 dòng ngắn, không văn mẫu CSKH 'Kính gửi Quý khách hàng thân mến').",
+        "2. Đi thẳng 1 lý do nhắn hôm nay + 1 lợi ích hoặc thông tin hữu ích cụ thể (≤ 50 từ).",
+        "3. Kết bằng 1 bước phản hồi nhẹ nhàng duy nhất (1 nút/1 câu trả lời ngắn) — không hối thúc."
+      ],
+      "required_facts": [
+        "Lý do nhắn cụ thể (lịch hẹn, cập nhật đơn, ưu đãi thật hoặc tài liệu hữu ích)",
+        "Cặp xưng hô đúng vai và vùng miền"
+      ],
+      "avoid": [
+        "CẤM viết tin Zalo dài > 110 từ gây ngợp màn hình",
+        "CẤM giọng tổng đài máy móc và chuỗi dấu chấm than !!!"
+      ],
+      "visual_pairing": "Thuần chữ hoặc đúng 1 thẻ ảnh thông tin gọn (tỉ lệ 16:9 hoặc 1:1 cho Zalo OA)."
+    },
+    {
+      "id": "TPL-20",
+      "name": "Copy 2 Lớp Nghĩa — Poster, Visualize Image & Caption Post Viral",
+      "domain": "visual-carousel-card",
+      "genre": "visual_text",
+      "archetype": "AR-10",
+      "voice_code": "CN-08",
+      "target_words": [
+        12,
+        110
+      ],
+      "beats": [
+        "Headline trên ảnh (4–10 từ): Một câu 2 lớp nghĩa (nghĩa đen đời thường + nghĩa bóng đánh trúng nỗi đau ngành) hoặc con số đối lập sắc nét.",
+        "Phụ đề trên ảnh (≤ 15 từ, tùy chọn): Chốt rõ ngữ cảnh hoặc cặp so sánh 2 cột.",
+        "Caption đi kèm (35–95 từ): Mở rộng góc nhìn hậu trường đằng sau tấm ảnh — TUYỆT ĐỐI không đọc lại nguyên văn chữ trên ảnh."
+      ],
+      "required_facts": [
+        "1 cặp đối lập hoặc sự thật cốt lõi nén được vào 1 khung hình",
+        "1 chi tiết thực tế để đặt ở phần caption bổ trợ"
+      ],
+      "avoid": [
+        "CẤM nhồi > 35 từ lên 1 tấm ảnh",
+        "CẤM chữ Việt mất dấu hoặc font rườm rà",
+        "CẤM khẩu hiệu dạy đời 'Đừng X mà Y'"
+      ],
+      "visual_pairing": "1 tấm ảnh Visualize (Infographic 2 cột, biểu đồ 1 điểm nhấn, sơ đồ quy trình hoặc ảnh biên tập mộc), ≥ 65% khoảng trắng."
+    },
+    {
+      "id": "TPL-21",
+      "name": "Kịch Bản Video Dài / YouTube / Podcast / Webinar (3–12 phút)",
+      "domain": "video-reels-script",
+      "genre": "script",
+      "archetype": "AR-09",
+      "voice_code": "DS-11",
+      "target_words": [
+        450,
+        1600
+      ],
+      "beats": [
+        "0–15s (Hook & Open Loop): Đặt thẳng câu hỏi thật hoặc kết quả bất ngờ sẽ chứng minh ở phần sau; cấm mở 'Xin chào các bạn đã quay trở lại'.",
+        "Chương 1 (Bối cảnh & Ngộ nhận): Bóc sai lầm phổ biến bằng 1 ví dụ cụ thể.",
+        "Chương 2 (Cơ chế & Bằng chứng thật): Đi qua 2–3 bước/nguyên lý với câu thoại ≤ 28 từ, chuyển cảnh bằng lời nói đời thường.",
+        "Chương 3 (Case áp dụng & Giới hạn): Cho thấy khi nào dùng được và khi nào không.",
+        "Chốt (Narrative Loop Closure): Quay lại khóa đúng hình ảnh/tình huống mở đầu ở 15 giây đầu tiên."
+      ],
+      "required_facts": [
+        "Ít nhất 2 case hoặc số liệu thực địa",
+        "1 chi tiết mở đầu để khóa vòng ở đoạn kết"
+      ],
+      "avoid": [
+        "0 liên từ văn viết ('tuy nhiên, bên cạnh đó, hơn nữa, do đó')",
+        "Không câu thoại nào dài > 28 từ gây hụt hơi",
+        "Không xin like/subscribe bằng câu sáo cũ"
+      ],
+      "visual_pairing": "B-roll thao tác thật + slide sơ đồ tối giản chuyển cảnh mỗi 15–25 giây."
+    },
+    {
+      "id": "TPL-22",
+      "name": "Bài Trụ Cột SEO / AEO / GEO (Answer-First cho Google & AI Search)",
+      "domain": "seo-aeo-longform",
+      "genre": "general",
+      "archetype": "AR-08",
+      "voice_code": "KT-05",
+      "target_words": [
+        600,
+        1800
+      ],
+      "beats": [
+        "Đoạn mở Answer-First (45–65 từ): Trả lời thẳng câu hỏi tìm kiếm chính ngay đầu bài để Google AI Overview / Perplexity trích dẫn chính xác.",
+        "Bảng tóm tắt / đối chiếu số liệu thật (Information Gain): Đưa dữ liệu đo thật, bảng giá hoặc so sánh thực nghiệm mà bài tổng hợp AI không có.",
+        "Các mục H2 dạng câu hỏi thực tế của người tìm, mỗi mục đi thẳng vào giải pháp + ví dụ thật.",
+        "Kết gọn bằng checklist kiểm tra hoặc bảng lỗi hay gặp (bỏ hoàn toàn đoạn 'Tóm lại trong bài viết này...')."
+      ],
+      "required_facts": [
+        "1 câu trả lời trực diện có thể đứng độc lập",
+        "Bảng đối chiếu hoặc số liệu thực nghiệm có nguồn/điều kiện rõ"
+      ],
+      "avoid": [
+        "CẤM mở bài vòng vo kiểu 'X là gì? Trong thời đại hiện nay...'",
+        "CẤM nhồi từ khóa cứng nhắc và lặp đoạn kết sáo"
+      ],
+      "visual_pairing": "Sơ đồ kiến trúc/bảng đối chiếu gốc có alt-text mô tả rõ ràng."
+    },
+    {
+      "id": "TPL-23",
+      "name": "Status Nền Màu Facebook Siêu Ngắn Viral (5–28 từ — 1 Cú Đấm Tâm Lý)",
+      "domain": "threads-short-social",
+      "genre": "micro_social",
+      "archetype": "AR-12",
+      "voice_code": "DS-10",
+      "target_words": [
+        5,
+        28
+      ],
+      "beats": [
+        "Dòng duy nhất (5–28 từ, tối đa 1–2 câu ngắn): Nói thẳng 1 sự thật ai cũng đang nghĩ nhưng chưa nói thành lời, 1 câu ngược dòng sắc, hoặc 1 quan sát đời thường trúng tim.",
+        "TUYỆT ĐỐI không giải thích thêm câu thứ 3, không chèn link, không rải hashtag — để khoảng trống cho người đọc tự nhảy vào bình luận."
+      ],
+      "required_facts": [
+        "1 góc nhìn sắc từ sóng thị trường thật hoặc trải nghiệm đời thường ai đọc cũng thấy mình trong đó"
+      ],
+      "avoid": [
+        "CẤM giải thích dài dòng phá nhịp 1,5 giây",
+        "CẤM giọng dạy đời đạo lý sáo ('Đừng X mà Y')",
+        "CẤM câu hỏi xin tương tác lộ liễu ('Bạn có đồng ý không?')"
+      ],
+      "visual_pairing": "KHÔNG cần ảnh riêng — đăng thẳng bằng tính năng nền màu đơn sắc tương phản cao có sẵn của Facebook (đen/trắng, xanh đậm/trắng hoặc be ấm/chữ đen)."
+    },
+    {
+      "id": "TPL-24",
+      "name": "Tâm Tình Gần Gũi & Triết Lý Ứng Dụng Không Mùi Dạy Đời (Ẩn dụ đời thường → Chốt nhẹ)",
+      "domain": "personal-brand-story",
+      "genre": "social",
+      "archetype": "AR-13",
+      "voice_code": "DS-11",
+      "target_words": [
+        85,
+        340
+      ],
+      "beats": [
+        "1. Mở bằng 1 chi tiết vật lý bình dân quen thuộc hoặc 1 trải nghiệm nhỏ vừa gặp (1 câu gọn ≤ 15 từ, 0 rào đón).",
+        "2. Dẫn sang sự thật đời thực bằng chuỗi câu nhịp thở biến thiên (đoạn ~16–22 từ, xen câu ngắn 6 từ với câu phức nối bằng 'thì / khi / mà / nhưng / nếu').",
+        "3. Bóc đúng 1 góc nhìn sâu sắc về công việc/kinh doanh/cuộc sống kèm 1 chú thích nhỏ hóm hỉnh trong ngoặc đơn (...) nếu hợp ngữ cảnh.",
+        "4. Khóa vòng nhẹ nhàng về hình ảnh mở đầu hoặc buông 1 câu kết điềm tĩnh (0 dấu !, 0 hashtag, 0 câu hỏi mồi tương tác)."
+      ],
+      "required_facts": [
+        "1 hình ảnh/tình huống đời thường cụ thể quay phim được",
+        "1 góc nhìn thực tế đúc rút từ trải nghiệm thật"
+      ],
+      "avoid": [
+        "CẤM 0 hashtag, CẤM dòng ALL CAPS, hạn chế tối đa dấu chấm than (!)",
+        "CẤM giọng diễn giả hô hào đạo lý hay emoji bullet đầu dòng",
+        "CẤM kết bằng 'Bạn nghĩ sao? Comment bên dưới nhé!'"
+      ],
+      "visual_pairing": "Thuần chữ cho bài ≥ 100 từ; hoặc 1 tấm ảnh mộc/visualize tối giản cho bài ngắn 15–60 từ."
     }
   ]
 }

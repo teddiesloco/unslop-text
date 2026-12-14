@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.1.0",
-  "description": "10 Archetype văn phong, spacing, bố cục, hình ảnh, kịch bản nói và chữ trên ảnh (AR-01..AR-10) chưng cất định lượng ẩn danh từ bài mẫu thực tế + đối chiếu chuẩn quốc tế (0 tên cá nhân bên thứ ba).",
+  "schema_version": "6.0.0",
+  "description": "13 Archetype văn phong, spacing, bố cục, hình ảnh, TMĐT, kịch bản nói, chữ trên ảnh, status nền màu & tâm tình gần gũi (AR-01..AR-13) chưng cất định lượng ẩn danh từ bài mẫu thực tế + đối chiếu chuẩn quốc tế (0 tên cá nhân bên thứ ba).",
   "archetypes": [
     {
       "id": "AR-01",
@@ -400,6 +400,78 @@
       "visual_language": "Ưu tiên thuần chữ cho bài phân tích P&L/chính sách sâu (77% bài TOP 20% thuần chữ vượt trội về lượt chia sẻ). Khi kèm ảnh ở bài case triển khai, chỉ dùng ảnh chụp bảng số liệu thật, hiện trường kho/vận hành hoặc giao diện hệ thống thật — tránh ảnh AI bóng nhựa.",
       "hook_pattern": "Mở bằng tiêu đề nén 2–10 từ gọi thẳng thế cục ('Game khó', 'Bài toán biên lãi 5–10%') hoặc neo ngay con số chi phí/thuế/chính sách đang đè lên người bán.",
       "psychology_insight": "Người kinh doanh TMĐT dị ứng văn đạo lý và khẩu hiệu bán hàng. Giọng ngang hàng trần trụi về tiền thật (biên lãi, vốn đọng, phí tuân thủ), 0 emoji và chốt bằng Soft-CTA hài khô tạo mức chia sẻ cao gấp nhiều lần bài đăng ảnh thông thường mà không gây phản cảm."
+    },
+    {
+      "id": "AR-12",
+      "name": "Status Nền Màu Facebook & Phát Ngôn Siêu Ngắn Viral (Micro-Punch 5–28 từ)",
+      "use_cases": [
+        "Status nền màu có sẵn trên Facebook",
+        "Phát ngôn sắc 1–2 câu mở tranh luận trên Threads/X",
+        "Câu nói hộ nỗi ấm ức ngầm hoặc quan sát đời thường trúng tim"
+      ],
+      "metrics_target": {
+        "median_words": [
+          5,
+          28
+        ],
+        "viral_sweet_spot_words": [
+          8,
+          22
+        ],
+        "avg_para_words": [
+          5,
+          28
+        ],
+        "avg_sentence_words": [
+          5,
+          18
+        ],
+        "cv_min": 0.0,
+        "block_sd_min": 0.0,
+        "double_newline_spacing": false,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Đúng 1 khối siêu gọn 5–28 từ (1–2 câu ngắn tối đa), không giải thích dài dòng, không chèn link, không rải hashtag. Toàn bộ lực dừng mắt nằm ở độ sắc của 1 ý duy nhất đọc xong trong 1,5 giây.",
+      "visual_language": "Dùng trực tiếp khung nền màu đơn sắc tương phản cao có sẵn của Facebook (đen/trắng, xanh navy/trắng hoặc be ấm/đen) — không cần ảnh thiết kế rườm rà.",
+      "hook_pattern": "Vào thẳng cú đấm tâm lý ngay từ chữ đầu tiên: 1 sự thật ai cũng nghĩ mà chưa ai nói thành lời, hoặc 1 quan sát ngược dòng đời thường.",
+      "psychology_insight": "Ma sát đọc bằng 0: người lướt feed tiêu thụ trọn ý trong 1,5 giây mà không cần bấm 'Xem thêm', kích hoạt phản xạ đồng cảm tức thì để bình luận bổ sung câu chuyện của riêng họ hoặc bấm Share về tường."
+    },
+    {
+      "id": "AR-13",
+      "name": "Tâm tình gần gũi & Triết lý đời thường ứng dụng (0 Hashtag · 0 Dấu ! · Giải áp cuối bài)",
+      "use_cases": [
+        "Chia sẻ góc nhìn cuộc sống, công việc, quản trị và kinh doanh theo giọng người bạn ngồi cà phê",
+        "Bài viết nhân hiệu/thương hiệu ấm áp, điềm tĩnh, dễ đọc lướt và tỷ lệ chia sẻ cực cao",
+        "Dạy/giải thích điều sâu sắc bằng ẩn dụ đời thường mà tuyệt đối không mang mùi lên lớp"
+      ],
+      "metrics_target": {
+        "median_words": [
+          40,
+          260
+        ],
+        "viral_sweet_spot_words": [
+          95,
+          340
+        ],
+        "avg_para_words": [
+          14,
+          24
+        ],
+        "avg_sentence_words": [
+          10,
+          17
+        ],
+        "cv_min": 0.41,
+        "block_sd_min": 6.0,
+        "double_newline_spacing": false,
+        "emoji_max": 0,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Đoạn cực thoáng ~16–22 từ/đoạn, tách nhịp theo hơi thở trò chuyện, CV cao (~0,48–0,55) trộn mượt câu 5–9 từ với câu phức nối bằng 'thì / khi / mà / nhưng / nếu / vì / nên'. 0 hashtag, 0 dòng ALL CAPS, gần như 0 dấu '!' và em-dash; dùng dấu '...' để ngắt suy tư và '(...)' để chú thích hóm hỉnh bên lề; chỉ nhấn 1–2 từ viết hoa có trọng âm khi thật cần.",
+      "visual_language": "80% bài sâu thuần chữ; ~20% bài siêu ngắn (10–30 từ) kèm đúng 1 tấm ảnh đời thường hoặc ảnh minh họa nhẹ có chiều sâu cảm xúc, cấm ảnh AI bóng nhựa.",
+      "hook_pattern": "Mở thẳng bằng 1 quan sát vật lý đời thường (hoa có gai, ly cà phê đắng, 8h sáng uể oải) hoặc 1 mệnh đề ngắn gọn không rào đón.",
+      "psychology_insight": "Kỹ thuật 'giải áp đạo lý': càng chạm tầng triết lý sâu càng giữ giọng điềm tĩnh, khiêm tốn (không dấu !, không hỏi mồi tương tác, kết buông nhẹ hoặc thả 1 câu tự trào duyên dáng) nên người đọc đón nhận như lời tâm tình của bạn thân và tự nguyện chia sẻ."
     }
   ]
 }

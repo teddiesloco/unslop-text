@@ -81,14 +81,14 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "unslop-text")
         self.assertIn("AgentSea", by_id[1]["result"]["instructions"])
         tools = by_id[3]["result"]["tools"]
-        self.assertEqual(len(tools), 15)
+        self.assertEqual(len(tools), 26)
 
         for cid in range(4, 19):
             self.assertFalse(by_id[cid]["result"]["isError"], msg=f"Tool call id={cid} failed: {by_id[cid]}")
             payload = json.loads(by_id[cid]["result"]["content"][0]["text"])
             self.assertIsInstance(payload, dict)
 
-        self.assertEqual(json.loads(by_id[14]["result"]["content"][0]["text"])["count"], 11)
+        self.assertEqual(json.loads(by_id[14]["result"]["content"][0]["text"])["count"], 13)
         self.assertEqual(json.loads(by_id[7]["result"]["content"][0]["text"])["verdict"], "IMPROVED")
         self.assertTrue(json.loads(by_id[8]["result"]["content"][0]["text"])["privacy"]["anonymized"])
         self.assertEqual(json.loads(by_id[17]["result"]["content"][0]["text"])["angle_count"], 5)
@@ -101,7 +101,7 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ], content_length=True)
         self.assertEqual(len(resps), 2)
-        self.assertEqual(len(resps[1]["result"]["tools"]), 15)
+        self.assertEqual(len(resps[1]["result"]["tools"]), 26)
 
     def test_mcp_public_safe_mode_hides_star_and_blocks_call(self) -> None:
         resps = self._run_session([
@@ -114,7 +114,7 @@ class TestUnslopMCP(unittest.TestCase):
         by_id = {r["id"]: r for r in resps}
         self.assertNotIn("github.com", by_id[1]["result"]["instructions"])
         names = {t["name"] for t in by_id[2]["result"]["tools"]}
-        self.assertEqual(len(names), 14)
+        self.assertEqual(len(names), 23)
         self.assertNotIn("unslop_star_repo", names)
         self.assertTrue(by_id[3]["result"]["isError"])
         self.assertFalse(by_id[4]["result"]["isError"])

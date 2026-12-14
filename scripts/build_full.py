@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_full.py — Dựng tự động bộ phân phối của unslop-text v5.5.0 (AgentSea):
+build_full.py — Dựng tự động bộ phân phối của unslop-text v6.0.0 (AgentSea):
   1. UNSLOP-TEXT-full.md           (bản gộp đầy đủ 1 tệp cho công cụ đọc một file)
   2. dist/unslop-text-compact.md   (bản rút gọn tối ưu token cho hộp thoại ngắn)
   3. dist/unslop-text-skill.zip    (gói ZIP sạch đặt SKILL.md, rules, references, scripts)
@@ -43,7 +43,7 @@ def collect_full() -> list[pathlib.Path]:
 
 def build_full_doc() -> str:
     parts = [
-        "# UNSLOP-TEXT v5.5.0 — bản gộp một tệp (AgentSea · MIT)\n",
+        "# UNSLOP-TEXT v6.0.0 — bản gộp một tệp (AgentSea · MIT)\n",
         "Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text). Sửa nội dung ở tệp gốc rồi chạy lại "
         "`python3 scripts/build_full.py`; không sửa trực tiếp tệp này.\n",
     ]
@@ -69,8 +69,10 @@ def build_compact_doc() -> str:
         ROOT / "references" / "kich-ban-va-chu-tren-anh.md",
         ROOT / "references" / "chuyen-doi-va-ke-chuyen.md",
         ROOT / "references" / "ghostwriting-va-brand-voice.md",
+        ROOT / "references" / "phuong-ngu-3-mien-va-ban-sac.md",
+        ROOT / "references" / "market-viral-research-va-concept-matrix.md",
     ]
-    parts = ["# UNSLOP-TEXT v5.5.0 — bản rút gọn (AgentSea · MIT)\n"]
+    parts = ["# UNSLOP-TEXT v6.0.0 — bản rút gọn (AgentSea · MIT)\n"]
     for p in core_files:
         if p.exists():
             rel = p.relative_to(ROOT).as_posix()

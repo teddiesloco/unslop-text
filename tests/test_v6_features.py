@@ -1,0 +1,313 @@
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import unslop_core as core  # noqa: E402
+import unslop_mcp as mcp  # noqa: E402
+import unslop_persona as persona_mod  # noqa: E402
+import unslop_research as research_mod  # noqa: E402
+
+
+class TestV6Features(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._old_home = os.environ.get("UNSLOP_HOME")
+        os.environ["UNSLOP_HOME"] = self._tmpdir.name
+
+    def tearDown(self) -> None:
+        if self._old_home is None:
+            os.environ.pop("UNSLOP_HOME", None)
+        else:
+            os.environ["UNSLOP_HOME"] = self._old_home
+        self._tmpdir.cleanup()
+
+    def test_persona_slug_security_and_interview_modes(self) -> None:
+        with self.assertRaises(ValueError):
+            persona_mod.sanitize_slug("../etc/passwd")
+        with self.assertRaises(ValueError):
+            persona_mod.sanitize_slug("Ten Co Dau")
+
+        q_step1 = persona_mod.get_interview_step(mode="quick", step=1)
+        self.assertEqual(len(q_step1["questions"]), 3)
+        self.assertEqual(q_step1["total_questions"], 6)
+
+        d_all_count = persona_mod.get_interview_step(mode="deep", step=1)["total_questions"]
+        self.assertEqual(d_all_count, 15)
+
+        existing = {"role": "Founder", "dialect": "south", "audience_icp": "SME", "common_enemy": "Lùa gà"}
+        q_skip = persona_mod.get_interview_step(mode="quick", existing_persona=existing)
+        self.assertIn("q1_role_dialect", q_skip["skipped_already_known"])
+        self.assertIn("q2_audience_enemy", q_skip["skipped_already_known"])
+        self.assertEqual(len(q_skip["questions"]), 1)
+
+    def test_persona_protect_list_never_say_and_redzone_immutability(self) -> None:
+        p, path = persona_mod.save_persona({
+            "slug": "founder-south",
+            "display_name": "Founder Nam",
+            "role": "Founder",
+            "dialect": "south",
+            "pronouns": {"self": "mình", "audience": "anh em"},
+            "emoji_budget": 1,
+            "protect_list": ["nói một cách đơn giản", "gọn ơ"],
+            "never_say": ["bứt phá ngoạn mục", "chìa khóa vàng"],
+            "story_proof_bank": [{"id": "SP-01", "topic": "vận hành", "fact": "cắt thời gian đối soát từ 3 giờ xuống 15 phút"}],
+        })
+        self.assertTrue(path.exists())
+        loaded = persona_mod.load_persona("founder-south")
+        self.assertEqual(loaded["dialect"], "south")
+
+        # Cụm trong protect_list được miễn luật mềm SYN_MORE_THAN_EVER
+        txt_protected = "Nói một cách đơn giản, mình vừa cắt thời gian đối soát từ 3 giờ xuống 15 phút cho anh em gọn ơ luôn nha."
+        rep_p = core.analyze_text(txt_protected, genre="social", persona_profile=loaded)
+        rids_p = {f["rule_id"] for f in rep_p["findings"]}
+        self.assertNotIn("SYN_MORE_THAN_EVER", rids_p)
+
+        # Nhưng Protect-List TUYỆT ĐỐI không được miễn lỗi cứng RED3_SECRET_LEAK
+        p_evil = dict(loaded)
+        p_evil["protect_list"] = ["sk-1234567890abcdefghijklmnop"]
+        rep_red = core.analyze_text("Khóa bị lọt sk-1234567890abcdefghijklmnop ở đây.", genre="social", persona_profile=p_evil)
+        self.assertIn("RED3_SECRET_LEAK", {f["rule_id"] for f in rep_red["findings"]})
+
+        # Vi phạm never_say bị bắt ngay + Blind Voice Check báo trượt
+        txt_bad = "Anh em hãy bứt phá ngoạn mục đấy nhé, đừng bỏ lỡ."
+        align_bad = core.check_persona_alignment(txt_bad, loaded, genre="social")
+        self.assertFalse(align_bad["passed"])
+        self.assertTrue(align_bad["checks"]["never_say_violations"])
+        self.assertTrue(align_bad["checks"]["dialect_issues"])
+
+        align_ok = core.check_persona_alignment(txt_protected, loaded, genre="social")
+        self.assertTrue(align_ok["passed"])
+        self.assertIn("SP-01", align_ok["checks"]["story_proof_ids_matched"])
+
+    def test_edit_diff_calibration_learns_never_say_and_protect_phrases(self) -> None:
+        p, _ = persona_mod.save_persona({"slug": "cal-user", "dialect": "south", "emoji_budget": 2})
+        ai_draft = "🔥 Hãy tối ưu hóa quy trình ngay hôm nay để vươn tầm cao mới nhé bạn."
+        user_edited = "Nói thiệt, cứ gọt quy trình cho gọn ơ trước đã nha anh em."
+        cal = persona_mod.calibrate_persona_from_edit(ai_draft, user_edited, p, save=True)
+        self.assertTrue(cal["saved"])
+        self.assertTrue(cal["learned"]["added_never_say"])
+        self.assertTrue(cal["learned"]["added_protect_phrases"])
+        reloaded = persona_mod.load_persona("cal-user")
+        self.assertEqual(len(reloaded["calibration_history"]), 1)
+        self.assertEqual(reloaded["emoji_budget"], 0)
+
+    def test_vn_three_region_dialects_clash_quote_exempt_and_caricature(self) -> None:
+        # Miền Nam dính tiểu từ Bắc
+        rep_clash = core.analyze_text("Mình thấy cách này ổn đấy nhé, anh em thử xem nhỉ.", genre="social", dialect="south")
+        self.assertIn("DIALECT_MIX_CLASH", {f["rule_id"] for f in rep_clash["findings"]})
+
+        # Nhưng nếu nằm trong trích dẫn trực tiếp thì được miễn
+        rep_quote = core.analyze_text('Khách ngoài Hà Nội nhắn: "Ổn đấy nhé em", mình nghe xong thấy ấm lòng quá nha.', genre="social", dialect="south")
+        self.assertNotIn("DIALECT_MIX_CLASH", {f["rule_id"] for f in rep_quote["findings"]})
+
+        # Miền Bắc dính tiểu từ Nam
+        rep_north_clash = core.analyze_text("Thiệt ra cách này hông có hiệu quả đâu nha nghen.", genre="social", dialect="north")
+        self.assertIn("DIALECT_MIX_CLASH", {f["rule_id"] for f in rep_north_clash["findings"]})
+
+        # Miền Trung giữ 90% phổ thông + 1 điểm nhấn nhẹ -> sạch 0 lỗi phương ngữ
+        rep_central_ok = core.analyze_text("Làm xong đơn sáng nay lúc 8h, thiệt tình thấy nhẹ đầu hẳn nghe.", genre="social", dialect="central")
+        self.assertEqual(rep_central_ok["metrics"]["clash_count"], 0)
+        self.assertEqual(rep_central_ok["metrics"]["caricature_flags"], 0)
+
+        # Miền Trung nhồi giả giọng lố -> bắt DIALECT_CARICATURE_OVERLOAD
+        rep_cari = core.analyze_text("Trời ơi mô tê răng rứa chi mô eng ơi mi tau khổ quá.", genre="social", dialect="central")
+        self.assertIn("DIALECT_CARICATURE_OVERLOAD", {f["rule_id"] for f in rep_cari["findings"]})
+
+    def test_micro_social_fb_background_gate_and_viral_depth_rules(self) -> None:
+        # Status nền màu Facebook 15 từ siêu sắc -> PASS 5/5 trên micro_social!
+        bg_status = "Người bận nhất phòng thường không phải người làm nhiều nhất, mà là người sửa lỗi nhiều nhất."
+        gate_ok = core.run_publish_gate(bg_status, genre="micro_social", target_archetype="AR-12")
+        self.assertTrue(gate_ok["passed"], msg=json.dumps(gate_ok["gates"], ensure_ascii=False))
+        self.assertLessEqual(gate_ok["slop_score"], 15)
+
+        # Rỗng trên micro_social vẫn bị chặn EMPTY_CONTENT
+        gate_empty = core.run_publish_gate("   ", genre="micro_social")
+        self.assertFalse(gate_empty["passed"])
+        self.assertIn("EMPTY_CONTENT", gate_empty["verdict"])
+
+        # Bắt câu chuyển đoạn rỗng (Low Information Gain) mà GPT 6.3 Astra chỉ ra
+        generic_bridge = "Hai thông tin đặt cạnh nhau mang đến một góc nhìn thực tế: cơ hội rõ hơn và rủi ro cũng rõ theo."
+        rep_bridge = core.analyze_text(generic_bridge, genre="social")
+        self.assertIn("LEX_GENERIC_TRANSITION_BRIDGE", {f["rule_id"] for f in rep_bridge["findings"]})
+
+    def test_living_slop_tell_ingestion_and_redos_guard(self) -> None:
+        with self.assertRaises(ValueError):
+            persona_mod.add_custom_tell(pattern="(a+)+$", label="ReDoS xấu")
+
+        added = persona_mod.add_custom_tell(
+            pattern=r"một bước chuyển dịch thầm lặng",
+            label="Dấu AI mới ghi nhận tháng 12",
+            weight=8,
+        )
+        tid = added["added"]["id"]
+        rep = core.analyze_text("Đây là một bước chuyển dịch thầm lặng của toàn ngành.", genre="social")
+        self.assertIn(tid, {f["rule_id"] for f in rep["findings"]})
+
+        rm = persona_mod.remove_custom_tell(tid)
+        self.assertTrue(rm["removed"])
+        rep2 = core.analyze_text("Đây là một bước chuyển dịch thầm lặng của toàn ngành.", genre="social")
+        self.assertNotIn(tid, {f["rule_id"] for f in rep2["findings"]})
+
+    def test_market_research_brief_and_content_bundle_v1(self) -> None:
+        brief = research_mod.build_viral_research_brief(
+            "Chi phí sàn TMĐT tăng 2026",
+            market_signals=["Phí sàn tăng 3% từ tháng 11", "Nhiều shop doanh thu 1 tỷ vẫn lỗ ròng"],
+            goal="viral_reach",
+            dialect="south",
+        )
+        self.assertTrue(brief["market_research_gate"]["has_live_signals"])
+        concept_ids = [c["id"] for c in brief["recommended_concepts"]]
+        self.assertIn("fb_bg_oneliner", concept_ids)
+        self.assertIn("visualize_image_caption", concept_ids)
+        self.assertEqual(len(brief["hook_variants"]), 4)
+
+        sample_post = (
+            "Tháng trước đội mình cắt 4 tiếng làm báo cáo mỗi ngày xuống còn 15 phút.\n\n"
+            "Không phải nhờ mua thêm phần mềm đắt tiền, mà vì bỏ hẳn 3 bước chép tay trùng lặp.\n\n"
+            "Sáng nay 8h30 cả nhóm đã chốt xong số để tập trung xử lý đơn."
+        )
+        bundle = core.export_content_bundle(sample_post, genre="social", dialect="south", topic="Cắt 4 tiếng làm báo cáo")
+        self.assertEqual(bundle["schema"], "unslop.content_bundle.v1")
+        self.assertTrue(bundle["gate_verdict"]["passed"])
+        self.assertTrue(bundle["visualize_image_brief"]["visual_gate_check"]["passed"])
+        self.assertGreaterEqual(len(bundle["visual_slides"]), 2)
+        self.assertGreaterEqual(len(bundle["video_beats"]), 2)
+        self.assertEqual(bundle["video_beats"][0]["dialect"], "south")
+
+    def test_mcp_v6_public_safe_isolation(self) -> None:
+        resp_full = mcp.handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}, public_safe=False)
+        resp_pub = mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, public_safe=True)
+        full_names = {t["name"] for t in resp_full["result"]["tools"]}
+        pub_names = {t["name"] for t in resp_pub["result"]["tools"]}
+        self.assertEqual(len(full_names), 26)
+        self.assertEqual(len(pub_names), 23)
+        self.assertIn("unslop_persona_clone", pub_names)
+        self.assertIn("unslop_spy_analyze", pub_names)
+        for blocked in ("unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"):
+            self.assertNotIn(blocked, pub_names)
+            r_blk = mcp.handle_request(
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": blocked, "arguments": {}}},
+                public_safe=True,
+            )
+            self.assertTrue(r_blk["result"]["isError"])
+
+        # unslop_persona_calibrate trong --public-safe ép save=False không ghi ra đĩa
+        r_cal = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                    "name": "unslop_persona_calibrate",
+                    "arguments": {
+                        "ai_draft": "Hãy tối ưu hóa quy trình ngay hôm nay nhé.",
+                        "user_edited": "Làm cho gọn trước đã nha.",
+                        "save": True,
+                    },
+                },
+            },
+            public_safe=True,
+        )
+        self.assertFalse(r_cal["result"]["isError"])
+        payload = json.loads(r_cal["result"]["content"][0]["text"])
+        self.assertFalse(payload["saved"])
+
+    def test_cli_v6_commands_smoke(self) -> None:
+        env = dict(os.environ, UNSLOP_HOME=self._tmpdir.name)
+        r_dia = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "unslop_cli.py"), "dialect", "list", "--json"],
+            capture_output=True, text=True, check=False, env=env,
+        )
+        self.assertEqual(r_dia.returncode, 0, msg=r_dia.stderr)
+        self.assertEqual(json.loads(r_dia.stdout)["count"], 4)
+
+        r_res = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "unslop_cli.py"), "research", "Thuế TMĐT 2026", "--dialect", "south", "--json"],
+            capture_output=True, text=True, check=False, env=env,
+        )
+        self.assertEqual(r_res.returncode, 0, msg=r_res.stderr)
+        self.assertIn("recommended_concepts", json.loads(r_res.stdout))
+
+    def test_persona_clone_from_any_corpus_and_public_safe(self) -> None:
+        samples = [
+            {"text": "Bữa vô tình ngồi quán cà phê, tui thấy nhiều bạn cứ vội chạy theo trào lưu...\nNhưng nếu làm chắc từng bước thì đỡ mệt hơn nhiều nha.", "reactions": 500, "shares": 40},
+            {"text": "Mấy chuyện nhỏ ngoài đời (tưởng vô hại) nhưng lặp lại 3 tháng thì thành thói quen lớn luôn nha.\nCứ từ từ mà sửa thôi.", "reactions": 800, "shares": 90},
+            {"text": "Chạy nhanh mà sai hướng thì càng chạy càng xa đích.\nNhiều khi dừng lại 15 phút nhìn bản đồ lại về sớm hơn cả tuần.", "reactions": 1200, "shares": 150},
+        ]
+        cloned = persona_mod.clone_persona_from_records(
+            samples,
+            slug="cloned-creator",
+            display_name="Cloned Creator",
+            formal_spelling=True,
+            sanitize_fn=core.sanitize_for_learning,
+            save=True,
+        )
+        self.assertTrue(cloned["saved"])
+        self.assertTrue(cloned["privacy"]["anonymized"])
+        self.assertEqual(cloned["persona"]["dialect"], "south")
+        self.assertEqual(cloned["persona"]["pronouns"]["self"], "mình")  # formal_spelling đổi tui -> mình
+        self.assertEqual(cloned["stylometry_blueprint"]["casing_profile"]["allcaps_full_lines"], 0)
+        self.assertIn("stylometry_blueprint", persona_mod.load_persona("cloned-creator"))
+
+        # Kiểm trong --public-safe ép save=False
+        r_pub = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {"name": "unslop_persona_clone", "arguments": {"records": samples, "slug": "ephemeral-clone", "save": True}},
+            },
+            public_safe=True,
+        )
+        self.assertFalse(r_pub["result"]["isError"])
+        p_pub = json.loads(r_pub["result"]["content"][0]["text"])
+        self.assertFalse(p_pub["saved"])
+
+    def test_spy_competitor_cli_and_mcp(self) -> None:
+        env = dict(os.environ, UNSLOP_HOME=self._tmpdir.name)
+        corpus_file = pathlib.Path(self._tmpdir.name) / "rival.jsonl"
+        rows = [
+            {"text": f"Bữa nay ngồi coi lại số đơn tháng {i+1}, thấy nhiều bạn cứ vội chạy quảng cáo...\nNhưng nếu làm chắc sản phẩm trước thì đỡ tốn nhiều nha.", "reactions": 1200 if i < 2 else 180, "comments": 90 if i < 2 else 12, "shares": 140 if i < 2 else 8, "has_image": i >= 3}
+            for i in range(8)
+        ]
+        corpus_file.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+        out_md = pathlib.Path(self._tmpdir.name) / "spy_report.md"
+        proc = subprocess.run(
+            [
+                sys.executable, str(ROOT / "scripts" / "unslop_cli.py"),
+                "spy", str(corpus_file), "--slug", "rival-style",
+                "--formal-spelling", "--save-persona", "--out-report", str(out_md), "--json",
+            ],
+            capture_output=True, text=True, check=False, env=env,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["schema"], "unslop.spy_report.v1")
+        self.assertTrue(data["persona_saved"])
+        self.assertGreater(data["viral_stratification"]["engagement_multiplier"], 2.0)
+        self.assertTrue(out_md.exists())
+        self.assertIn("TOP 20% Viral", out_md.read_text(encoding="utf-8"))
+
+        # MCP unslop_spy_analyze ở --public-safe ép persona_saved=False
+        r_spy = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {"name": "unslop_spy_analyze", "arguments": {"records": rows, "slug": "pub-rival", "save_persona": True}},
+            },
+            public_safe=True,
+        )
+        self.assertFalse(r_spy["result"]["isError"])
+        self.assertFalse(json.loads(r_spy["result"]["content"][0]["text"])["persona_saved"])
+
+
+if __name__ == "__main__":
+    unittest.main()

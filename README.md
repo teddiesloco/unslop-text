@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://github.com/teddiesloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddiesloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
-  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v5.5.0-10b981?style=flat-square" alt="v5.5.0"></a>
+  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v6.0.0-10b981?style=flat-square" alt="v6.0.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f172a?style=flat-square" alt="MIT License"></a>
   <a href="https://github.com/teddiesloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddiesloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
 </p>
@@ -21,7 +21,7 @@
 <p>
   <a href="#chạy-trong-30-giây"><b>Quick Start</b></a> ·
   <a href="#benchmark-đo-lường-thực-tế"><b>Benchmark</b></a> ·
-  <a href="#9-hồ-sơ-thể-loại-chống-phạt-nhầm"><b>9 Genres</b></a> ·
+  <a href="#10-hồ-sơ-thể-loại-chống-phạt-nhầm"><b>10 Genres</b></a> ·
   <a href="#cài-cho-mọi-agent-coding"><b>7 AI Hosts</b></a> ·
   <a href="#tham-khảo-cli--mcp"><b>CLI &amp; MCP</b></a> ·
   <a href="https://github.com/teddiesloco/unslop-text"><b>⭐ Star Repo</b></a>
@@ -35,8 +35,10 @@
 
 | Bộ công cụ thực chiến | Tài nguyên trong gói | Lệnh chạy ngay |
 |---|---|---|
-| **14 Template × 7 Mảng & 1 Chủ Đề → 5 Góc** | `rules/templates.json` · [templates-da-mang.md](references/templates-da-mang.md) · [vi-du-1-chu-de-5-goc.md](references/vi-du-1-chu-de-5-goc.md) | `unslop template compose --topic "..."` |
-| **Deep-Research Viral & Update Liên Tục** | [quy-trinh-deep-research-viral.md](references/quy-trinh-deep-research-viral.md) | `unslop learn ./posts.jsonl --name <style>` |
+| **24 Template × 10 Mảng & 10 Concept Đa Độ Dài** | `rules/templates.json` · [market-viral-research-va-concept-matrix.md](references/market-viral-research-va-concept-matrix.md) | `unslop research "<chủ đề>"` · `unslop template compose --topic "..."` |
+| **Living Persona & Phỏng Vấn Ngược + 3 Miền VN** | `rules/dialects_vn.json` · [phuong-ngu-3-mien-va-ban-sac.md](references/phuong-ngu-3-mien-va-ban-sac.md) | `unslop persona interview --mode quick` · `unslop dialect check post.md --dialect south` |
+| **Spy Đối Thủ & Clone Bất Kỳ Văn Phong Nào** | `scripts/unslop_persona.py` (`unslop spy` · `unslop persona clone`) | `unslop spy ./rival.jsonl --slug rival-voice --save-persona --out-report spy.md` |
+| **Hợp Đồng `ContentBundle v1` (Ảnh Visualize · Slides · Video)** | `scripts/unslop_research.py` (`unslop bundle`) | `unslop bundle post.md --dialect south --out bundle.json` |
 
 ---
 
@@ -56,13 +58,13 @@ Thay vì hứa suông *"viết tự nhiên hơn"*, mọi tuyên bố của `unsl
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-light.svg">
-    <img alt="unslop-text v5.5.0 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
+    <img alt="unslop-text v6.0.0 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
   </picture>
 </p>
 
-| Phương pháp (trên cùng 44 ca × 9 thể loại) | Precision | Recall | **F1 Score** | **False Positive** | Tách biệt (Slop vs Sạch) |
+| Phương pháp (trên cùng 48 ca × 10 thể loại) | Precision | Recall | **F1 Score** | **False Positive** | Tách biệt (Slop vs Sạch) |
 |---|---:|---:|---:|---:|---:|
-| **`unslop-text v5.5.0` (7-Dim + 9-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+35.0 điểm** (`35.6` vs `0.6`) |
+| **`unslop-text v6.0.0` (7-Dim + 10-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+33.0 điểm** (`34.8` vs `1.8`) |
 | 7-Dim Single-Genre (không tách thể loại) | 100.0% | 63.3% | 77.5% | 0.0% | +25.4 điểm |
 | Keyword-Only Baseline (chỉ lọc từ cấm) | 91.7% | 36.7% | 52.4% | 7.1% | +17.8 điểm |
 
@@ -100,13 +102,14 @@ unslop doctor && unslop eval && unslop benchmark
 
 ---
 
-## 9 Hồ sơ thể loại chống phạt nhầm
+## 10 Hồ sơ thể loại chống phạt nhầm
 
-Phần lớn công cụ chống AI slop rơi vào hai bẫy: (1) phạt nhầm công văn hành chính/phiếu kỹ thuật chuẩn; (2) xóa hết sáo ngữ rồi để lại câu cụt vô hồn. `unslop-text` tách bạch **9 hồ sơ thể loại (`--genre`)** đi kèm **7 chiều SlopScore** và **11 khuôn viết (`AR-01..AR-11`)**:
+Phần lớn công cụ chống AI slop rơi vào hai bẫy: (1) phạt nhầm công văn hành chính/phiếu kỹ thuật chuẩn; (2) xóa hết sáo ngữ rồi để lại câu cụt vô hồn hoặc ép bài status nền màu 15 từ phải viết dài 500 chữ. `unslop-text v6.0.0` tách bạch **10 hồ sơ thể loại (`--genre`)** đi kèm **73+ luật 7 chiều**, **4 hồ sơ phương ngữ 3 miền VN (`--dialect`)** và **13 khuôn viết (`AR-01..AR-13`)**:
 
 | `--genre` | Kênh nội dung | Cơ chế kiểm định chuyên biệt |
 |---|---|---|
-| `social` | Facebook, Fanpage, Threads, X, Zalo, Caption | Hook 3s, đoạn ≤45 từ mobile, CV nhịp ≥0.28, 3 Vùng Đỏ |
+| `social` | Facebook, Fanpage, Threads, X, Zalo, Caption | Hook 3s, đoạn ≤45 từ mobile, CV nhịp ≥0.28, phương ngữ 3 miền, 3 Vùng Đỏ |
+| `micro_social` | **Status Nền Màu Facebook (5–28 từ), Threads 1-liner & Caption siêu ngắn** | Chấp nhận 1–2 câu siêu nén (`AR-12`/`TPL-23`), cảnh báo tràn `>45` từ (`MIC1`), không phạt oan thiếu đoạn dài nhưng vẫn chặn chặt AI slop & Vùng Đỏ |
 | `sales` | Salepage, Landing Page HTML, Copywriting, Offer, Email | Hook 3s, bắt quảng cáo rỗng, Vùng Đỏ 1 & 3, kiểm gradient tím HTML |
 | `script` | **Kịch bản Video, Reels, Shorts, TikTok, Voiceover** | Bắt `SCR1` mở sáo, `SCR2` liên từ văn viết, `SCR3` kết subscribe, `SCR4` câu >28 từ hụt hơi + **ước lượng giây đọc** |
 | `visual_text` | **Chữ trên Ảnh, Carousel Slide, Static Card, Thumbnail** | Ngân sách ≤38 từ/thẻ (`VIS3`), tiêu đề ≤14 từ (`VIS4`), cấm ALL CAPS hét (`VIS2`), cấm `/ ... /` & `Đừng X mà Y` |
@@ -155,64 +158,64 @@ Engine tự động gỡ sạch 100% URL, `@handle`, email, SĐT, đường dẫ
 ## Tham khảo CLI & MCP
 
 <details open>
-<summary><b>CLI — 15 lệnh cốt lõi (`unslop`)</b></summary>
+<summary><b>CLI — 22 lệnh cốt lõi (`unslop`)</b></summary>
 
 ```bash
-# Chấm SlopScore 7 chiều (hỗ trợ .txt/.md/.html/.jsx/.tsx/.docx/thư mục/stdin/SARIF)
-unslop lint post.md --genre social
-unslop lint reels-script.md --genre script
+# Chấm SlopScore 7 chiều (hỗ trợ 10 thể loại, phương ngữ 3 miền & Living Persona)
+unslop lint post.md --genre social --dialect south --persona my-brand
+unslop lint bg-status.txt --genre micro_social
+unslop lint reels-script.md --genre script --dialect north
 unslop lint carousel.md --genre visual_text
-unslop lint salepage.html --genre sales --prompt
-unslop lint ./content --fail-above 30 --format sarif
 
-# 1 Chủ đề → Dàn ý đa góc (14 Template × 7 Mảng: FB, TMĐT P&L, Tư duy, SME, Reels, Carousel, Sales)
+# Living Persona: phỏng vấn ngược (quick 6 câu / deep 15 câu), Edit-Diff tự học & Blind Voice Check
+unslop persona interview --mode quick
+unslop persona calibrate ai_draft.md my_edited.md --persona my-brand --save
+unslop persona check draft.md --persona my-brand
+
+# Spy đối thủ / Clone bất kỳ văn phong nào (chạy ngay trong mọi AI coding agent!)
+unslop spy ./competitor-posts.jsonl --slug rival-voice --formal-spelling --save-persona --out-report spy.md
+unslop persona clone ./my-old-posts.jsonl --slug my-voice --save
+
+# Nghiên cứu sóng thị trường, chọn Concept đa độ dài (từ 5 từ nền màu đến Ảnh Visualize & Dài) + 4 Hook Angles
+unslop research "Chi phí sàn TMĐT 2026" --signals "Phí sàn tăng 3%;Shop 1 tỷ vẫn lỗ" --dialect south
+unslop hooks "Tự động hóa đội ngũ 5 người" --dialect south
+
+# Xuất hợp đồng ContentBundle v1 (FB BG Card + Visualize Image Brief + Carousel Slides + Video Beats 3 miền)
+unslop bundle post.md --genre social --dialect south --out bundle.json
+
+# Living Slop Tells: nạp dấu AI slop mới phát hiện cục bộ ngay lập tức
+unslop tell add --pattern "một bước chuyển dịch thầm lặng" --label "Khuôn AI mới"
+
+# 1 Chủ đề → Dàn ý đa góc (24 Template × 10 Mảng) & 5 Cổng Xuất Bản (AR-01..AR-13)
 unslop template list
-unslop template compose --topic "Rút đối chiếu sổ quỹ từ 4 tiếng còn 18 phút" --facts "12 người;3 ngân hàng"
-
-# 5 Cổng Xuất Bản + 3 Vùng Đỏ + đối chiếu khuôn nhịp AR-01..AR-11
-unslop gate reels-script.md --genre script --archetype AR-09 --format markdown
-
-# Đối chiếu Trước → Sau & kiểm bảo toàn số liệu thật (chống tự bịa số)
+unslop gate post.md --genre social --dialect south --archetype AR-13 --format markdown
 unslop compare draft-before.md draft-after.md --genre social
 
-# Dọn rác kỹ thuật an toàn (<think>, trích nguồn AI, lời mở/kết trợ lý)
-unslop clean raw.txt --dry-run
-
-# Tra cứu 82 giọng văn, 10 Archetypes, truy nguồn N1–N10 & sinh prompt biên tập 2 lượt
-unslop voice list && unslop archetype list
-unslop archetype match post.md --target-id AR-03
-unslop prompt draft.md --mode sua --genre script --voice-code DS-11
-
-# Bộ cổng kiểm thử chất lượng toàn diện
+# Bộ cổng kiểm thử chất lượng toàn diện & thả sao repo
 unslop doctor && unslop eval && unslop benchmark
-python3 scripts/unslop_bench.py && python3 -m unittest discover -s tests -v
-
-# ⭐ Thả sao ủng hộ repo ngay từ terminal (hoặc tắt gợi ý bằng --dismiss)
 unslop star --yes
 ```
 *(Dòng gợi ý thả sao tự tắt trong chế độ `json`, `sarif`, `CI=true`, `--no-star-prompt` hoặc `UNSLOP_NO_STAR_PROMPT=1`.)*
 </details>
 
 <details>
-<summary><b>Máy chủ MCP — 15 công cụ stdio JSON-RPC 2.0 (`scripts/unslop_mcp.py`)</b></summary>
+<summary><b>Máy chủ MCP — 26 công cụ stdio JSON-RPC 2.0 (`scripts/unslop_mcp.py`, 23 tool trong `--public-safe`)</b></summary>
 
 | Công cụ MCP | Chức năng |
 |---|---|
-| `unslop_lint` | Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (text, script, visual_text, HTML) + evidence spans |
-| `unslop_gate` | Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + tùy chọn đối chiếu Archetype `AR-01..AR-11` |
-| `unslop_clean` | Dọn rác kỹ thuật an toàn (H3/H4/H6) không làm đổi nghĩa |
-| `unslop_compare` | Đối chiếu Trước → Sau (SlopScore delta + Fact-Preservation Guard chống rơi/bịa số liệu) |
-| `unslop_learn_corpus` | Học DNA ẩn danh 100% từ 1..N bài mẫu (có tách TOP 20% vs BOTTOM 50%) → Voice + Archetype JSON |
-| `unslop_list_templates` | Tra cứu kho 14 Template thực chiến theo 7 mảng (`TPL-01..TPL-14`, gồm `ecom-ops-commerce`) |
-| `unslop_compose_brief` | Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc (FB, TMĐT P&L, Tư duy, SME, Reels, Carousel, Sales) |
-| `unslop_extract_voice` | Trích xuất Hồ Sơ Giọng định lượng từ bài mẫu người dùng |
-| `unslop_platform_hint` | Ước lượng xu hướng nền tảng `N1–N10` kèm cảnh báo giới hạn |
-| `unslop_rewrite_plan` | Sinh kế hoạch + prompt biên tập 2 lượt gắn bằng chứng từng dòng |
-| `unslop_list_voices` | Tra cứu 82 giọng văn theo mã hoặc từ khóa |
-| `unslop_list_rules` | Xuất toàn bộ luật định lượng từ `rules/rules.json` |
-| `unslop_list_archetypes` | Tra cứu 11 khuôn viết, spacing, TMĐT, script & chữ trên ảnh (`AR-01`..`AR-11`) |
-| `unslop_match_archetype` | Đo độ khớp spacing/nhịp của văn bản với 11 khuôn viết & gợi ý ảnh đi kèm |
-| `unslop_star_repo` | Trả thẻ bản quyền/nút thả sao GitHub (chỉ thả sao qua `gh` khi người dùng xác nhận `confirm=true`) |
+| `unslop_lint` / `unslop_gate` | Chấm SlopScore 7 chiều & 5 Cổng Xuất Bản trên 10 thể loại, 4 phương ngữ 3 miền & Living Persona |
+| `unslop_clean` / `unslop_compare` | Dọn rác kỹ thuật an toàn & Fact-Preservation Guard (bắt rơi/thêm/đảo chủ thể số liệu) |
+| `unslop_persona_interview` / `unslop_persona_save` | Phỏng vấn ngược thích ứng (`quick`/`deep`) & lưu Living Persona (`--public-safe` ẩn ghi đĩa) |
+| `unslop_persona_calibrate` / `unslop_persona_check` | Tự học từ Edit-Diff (nháp AI vs bản người sửa) & Blind Voice Check |
+| `unslop_persona_clone` / `unslop_spy_analyze` | **Học/Clone bất kỳ văn phong nào & Spy giải phẫu 8 lớp đối thủ + TOP 20% Viral + Counter-Positioning** |
+| `unslop_dialect_guide` | Tra cứu quy chuẩn 3 miền VN (`north`/`central`/`south`/`neutral`) & kiểm `DIALECT_MIX_CLASH` |
+| `unslop_research_brief` / `unslop_generate_hook_angles` | Market Viral Research Brief + 10 Concept Matrix đa độ dài + 4 góc Hook (gồm nền màu FB) |
+| `unslop_export_bundle` | Xuất hợp đồng `ContentBundle v1` (`fb_background_card`, `visualize_image_brief`, `visual_slides`, `video_beats`) |
+| `unslop_tell_manage` | Nạp/xem/xóa Living Slop Tells cục bộ (ẩn trong `--public-safe`) |
+| `unslop_learn_corpus` / `unslop_extract_voice` | Học DNA ẩn danh 100% từ 10–500+ bài mẫu & trích xuất Style Fingerprint |
+| `unslop_list_templates` / `unslop_compose_brief` | Kho 24 Template × 10 Mảng (`TPL-01..TPL-24`) & dàn ý đa góc từ 1 chủ đề |
+| `unslop_list_archetypes` / `unslop_match_archetype` | Tra cứu & đối chiếu 13 khuôn viết (`AR-01..AR-13`) |
+| `unslop_list_voices` / `unslop_list_rules` / `unslop_platform_hint` / `unslop_rewrite_plan` / `unslop_star_repo` | 82 giọng văn, 73+ luật, ước lượng N1–N10, prompt 2 lượt & nút Star repo |
 
 </details>
 
@@ -221,7 +224,7 @@ unslop star --yes
 ## Minh bạch & Cam kết Zero-Leak
 
 - SlopScore và ước lượng `N1–N10` phản ánh mật độ khuôn mẫu ngôn ngữ để hỗ trợ biên tập rõ ràng hơn cho người đọc thật — **không phải** công cụ xác định tác giả và không dùng để buộc tội bất kỳ ai.
-- Toàn bộ Archetypes (`AR-01..AR-11`) chỉ lưu thông số thống kê tổng hợp — **0 tên cá nhân bên thứ ba, 0 link tài khoản ngoài, 0 trích dẫn sao chép nguyên văn** (được kiểm tự động bằng bộ 46 mã băm SHA-256 rút gọn 16 hex và bộ lọc đường dẫn/URL/ký tự trong `tests/test_sanitize_and_integrity.py`).
+- Toàn bộ Archetypes (`AR-01..AR-13`) chỉ lưu thông số thống kê tổng hợp — **0 tên cá nhân bên thứ ba, 0 link tài khoản ngoài, 0 trích dẫn sao chép nguyên văn** (được kiểm tự động bằng bộ 46 mã băm SHA-256 rút gọn 16 hex và bộ lọc đường dẫn/URL/ký tự trong `tests/test_sanitize_and_integrity.py`).
 - Lệnh `unslop learn` khử các thông tin liên hệ được hỗ trợ (URL, `@handle`, email, SĐT, đường dẫn) trước khi đo và không lưu nguyên văn bài gốc; lệnh `unslop compare` kiểm tra bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ (không thay thế kiểm chứng nguồn dữ kiện bên ngoài).
 
 ---
