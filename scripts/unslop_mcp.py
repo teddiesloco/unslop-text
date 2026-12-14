@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -394,7 +394,7 @@ TOOLS: list[dict[str, Any]] = [
                 "genre": {"type": "string", "enum": GENRE_ENUM, "default": "social"},
                 "topic": {"type": "string"},
                 "dialect": {"type": "string", "enum": DIALECT_ENUM},
-                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor"]},
+                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor", "editorial_watercolor"]},
                 "target_archetype": {"type": "string"},
                 "persona_slug": {"type": "string"},
                 "persona_profile": {"type": "object"},
@@ -538,13 +538,17 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         samples = [str(s) for s in arguments.get("samples", [])]
         return core.extract_voice_fingerprint(samples, name=str(arguments.get("name", "custom-voice")))
     if name == "unslop_platform_hint":
-        rep = core.analyze_text(str(arguments["text"]), genre=str(arguments.get("genre", "general")))
+        rep = core.analyze_text(
+            str(arguments["text"]),
+            genre=str(arguments.get("genre", "general")),
+            include_custom_tells=(not public_safe),
+        )
         return {"slop_score": rep["slop_score"], "band": rep["band"], "platform_hint": rep["platform_hint"]}
     if name == "unslop_rewrite_plan":
         text = str(arguments["text"])
         genre = str(arguments.get("genre", "general"))
         vp = arguments.get("voice_profile") or {}
-        rep = core.analyze_text(text, genre=genre, voice_profile=vp)
+        rep = core.analyze_text(text, genre=genre, voice_profile=vp, include_custom_tells=(not public_safe))
         prompt = core.build_rewrite_prompt(
             text, rep, mode=str(arguments.get("mode", "sua")),
             voice_code=arguments.get("voice_code"), voice_profile=(vp or None),
@@ -614,6 +618,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             str(arguments["text"]),
             persona,
             genre=str(arguments.get("genre", "social")),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_persona_clone":
         recs = list(arguments.get("records", []))
@@ -675,6 +680,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             persona_profile=persona,
             visual_style=arguments.get("visual_style"),
             target_archetype=arguments.get("target_archetype"),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_spy_analyze":
         recs = list(arguments.get("records", []))
@@ -800,11 +806,14 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
 
 
 def _read_message(stream: Any) -> tuple[Any, bool]:
-    """Đọc 1 JSON-RPC message; hỗ trợ cả newline-JSON và block header Content-Length."""
+    """Đọc 1 JSON-RPC message có giới hạn bộ nhớ an toàn; hỗ trợ cả NDJSON và header Content-Length."""
+    max_line = MAX_CONTENT_LENGTH_BYTES + 4096
     while True:
-        first = stream.readline()
+        first = stream.readline(max_line)
         if not first:
             return None, False
+        if len(first) >= max_line and not first.endswith(b"\n"):
+            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
         stripped = first.strip()
         if not stripped:
             continue
@@ -812,13 +821,17 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
             return json.loads(stripped.decode("utf-8")), False
         headers: dict[str, str] = {}
         line = first
+        header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            header_lines += 1
+            if header_lines > 16:
+                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
-            line = stream.readline()
+            line = stream.readline(4096)
         if "content-length" not in headers:
             raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
         length = int(headers["content-length"])

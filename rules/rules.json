@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.1.0 (AgentSea · Apache-2.0): 73 luật định lượng 7 chiều + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "6.2.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.2.0 (AgentSea · Apache-2.0): 81 luật định lượng 7 chiều (gồm 8 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -996,6 +996,102 @@
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
       "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
+    },
+    {
+      "id": "G3_FAKE_NOSTALGIA_OPENER",
+      "code": "G3A",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Mở đầu phiếm chỉ giả tâm sự / hoài niệm rỗng",
+      "pattern": "(?:^|\\n)\\s*(?:có những ngày\\b|có những lúc\\b|có một chuyện khá ngược đời|dạo gần đây (?:mình|tui|tôi) nhận ra|hôm nay (?:mình|tui|tôi) muốn trải lòng|không biết từ bao giờ|gửi đến những ai đang mệt|thú thật với mọi người là|mình từng là một người rất)",
+      "suggestion": "Xóa câu mở đầu tản văn AI mòn vẹt; vào thẳng hiện trường vật lý, câu thoại thật hoặc con số/sự cố cụ thể."
+    },
+    {
+      "id": "G3_FORCED_METAPHOR_CUE",
+      "code": "G3B",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Ẩn dụ đạo cụ gượng ép kiểu GPT",
+      "pattern": "(?:bạn cứ hình dung một\\b|cứ tưởng tượng (?:bạn|một)\\b|hãy thử tưởng tượng một\\b|nó giống hệt cái\\b|thử so cái [^.\\n]{2,30} với |căn bếp bật (?:gas )?lửa|ngồi nhâm nhi ly cà phê)",
+      "suggestion": "Bỏ đạo cụ ẩn dụ kịch bản (căn bếp, cái cân, chùm chìa khóa, ly cà phê...); mô tả thẳng cơ chế vận hành ngoài đời thật."
+    },
+    {
+      "id": "G3_FAKE_DRAMA_PIVOT",
+      "code": "G3C",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chuyển đoạn giả kịch tính / cảm thán rỗng",
+      "pattern": "(?:nghe thì (?:thấy )?(?:lạ lắm|nghịch lý)|nghe có vẻ hơi ngược đời|tự nhiên (?:mình|tui|tôi) nhớ tới|nghĩ lại thấy cũng hay\\.?|nghe nó buồn cười thiệt chớ)",
+      "suggestion": "Cắt câu đệm cảm thán rỗng; nối thẳng sang dữ kiện hoặc cú lật thực địa."
+    },
+    {
+      "id": "G3_FRAMED_CLOSING_CLICHE",
+      "code": "G3D",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chốt triết lý đóng khung đối lập kiểu GPT",
+      "pattern": "(?:(?:chưa bao giờ|không) nằm ở [^.\\n]{3,55} mà nằm ở|không (?:còn )?thắng ở chỗ [^.\\n]{3,55} mà thắng ở chỗ|không hẳn vì [^.\\n]{3,55} mà vì|làm [^.\\n]{2,25} không cần [^.\\n]{3,50} chỉ cần|đó là cách giữ cho [^.\\n]{3,40} còn nóng)",
+      "suggestion": "Nói thẳng nguyên nhân hoặc hành động cụ thể; bỏ khuôn triết lý đối lập hai vế kiểu máy."
+    },
+    {
+      "id": "G3_CHATBOT_SYCOPHANT_VN",
+      "code": "G3E",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu thảo mai dịch từ chatbot dán trợ từ Việt",
+      "pattern": "(?:nỗi lo đó hoàn toàn có lý|điều bạn lo hoàn toàn dễ hiểu|giữa guồng quay hối hả|đừng vội lướt qua bài này)",
+      "suggestion": "Xóa câu vỗ về thảo mai dịch từ AI; phản hồi thẳng bằng trải nghiệm hoặc cách làm cụ thể."
+    },
+    {
+      "id": "G3_PHANTOM_CROWD_OPENER",
+      "code": "G3F",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales"],
+      "label": "Soft-AI Gen-3 — Mở bài mượn miệng đám đông vô danh",
+      "pattern": "(?:^|\\n)\\s*(?:(?:mấy tháng|mấy tuần) nay (?:nhiều |mấy )?(?:anh em|bạn|chủ shop|chủ doanh nghiệp) (?:hay |cứ )?hỏi|mấy tuần nay lướt mạng(?: xã hội)? đâu cũng thấy)",
+      "suggestion": "Thay nhân vật rơm 'nhiều anh em hay hỏi' bằng một tình huống thật, ngành hàng thật hoặc câu hỏi nguyên văn."
+    },
+    {
+      "id": "G3_TRANSLATIONESE_CRAFT",
+      "code": "G3G",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Cụm dịch máy xa khẩu ngữ nghề Việt Nam",
+      "pattern": "(?:cái sự rối đó|chèn đủ loại biểu tượng|đứng chung một dòng báo động|nói một cách đơn giản thì|hãy luôn nhớ một điều rằng)",
+      "suggestion": "Dùng đúng tiếng nghề đời thường (nhét icon, quy trình rối nùi, chung cột báo lỗ) và bỏ giọng chỉ bảo bề trên."
+    },
+    {
+      "id": "G3_EMPTY_ROUND_PCT",
+      "code": "G3H",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Con số phần trăm ước lệ rỗng không phép tính gốc",
+      "pattern": "(?:(?:giảm|tiết kiệm) (?:tới |đến )?80% (?:thời gian|công sức|công gõ)|tránh được 90% tình trạng)",
+      "suggestion": "Thay số % ước lệ bằng số đo thật có đầu-cuối (vd: từ 45 phút xuống 10 phút, từ 5 bước chép tay còn 2 bước)."
     }
   ],
   "platform_signatures": {

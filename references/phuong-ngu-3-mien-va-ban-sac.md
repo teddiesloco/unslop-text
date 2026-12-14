@@ -1,4 +1,4 @@
-# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.1.0`)
+# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.2.0`)
 
 ## 1. Tại sao sạch AI slop thôi vẫn chưa đủ?
 

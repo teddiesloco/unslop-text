@@ -24,6 +24,7 @@ BLOCKED_TOKEN_HASHES = [
     "1d6287715ae32c24",
     "22332ea609476e33",
     "29cf64f73a654bec",
+    "2e40f2565216e9c9",
     "3293dfd1a99a5771",
     "3d34b90b898105df",
     "40c6871f6077d4a9",
@@ -41,6 +42,7 @@ BLOCKED_TOKEN_HASHES = [
     "7b2c02c6ee8285b4",
     "7d3c7baf1b119562",
     "7f42235799a815f5",
+    "813985c0fd6d12d2",
     "81b55ad0847e72cb",
     "8bd20d56d7153238",
     "8cfde6efdfc4ed5a",
@@ -51,6 +53,7 @@ BLOCKED_TOKEN_HASHES = [
     "a1eeb680aaac94dc",
     "a320a59e4317161e",
     "a4174086c3b0aa30",
+    "a48103f85c238635",
     "a607df8cdb2f2b57",
     "a9ddb5f301ec485f",
     "ad41b8735a56a80f",
@@ -58,6 +61,7 @@ BLOCKED_TOKEN_HASHES = [
     "b1e7c3e3753570a8",
     "b4fb1728207e6b49",
     "bec85a9ae24aa157",
+    "ca4eac44756fdb25",
     "cc05db780805f23b",
     "d291e9e4808f208d",
     "d458eb0530617f73",
@@ -65,6 +69,7 @@ BLOCKED_TOKEN_HASHES = [
     "d87590699c4f6188",
     "e8a5557cd21e3beb",
     "f6c356b395ad098c",
+    "f7e0469a5883bb23",
     "f81fbc4412163641"
 ]
 
@@ -156,7 +161,7 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         self.assertIn("full:", proc.stdout)
 
     def test_branding_license_and_plugin_manifests_consistent(self) -> None:
-        expected_version = "6.1.0"
+        expected_version = "6.2.0"
         for req_file in ("LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml"):
             p = ROOT / req_file
             self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")

@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v6.1.0 — bản gộp một tệp (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v6.2.0 — bản gộp một tệp (AgentSea · Apache-2.0)
 
 
 ---
@@ -10,13 +10,13 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.2.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`
 
 Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
-1. **Nhận diện & sửa văn AI đa kênh** (73+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
+1. **Nhận diện & sửa văn AI đa kênh** (81+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **10 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, **`micro_social`** cho status nền màu FB & Threads, `sales`, `script`, `visual_text`, `academic`, `english`).
 3. **Living Persona & Adaptive Interview Engine (`scripts/unslop_persona.py`)**: phỏng vấn ngược 2 chế độ (`quick` 6 câu / `deep` 15 câu, nhịp 3–4 câu/lượt), **Story & Proof Bank**, **Protect-List Seam** (chống linter san phẳng khẩu khí riêng), **Edit-Diff Calibration** (tự học sau mỗi lần người dùng sửa bài) và **Blind Voice Check**.
 4. **Bộ Phương Ngữ & Bản Sắc 3 Miền Việt Nam (`rules/dialects_vn.json`)**: 4 hồ sơ `north` · `central` · `south` · `neutral` kèm 2 luật độc quyền **`DIALECT_MIX_CLASH`** (chặn trộn *"nhé + nha + hỉ"*) và **`DIALECT_CARICATURE_OVERLOAD`** (chặn giả giọng lố).
@@ -24,7 +24,7 @@ Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offl
 6. **14 Khuôn viết (`AR-01`–`AR-14`) & 25 Template × 10 Mảng (`TPL-01`–`TPL-25`)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 8. **Hợp đồng `ContentBundle v1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền & `social_variants`.
-9. **Cổng kiểm thử toàn diện + CLI 21 lệnh + MCP 24 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 48 ca kiểm định (`eval`), hỗ trợ `--public-safe` (21 công cụ pure in-memory an toàn cho bot khách ngoài).
+9. **Cổng kiểm thử toàn diện + CLI 21 lệnh + MCP 24 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 54 ca kiểm định (`eval`), hỗ trợ `--public-safe` (21 công cụ pure in-memory an toàn cho bot khách ngoài).
 
 ---
 
@@ -51,7 +51,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 
 | Tệp | Đọc / dùng khi |
 |---|---|
-| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (73+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
+| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (81+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
 | `rules/archetypes.json` | Thông số định lượng của **14 khuôn viết & spacing (`AR-01`–`AR-14`, gồm TMĐT `AR-11`, nền màu FB `AR-12`, tâm tình gần gũi `AR-13`, tư duy chuyên sâu gần gũi `AR-14`)**. |
 | `rules/templates.json` | Kho **25 Template thực chiến × 10 mảng (`TPL-01`–`TPL-25`)** từ 5 chữ nền màu đến ảnh Visualize, video & bài chuyên sâu gần gũi. |
@@ -85,7 +85,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
-| `evals/evals.json` | **48 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
+| `evals/evals.json` | **54 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
 
 ---
 
@@ -1693,7 +1693,7 @@ unslop benchmark
 
 # FILE: references/market-viral-research-va-concept-matrix.md
 
-# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.1.0`)
+# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.2.0`)
 
 ## 1. Nguyên tắc cốt lõi: Nghiên cứu sóng thị trường trước — Chọn đúng độ dài & concept sau
 
@@ -1702,7 +1702,7 @@ Sai lầm phổ biến nhất của AI khi viết bài marketing là **đóng kh
 - Có chủ đề cần **1 tấm ảnh Visualize / Infographic / So sánh 2 cột sắc nét + caption ngắn 60–110 từ** (`TPL-20`) để người đọc lưu về gửi đồng nghiệp.
 - Chỉ khi có bài toán P&L, hậu trường sâu hoặc case vận hành nhiều tầng số liệu mới cần bài dài `350–900` từ (`AR-04`, `AR-11`, `TPL-13`).
 
-**Thứ tự làm nội dung chuẩn `v6.1.0`:**
+**Thứ tự làm nội dung chuẩn `v6.2.0`:**
 1. **Quét sóng thị trường thật (Live Market Research):** dùng công cụ tìm kiếm (`web_search` / `Tavily` / `Exa` / `x_search`) soi xem 24h–7 ngày qua ngành đang bùng nổ chuyện gì, phe nào đang tranh cãi, đám đông đang lặp câu sáo nào.
 2. **Bẻ góc (Angle-Jacking / Newsjacking):** gọi `unslop_research_brief` (hoặc `unslop research`) nạp các tín hiệu thật vừa quét để tìm **Angle Gap** — góc nhìn sâu hơn, sắc hơn hoặc đời thường hơn mặt bằng chung.
 3. **Chọn đúng Concept trong 11 Concept toàn phổ độ dài:**
@@ -1730,7 +1730,7 @@ Sai lầm phổ biến nhất của AI khi viết bài marketing là **đóng kh
 
 # FILE: references/phuong-ngu-3-mien-va-ban-sac.md
 
-# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.1.0`)
+# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.2.0`)
 
 ## 1. Tại sao sạch AI slop thôi vẫn chưa đủ?
 
@@ -3066,7 +3066,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "6.1.0",
+  "schema_version": "6.2.0",
   "description": "14 Archetype văn phong, spacing, bố cục, hình ảnh, TMĐT, kịch bản nói, chữ trên ảnh, status nền màu, tâm tình gần gũi & tư duy chuyên sâu gần gũi (AR-01..AR-14) do AgentSea chưng cất định lượng ẩn danh hoàn toàn (0 tên cá nhân bên thứ ba).",
   "archetypes": [
     {
@@ -3587,7 +3587,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "6.1.0",
+  "schema_version": "6.2.0",
   "description": "Bộ quy chuẩn ngôn ngữ và sắc thái 3 miền Việt Nam (Bắc · Trung · Nam · Trung Tính) có kỷ luật ngôn ngữ học: tự nhiên như người bản xứ nói ngoài đời, cấm trộn lẫn tiểu từ vùng miền vô duyên (DIALECT_MIX_CLASH) và cấm giả giọng lố/định kiến (DIALECT_CARICATURE_OVERLOAD).",
   "dialects": {
     "north": {
@@ -3896,8 +3896,8 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "6.1.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.1.0 (AgentSea · Apache-2.0): 73 luật định lượng 7 chiều + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "6.2.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.2.0 (AgentSea · Apache-2.0): 81 luật định lượng 7 chiều (gồm 8 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -4893,6 +4893,102 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
       "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
+    },
+    {
+      "id": "G3_FAKE_NOSTALGIA_OPENER",
+      "code": "G3A",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Mở đầu phiếm chỉ giả tâm sự / hoài niệm rỗng",
+      "pattern": "(?:^|\\n)\\s*(?:có những ngày\\b|có những lúc\\b|có một chuyện khá ngược đời|dạo gần đây (?:mình|tui|tôi) nhận ra|hôm nay (?:mình|tui|tôi) muốn trải lòng|không biết từ bao giờ|gửi đến những ai đang mệt|thú thật với mọi người là|mình từng là một người rất)",
+      "suggestion": "Xóa câu mở đầu tản văn AI mòn vẹt; vào thẳng hiện trường vật lý, câu thoại thật hoặc con số/sự cố cụ thể."
+    },
+    {
+      "id": "G3_FORCED_METAPHOR_CUE",
+      "code": "G3B",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Ẩn dụ đạo cụ gượng ép kiểu GPT",
+      "pattern": "(?:bạn cứ hình dung một\\b|cứ tưởng tượng (?:bạn|một)\\b|hãy thử tưởng tượng một\\b|nó giống hệt cái\\b|thử so cái [^.\\n]{2,30} với |căn bếp bật (?:gas )?lửa|ngồi nhâm nhi ly cà phê)",
+      "suggestion": "Bỏ đạo cụ ẩn dụ kịch bản (căn bếp, cái cân, chùm chìa khóa, ly cà phê...); mô tả thẳng cơ chế vận hành ngoài đời thật."
+    },
+    {
+      "id": "G3_FAKE_DRAMA_PIVOT",
+      "code": "G3C",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chuyển đoạn giả kịch tính / cảm thán rỗng",
+      "pattern": "(?:nghe thì (?:thấy )?(?:lạ lắm|nghịch lý)|nghe có vẻ hơi ngược đời|tự nhiên (?:mình|tui|tôi) nhớ tới|nghĩ lại thấy cũng hay\\.?|nghe nó buồn cười thiệt chớ)",
+      "suggestion": "Cắt câu đệm cảm thán rỗng; nối thẳng sang dữ kiện hoặc cú lật thực địa."
+    },
+    {
+      "id": "G3_FRAMED_CLOSING_CLICHE",
+      "code": "G3D",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chốt triết lý đóng khung đối lập kiểu GPT",
+      "pattern": "(?:(?:chưa bao giờ|không) nằm ở [^.\\n]{3,55} mà nằm ở|không (?:còn )?thắng ở chỗ [^.\\n]{3,55} mà thắng ở chỗ|không hẳn vì [^.\\n]{3,55} mà vì|làm [^.\\n]{2,25} không cần [^.\\n]{3,50} chỉ cần|đó là cách giữ cho [^.\\n]{3,40} còn nóng)",
+      "suggestion": "Nói thẳng nguyên nhân hoặc hành động cụ thể; bỏ khuôn triết lý đối lập hai vế kiểu máy."
+    },
+    {
+      "id": "G3_CHATBOT_SYCOPHANT_VN",
+      "code": "G3E",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu thảo mai dịch từ chatbot dán trợ từ Việt",
+      "pattern": "(?:nỗi lo đó hoàn toàn có lý|điều bạn lo hoàn toàn dễ hiểu|giữa guồng quay hối hả|đừng vội lướt qua bài này)",
+      "suggestion": "Xóa câu vỗ về thảo mai dịch từ AI; phản hồi thẳng bằng trải nghiệm hoặc cách làm cụ thể."
+    },
+    {
+      "id": "G3_PHANTOM_CROWD_OPENER",
+      "code": "G3F",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales"],
+      "label": "Soft-AI Gen-3 — Mở bài mượn miệng đám đông vô danh",
+      "pattern": "(?:^|\\n)\\s*(?:(?:mấy tháng|mấy tuần) nay (?:nhiều |mấy )?(?:anh em|bạn|chủ shop|chủ doanh nghiệp) (?:hay |cứ )?hỏi|mấy tuần nay lướt mạng(?: xã hội)? đâu cũng thấy)",
+      "suggestion": "Thay nhân vật rơm 'nhiều anh em hay hỏi' bằng một tình huống thật, ngành hàng thật hoặc câu hỏi nguyên văn."
+    },
+    {
+      "id": "G3_TRANSLATIONESE_CRAFT",
+      "code": "G3G",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Cụm dịch máy xa khẩu ngữ nghề Việt Nam",
+      "pattern": "(?:cái sự rối đó|chèn đủ loại biểu tượng|đứng chung một dòng báo động|nói một cách đơn giản thì|hãy luôn nhớ một điều rằng)",
+      "suggestion": "Dùng đúng tiếng nghề đời thường (nhét icon, quy trình rối nùi, chung cột báo lỗ) và bỏ giọng chỉ bảo bề trên."
+    },
+    {
+      "id": "G3_EMPTY_ROUND_PCT",
+      "code": "G3H",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Con số phần trăm ước lệ rỗng không phép tính gốc",
+      "pattern": "(?:(?:giảm|tiết kiệm) (?:tới |đến )?80% (?:thời gian|công sức|công gõ)|tránh được 90% tình trạng)",
+      "suggestion": "Thay số % ước lệ bằng số đo thật có đầu-cuối (vd: từ 45 phút xuống 10 phút, từ 5 bước chép tay còn 2 bước)."
     }
   ],
   "platform_signatures": {
@@ -4980,7 +5076,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 
 ```json
 {
-  "schema_version": "6.1.0",
+  "schema_version": "6.2.0",
   "description": "Kho 25 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-25) do AgentSea phát triển, gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 14 Archetypes (AR-01..AR-14), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, tư duy chuyên sâu gần gũi, video & bài sâu.",
   "domains": [
     {
@@ -5735,7 +5831,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "CẤM kết bài bằng câu hỏi xin tương tác ('Bạn thấy sao? Bình luận nhé!')"
       ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 tấm ảnh minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám thể hiện duy nhất 1 ẩn dụ của bài (≥65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
-      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in gọi hỏi mình vì sao lắp tới bốn công cụ tự động mà cuối ngày vẫn ngồi trực tin nhắn tới 11 giờ đêm.\n\nNghe thì nghịch lý.\n\nNhưng mở quy trình của anh ra xem mới thấy rõ một thứ mà mình hay gọi là Cái Bẫy Nồi Tự Động. Mình mua cái nồi xịn về, đổ đủ thứ nguyên liệu chưa sơ chế vào rồi bấm nút, tưởng đâu rảnh tay đi uống cà phê, ai ngờ đứng canh còn mệt hơn lúc tự nấu (vì hễ sai một nhịp là hỏng luôn cả mẻ). Công cụ mới chỉ nhân tốc độ của cách làm cũ lên gấp mười lần, nên quy trình gốc đang rối thì tự động hóa chỉ làm nó rối nhanh hơn thôi...\n\nChỗ đáng sửa nằm ở tờ giấy A4 trước khi mở máy. Nếu một việc mà viết ra ba dòng người mới đọc còn chưa hiểu bước nào làm trước, bước nào kiểm sau, thì giao cho phần mềm chạy chỉ tốn tiền thuê thêm rắc rối. Làm gọn từng đầu việc thật tay trước, đo xem chỗ nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn công cụ vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa tắt bớt hai phần mềm thừa, giữ đúng một luồng báo giá gọn lại còn ba bước. Lần đầu tiên sau hai tháng, anh đóng máy lúc 7 giờ tối về ăn cơm với nhà."
+      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in ở Bình Tân gọi hỏi mình vì sao lắp tới 4 phần mềm quản lý tự động mà cuối ngày vẫn phải ngồi trực tin nhắn tới 11 giờ đêm.\n\nMở luồng xử lý đơn của xưởng ra xem 15 phút là thấy rõ bệnh.\n\nMỗi khi khách gửi file in qua Zalo, nhân viên vẫn phải mở tay từng ảnh, hỏi lại kích thước rồi chép sang bảng tính, sau đó mới đẩy qua 4 công cụ tự động chạy tiếp phía sau. Khi bước đầu vào còn đang rối nùi, công cụ mới chỉ đẩy cái đơn ghi sai thông số chạy xuống xưởng sản xuất nhanh hơn gấp 3 lần (và tới tối anh chủ lại phải tự đi xin lỗi khách rồi in đền).\n\nChỗ đáng sửa nằm ngay ở tờ giấy nháp trước khi mở máy. Nếu một đầu việc mà viết ra 3 bước nhân viên mới đọc còn chưa hiểu khâu nào kiểm trước, khâu nào chốt sau, thì mua thêm phần mềm chỉ tốn tiền thuê thêm rắc rối. Làm gọn luồng nhận đơn thật tay trước, đo rõ khâu nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn tự động hóa vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa hủy 2 gói phần mềm thừa, gom gọn luồng báo giá còn đúng 3 bước có mẫu tin sẵn. Lần đầu tiên sau 2 tháng, anh tắt máy lúc 7 giờ tối về ăn cơm với nhà."
     }
   ]
 }
@@ -5750,7 +5846,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -5937,7 +6033,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v6.1.0 (7-Dim + 10-Genre)
+    # 3. unslop-text v6.2.0 (7-Dim + 10-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -6360,7 +6456,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
 
 21 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -6379,7 +6475,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.1.0 (
   template   Tra cứu 23 template × 10 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
-  rules      Liệt kê toàn bộ 73+ luật từ rules/rules.json
+  rules      Liệt kê toàn bộ 81+ luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
   doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
@@ -7235,7 +7331,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.1.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.2.0"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -7816,13 +7912,14 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
 from __future__ import annotations
 
 import csv
+import functools
 import html as html_lib
 import json
 import math
@@ -7844,14 +7941,14 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.1.0"
+VERSION = "6.2.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MAX_TEXT_CHARS = 120_000
 
 _JSON_FILE_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
-_COMPILED_REGEX_CACHE: dict[tuple[str, int], re.Pattern[str]] = {}
 _PARTICLE_RX_CACHE: dict[tuple[str, ...], re.Pattern[str]] = {}
 _RULE_PLAN_CACHE: dict[tuple[int, str, str], dict[str, Any]] = {}
 
@@ -7862,7 +7959,8 @@ SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
-PROSE_COLON_RE = re.compile(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}")
+PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
+NESTED_QUANT_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*{]")
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
 BENTO_QUOTE_LINE_RE = re.compile(r"^\s*>\s*[•\-*]", re.MULTILINE)
@@ -7946,12 +8044,13 @@ def _fast_mean(vals: list[int] | list[float]) -> float:
     return (sum(vals) / len(vals)) if vals else 0.0
 
 
-def _fast_pstdev(vals: list[int] | list[float]) -> float:
+def _fast_pstdev(vals: list[int] | list[float], *, sample: bool = False) -> float:
     n = len(vals)
     if n < 2:
         return 0.0
     m = sum(vals) / n
-    return math.sqrt(sum((x - m) ** 2 for x in vals) / n)
+    denom = (n - 1) if sample else n
+    return math.sqrt(sum((x - m) ** 2 for x in vals) / denom)
 RULES_PATH = ROOT / "rules" / "rules.json"
 ARCHETYPES_PATH = ROOT / "rules" / "archetypes.json"
 TEMPLATES_PATH = ROOT / "rules" / "templates.json"
@@ -7962,21 +8061,42 @@ VI_CHAR_RE = re.compile(
     r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]",
     re.IGNORECASE,
 )
+_VI_UPPER = "A-ZĂÂĐÊÔƠƯÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴ"
+_VI_LOWER = "a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 BOLD_MID_RE = re.compile(r"[^\s*#>\-•]\s+\*\*[^*\n]{2,45}\*\*\s+[^\s*]")
 BOLD_BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+\.)\s+\*\*[^*\n]{2,40}:?\*\*", re.MULTILINE)
-TITLE_CASE_HEADING_RE = re.compile(r"^\s*#{1,4}\s+([A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){3,})\s*$", re.MULTILINE)
+TITLE_CASE_HEADING_RE = re.compile(
+    rf"^[ \t]*#{{1,4}}[ \t]+([{_VI_UPPER}][{_VI_LOWER}]+(?:[ \t]+[{_VI_UPPER}][{_VI_LOWER}]+){{3,}})[ \t]*$",
+    re.MULTILINE,
+)
 NUMBER_UNIT_RE = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
+    re.IGNORECASE,
+)
+VI_CONCRETE_RE = re.compile(
+    r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
+    r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
+    r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"
+    r"|\b(?:tối qua|hôm qua|sáng nay|trưa nay|chiều nay|tuần trước|tuần rồi|tháng rồi|quý vừa rồi|nửa đêm|rạng sáng)\b)",
     re.IGNORECASE,
 )
 TIME_DATE_RE = re.compile(r"\b(?:\d{1,2}h(?:\d{2})?|\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}:\d{2})\b")
 QUOTE_RE = re.compile(r'["“][^"”\n]{6,120}["”]')
 HOOK_BAD_RE = re.compile(
-    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới))",
+    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về|trải lòng)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới)|có những ngày\b|có những lúc\b)",
     re.IGNORECASE,
 )
+
+
+def _has_concrete_anchor(text: str) -> bool:
+    return bool(
+        NUMBER_UNIT_RE.search(text)
+        or TIME_DATE_RE.search(text)
+        or QUOTE_RE.search(text)
+        or VI_CONCRETE_RE.search(text)
+    )
 
 SUPPORTED_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".docx",
@@ -8000,13 +8120,9 @@ def _load_json_cached(path: pathlib.Path) -> dict[str, Any]:
     return data
 
 
+@functools.lru_cache(maxsize=512)
 def _compile_cached(pattern: str, flags: int) -> re.Pattern[str]:
-    key = (pattern, flags)
-    rx = _COMPILED_REGEX_CACHE.get(key)
-    if rx is None:
-        rx = re.compile(pattern, flags)
-        _COMPILED_REGEX_CACHE[key] = rx
-    return rx
+    return re.compile(pattern, flags)
 
 
 def load_rules(rules_path: pathlib.Path | None = None) -> dict[str, Any]:
@@ -8408,7 +8524,10 @@ def _match_regex_rules(
             return
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
             ml = matched.lower()
-            if ml in allowlist or any(len(p) >= 3 and p in ml for p in allowlist):
+            if ml in allowlist or any(
+                len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
+                for p in allowlist
+            ):
                 return
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
@@ -8467,6 +8586,8 @@ def _match_regex_rules(
             if rlang != "any" and rlang != lang:
                 continue
             flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
+            if NESTED_QUANT_RE.search(str(rule.get("pattern", ""))):
+                continue
             try:
                 rx = _compile_cached(rule["pattern"], flags)
             except re.error:
@@ -8505,14 +8626,15 @@ def _analyze_cadence(
     findings: list[dict[str, Any]] = []
     lengths = [s["word_count"] for s in sentences]
     mean_len = _fast_mean(lengths)
-    sd_len = _fast_pstdev(lengths)
+    sd_len = _fast_pstdev(lengths, sample=True)
     cv = (sd_len / mean_len) if mean_len > 0 else 0.0
     min_len = min(lengths) if lengths else 0
     max_len = max(lengths) if lengths else 0
     ratio = (max_len / max(1, min_len)) if lengths else 0.0
+    total_sent_words = sum(lengths)
 
-    # 1. Nhịp câu đều tăm tắp (dài đều hoặc đều nhịp toàn bài)
-    if len(lengths) >= 5 and not genre_cfg.get("exempt_short_steps"):
+    # 1. Nhịp câu đều tăm tắp (chỉ bật khi đủ độ dài >= 120 từ hoặc >= 8 câu để tránh phạt oan caption 55-110 từ)
+    if (len(lengths) >= 8 or (len(lengths) >= 5 and total_sent_words >= 120)) and not genre_cfg.get("exempt_short_steps"):
         min_cv = float(voice_profile.get("min_cv_cadence", genre_cfg.get("min_cv_cadence", 0.22)))
         min_sd = float(genre_cfg.get("min_sd_cadence", 3.0))
         if cv < min_cv and sd_len < min_sd:
@@ -9180,7 +9302,10 @@ def analyze_text(
     if genre not in rules["genres"]:
         raise ValueError(f"Thể loại không hợp lệ: {genre!r}. Chọn một trong: {', '.join(rules['genres'])}")
 
+    if len(text) > MAX_TEXT_CHARS:
+        raise ValueError(f"Văn bản vượt giới hạn an toàn {MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi kiểm định.")
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    analysis_text = ZALO_COLOR_TAG_RE.sub("", normalized)
     genre_cfg = dict(rules["genres"][genre])
     if genre == "social":
         eff_arch = (target_archetype or "").strip().upper()
@@ -9190,10 +9315,10 @@ def analyze_text(
             p_max_para = int(persona.get("voice_metrics", {}).get("max_para_words") or 0)
             if 45 < p_max_para <= 68:
                 genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), p_max_para)
-    lang = "en" if genre == "english" else detect_language(normalized)
-    words = WORD_RE.findall(normalized)
-    paragraphs = split_paragraphs(normalized)
-    sentences = split_sentences(normalized)
+    lang = "en" if genre == "english" else detect_language(analysis_text)
+    words = WORD_RE.findall(analysis_text)
+    paragraphs = split_paragraphs(analysis_text)
+    sentences = split_sentences(analysis_text)
 
     allowlist = {w.lower() for w in cfg.get("allowlist", [])} | {w.lower() for w in vp.get("allowlist", [])}
     if persona:
@@ -9392,10 +9517,14 @@ def check_persona_alignment(
     persona_profile: dict[str, Any],
     *,
     genre: str = "social",
+    include_custom_tells: bool = True,
+    precomputed_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Blind Voice Check: đối chiếu văn bản với hồ sơ Living Persona trên 5 tiêu chí bản sắc."""
     persona = persona_mod.normalize_persona(persona_profile)
-    rep = analyze_text(text, genre=genre, persona_profile=persona)
+    rep = precomputed_report or analyze_text(
+        text, genre=genre, persona_profile=persona, include_custom_tells=include_custom_tells
+    )
     low = unicodedata.normalize("NFC", text).lower()
 
     never_hits = [f for f in rep["findings"] if f["rule_id"].startswith("PERSONA_NEVER_SAY_")]
@@ -9412,7 +9541,7 @@ def check_persona_alignment(
     emoji_ok = emoji_cnt <= persona["emoji_budget"]
 
     # Kiểm có gắn chi tiết cụ thể / Story & Proof Bank
-    has_concrete = bool(NUMBER_UNIT_RE.search(text) or TIME_DATE_RE.search(text) or QUOTE_RE.search(text))
+    has_concrete = _has_concrete_anchor(text)
     proof_matches: list[str] = []
     for sp in persona.get("story_proof_bank", []):
         tokens = [w.lower() for w in WORD_RE.findall(sp.get("fact", "")) if len(w) >= 4 and w.lower() not in _NARRATIVE_STOPWORDS]
@@ -9518,10 +9647,10 @@ def run_publish_gate(
         }
         return empty_out
 
-    # Cổng 1: Nguyên liệu thật (hỗ trợ micro_social / AR-12 status nền màu FB 4-45 từ không bắt ép nhồi số liệu)
+    # Cổng 1: Nguyên liệu thật (hỗ trợ cả chữ số lẫn số từ & mốc đời thật tiếng Việt)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     total_w = report["metrics"].get("total_words", 0)
-    has_concrete = bool(NUMBER_UNIT_RE.search(normalized) or TIME_DATE_RE.search(normalized) or QUOTE_RE.search(normalized))
+    has_concrete = _has_concrete_anchor(normalized)
     short_visual_ok = (genre == "visual_text" and 4 <= total_w <= 60)
     micro_social_ok = (
         (genre == "micro_social" and 4 <= total_w <= 45)
@@ -9557,7 +9686,11 @@ def run_publish_gate(
     opening_max_line = max(2, first_para_end_line)
     hook_hits = [
         f for f in findings
-        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL"}
+        if f["rule_id"] in {
+            "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK",
+            "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL",
+            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER",
+        }
         and f.get("line", 99) <= opening_max_line
     ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
@@ -9602,10 +9735,34 @@ def run_publish_gate(
         else "; ".join(f"{t['code']}: {t['label']}" for t in tech_issues[:4])
     )
 
-    # Cổng 5: Phán quyết
+    persona_align = (
+        check_persona_alignment(
+            normalized,
+            persona_profile,
+            genre=genre,
+            include_custom_tells=include_custom_tells,
+            precomputed_report=report,
+        )
+        if persona_profile
+        else None
+    )
+    persona_hard_fail = bool(
+        persona_align
+        and (
+            persona_align["checks"].get("never_say_violations")
+            or persona_align["checks"].get("dialect_issues")
+        )
+    )
+
+    # Cổng 5: Phán quyết (bắt buộc không vi phạm never_say / lệch phương ngữ của Persona nếu đã nạp)
     passed_count = sum([gate1_ok, gate2_ok, gate3_ok, gate4_ok])
-    gate5_ok = passed_count == 4
-    verdict = "XUẤT BẢN (PASS 5/5)" if gate5_ok else f"SỬA TIẾP (ĐẠT {passed_count}/4 CỔNG TRƯỚC PHÁN QUYẾT)"
+    gate5_ok = (passed_count == 4) and (not persona_hard_fail)
+    if gate5_ok:
+        verdict = "XUẤT BẢN (PASS 5/5)"
+    elif passed_count == 4 and persona_hard_fail:
+        verdict = "SỬA TIẾP (TRƯỢT BẢN SẮC PERSONA: NEVER_SAY / PHƯƠNG NGỮ)"
+    else:
+        verdict = f"SỬA TIẾP (ĐẠT {passed_count}/4 CỔNG TRƯỚC PHÁN QUYẾT)"
 
     out: dict[str, Any] = {
         "label": label,
@@ -9628,8 +9785,8 @@ def run_publish_gate(
     }
     if target_archetype:
         out["archetype_match"] = match_archetype(normalized, target_id=target_archetype)
-    if persona_profile:
-        out["persona_alignment"] = check_persona_alignment(normalized, persona_profile, genre=genre)
+    if persona_align is not None:
+        out["persona_alignment"] = persona_align
     return out
 
 
@@ -9642,8 +9799,9 @@ def export_content_bundle(
     persona_profile: dict[str, Any] | None = None,
     visual_style: str | None = None,
     target_archetype: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
-    """Đóng gói ContentBundle v1 từ văn bản gốc kèm kiểm định 5 cổng & kiểm định headline visual_text."""
+    """Đóng gói ContentBundle v1.1 từ văn bản gốc kèm kiểm định 5 cổng & kiểm định headline visual_text."""
     eff_dialect = dialect or (persona_profile.get("dialect") if persona_profile else None) or "neutral"
     gate_res = run_publish_gate(
         text,
@@ -9652,11 +9810,18 @@ def export_content_bundle(
         dialect=eff_dialect,
         persona_profile=persona_profile,
         target_archetype=target_archetype,
+        include_custom_tells=include_custom_tells,
     )
     return research_mod.build_content_bundle(
         text,
         gate_result=gate_res,
-        visual_gate_fn=lambda vis_txt: run_publish_gate(vis_txt, label="bundle-visual", genre="visual_text", dialect=eff_dialect),
+        visual_gate_fn=lambda vis_txt: run_publish_gate(
+            vis_txt,
+            label="bundle-visual",
+            genre="visual_text",
+            dialect=eff_dialect,
+            include_custom_tells=include_custom_tells,
+        ),
         topic=topic,
         dialect=eff_dialect,
         persona=persona_profile,
@@ -10663,7 +10828,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -11057,7 +11222,7 @@ TOOLS: list[dict[str, Any]] = [
                 "genre": {"type": "string", "enum": GENRE_ENUM, "default": "social"},
                 "topic": {"type": "string"},
                 "dialect": {"type": "string", "enum": DIALECT_ENUM},
-                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor"]},
+                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor", "editorial_watercolor"]},
                 "target_archetype": {"type": "string"},
                 "persona_slug": {"type": "string"},
                 "persona_profile": {"type": "object"},
@@ -11201,13 +11366,17 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         samples = [str(s) for s in arguments.get("samples", [])]
         return core.extract_voice_fingerprint(samples, name=str(arguments.get("name", "custom-voice")))
     if name == "unslop_platform_hint":
-        rep = core.analyze_text(str(arguments["text"]), genre=str(arguments.get("genre", "general")))
+        rep = core.analyze_text(
+            str(arguments["text"]),
+            genre=str(arguments.get("genre", "general")),
+            include_custom_tells=(not public_safe),
+        )
         return {"slop_score": rep["slop_score"], "band": rep["band"], "platform_hint": rep["platform_hint"]}
     if name == "unslop_rewrite_plan":
         text = str(arguments["text"])
         genre = str(arguments.get("genre", "general"))
         vp = arguments.get("voice_profile") or {}
-        rep = core.analyze_text(text, genre=genre, voice_profile=vp)
+        rep = core.analyze_text(text, genre=genre, voice_profile=vp, include_custom_tells=(not public_safe))
         prompt = core.build_rewrite_prompt(
             text, rep, mode=str(arguments.get("mode", "sua")),
             voice_code=arguments.get("voice_code"), voice_profile=(vp or None),
@@ -11277,6 +11446,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             str(arguments["text"]),
             persona,
             genre=str(arguments.get("genre", "social")),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_persona_clone":
         recs = list(arguments.get("records", []))
@@ -11338,6 +11508,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             persona_profile=persona,
             visual_style=arguments.get("visual_style"),
             target_archetype=arguments.get("target_archetype"),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_spy_analyze":
         recs = list(arguments.get("records", []))
@@ -11463,11 +11634,14 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
 
 
 def _read_message(stream: Any) -> tuple[Any, bool]:
-    """Đọc 1 JSON-RPC message; hỗ trợ cả newline-JSON và block header Content-Length."""
+    """Đọc 1 JSON-RPC message có giới hạn bộ nhớ an toàn; hỗ trợ cả NDJSON và header Content-Length."""
+    max_line = MAX_CONTENT_LENGTH_BYTES + 4096
     while True:
-        first = stream.readline()
+        first = stream.readline(max_line)
         if not first:
             return None, False
+        if len(first) >= max_line and not first.endswith(b"\n"):
+            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
         stripped = first.strip()
         if not stripped:
             continue
@@ -11475,13 +11649,17 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
             return json.loads(stripped.decode("utf-8")), False
         headers: dict[str, str] = {}
         line = first
+        header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            header_lines += 1
+            if header_lines > 16:
+                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
-            line = stream.readline()
+            line = stream.readline(4096)
         if "content-length" not in headers:
             raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
         length = int(headers["content-length"])
@@ -11541,7 +11719,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.1.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.2.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -11762,7 +11940,7 @@ def _as_list(val: Any) -> list[str]:
 
 
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
-    """Chuẩn hóa đối tượng Persona v6.1.0 với các giá trị mặc định sạch và an toàn."""
+    """Chuẩn hóa đối tượng Persona v6.2.0 với các giá trị mặc định sạch và an toàn."""
     resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
@@ -11818,7 +11996,7 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "slug": resolved_slug,
         "display_name": str(data.get("display_name") or resolved_slug).strip(),
         "role": str(data.get("role") or "").strip(),
@@ -11946,7 +12124,7 @@ def get_interview_step(
         selected = []
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "mode": m,
         "total_questions": len(eligible),
         "total_steps": total_steps,
@@ -12062,7 +12240,7 @@ def calibrate_persona_from_edit(
         saved_path = str(p)
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "slug": updated["slug"],
         "similarity_ratio": round(seq.ratio(), 3),
         "learned": {
@@ -12162,7 +12340,7 @@ def add_custom_tell(
     path = get_custom_tells_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"schema_version": "6.1.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"schema_version": "6.2.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
@@ -12177,7 +12355,7 @@ def remove_custom_tell(tell_id: str) -> dict[str, Any]:
     if removed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"schema_version": "6.1.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"schema_version": "6.2.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
@@ -12482,7 +12660,7 @@ def clone_persona_from_records(
         saved_path = str(fp)
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
@@ -12519,7 +12697,7 @@ def fetch_public_apify_facebook(
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.1.0"},
+        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.2.0"},
         method="POST",
     )
     try:
@@ -12647,7 +12825,7 @@ def spy_analyze_records(
 
     return {
         "schema": "unslop.spy_report.v1",
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "slug": cloned["slug"],
         "privacy": cloned["privacy"],
         "stylometry_blueprint": bp,
@@ -12709,15 +12887,18 @@ def format_spy_report_markdown(res: dict[str, Any]) -> str:
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v6.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from typing import Any
 
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
+SECRET_REDACT_RE = re.compile(r"\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,})\b")
+DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 
 # 10 Concept thực chiến trải đều toàn phổ độ dài: từ 5 chữ nền màu Facebook đến bài phân tích sâu & Video
 CONCEPT_CATALOG: list[dict[str, Any]] = [
@@ -12934,7 +13115,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -13057,7 +13238,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -13168,9 +13349,12 @@ def build_content_bundle(
       - social_variants (facebook_post, fb_bg_oneliner, threads_chain, tiktok_caption, pinned_comment, zalo_message)
     """
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").strip()
-    paras = [p.strip() for p in re.split(r"\n+", normalized) if p.strip()]
-    sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", normalized) if s.strip()]
-    total_words = len(WORD_RE.findall(normalized))
+    safe_text = SECRET_REDACT_RE.sub("[REDACTED_SECRET]", normalized)
+    safe_text = re.sub(r"<think>.*?</think>", "", safe_text, flags=re.S | re.I).strip()
+    paras = [p.strip() for p in re.split(r"\n+", safe_text) if p.strip()]
+    protected = DEC_PROTECT_RE.sub(r"\1<DEC>\2", safe_text)
+    sents = [s.replace("<DEC>", ".").strip() for s in re.split(r"(?<=[.!?…])\s+|\n+", protected) if s.strip()]
+    total_words = len(WORD_RE.findall(safe_text))
 
     if total_words <= 32:
         length_bucket = "micro_bg"
@@ -13181,8 +13365,8 @@ def build_content_bundle(
     else:
         length_bucket = "long_deep"
 
-    first_para = paras[0] if paras else normalized
-    last_para = paras[-1] if paras else normalized
+    first_para = paras[0] if paras else safe_text
+    last_para = paras[-1] if paras else safe_text
     headline = _clean_short_line(first_para, 10)
     subline = _clean_short_line(paras[1] if len(paras) > 1 else (sents[1] if len(sents) > 1 else ""), 15)
     fb_bg_text = _clean_short_line(first_para if len(WORD_RE.findall(first_para)) <= 24 else (sents[0] if sents else first_para), 24)
@@ -13190,9 +13374,9 @@ def build_content_bundle(
     # Kiểm định riêng headline chữ trên ảnh qua cổng visual_text để đảm bảo 0 AI slop & đúng ngân sách từ
     vis_text_sample = headline if not subline else f"{headline}\n\n{subline}"
     vis_gate = visual_gate_fn(vis_text_sample)
-    vis_spec = _choose_visual_concept(normalized, visual_style=visual_style)
+    vis_spec = _choose_visual_concept(safe_text, visual_style=visual_style)
 
-    # Tạo visual_slides (tối đa 6 slide, mỗi slide <= 35 từ)
+    # Tạo visual_slides (tối đa 6 slide, loại lặp nguyên tiêu đề khỏi thân slide)
     slides: list[dict[str, Any]] = [{
         "slide_no": 1,
         "role": "cover",
@@ -13200,40 +13384,61 @@ def build_content_bundle(
         "body": subline,
         "whitespace_min_pct": 70,
         "visual_cue": "Tiêu đề nổi bật ở tâm điểm, 0 chữ vụn quanh mép.",
+        "data_slots": [],
     }]
     body_paras = paras[1:] if len(paras) > 1 else sents[1:]
     for idx, bp in enumerate(body_paras[:4], 2):
+        sh = _clean_short_line(bp, 8)
+        rest = bp[len(sh):].lstrip(" .,;:-–—") if bp.startswith(sh) and len(bp) > len(sh) + 12 else bp
         slides.append({
             "slide_no": idx,
             "role": "point",
-            "headline": _clean_short_line(bp, 8),
-            "body": _clean_short_line(bp, 32),
+            "headline": sh,
+            "body": _clean_short_line(rest, 30),
             "whitespace_min_pct": 65,
             "visual_cue": "1 ý chính mỗi thẻ, biểu tượng tối giản hoặc con số lớn nếu có.",
+            "data_slots": re.findall(r"\b\d+(?:[.,]\d+)?\s*(?:%|triệu|tỷ|ngàn|nghìn|giờ|phút|ngày|năm)\b", bp, re.I)[:3],
         })
     if len(paras) > 2:
+        ch = _clean_short_line(last_para, 9)
+        crest = last_para[len(ch):].lstrip(" .,;:-–—") if last_para.startswith(ch) and len(last_para) > len(ch) + 10 else last_para
         slides.append({
             "slide_no": len(slides) + 1,
             "role": "closing",
-            "headline": _clean_short_line(last_para, 9),
-            "body": _clean_short_line(last_para, 26),
+            "headline": ch,
+            "body": _clean_short_line(crest, 26),
             "whitespace_min_pct": 70,
             "visual_cue": "Câu chốt đọng lại, khoảng trống thoáng, 0 nút bấm sến.",
+            "data_slots": [],
         })
 
-    # Tạo video_beats (mỗi beat <= 28 từ nói tự nhiên, ~5–8 giây/beat)
+    # Tạo video_beats v1.1 (kèm timing ms & tts_text sạch cho VieNeu-TTS / unslop-video)
+    def _to_tts_text(s: str) -> str:
+        t = re.sub(r"(\d+)\s*%", r"\1 phần trăm", s)
+        t = re.sub(r"\bP&L\b", "bảng lãi lỗ", t, flags=re.I)
+        t = t.replace("/", " trên ").replace("(", ", ").replace(")", ", ")
+        return re.sub(r"\s+", " ", t).strip()
+
     video_beats: list[dict[str, Any]] = []
-    sec_cursor = 0
+    ms_cursor = 0
     for b_idx, sent in enumerate(sents[:8], 1):
         spoken = _clean_short_line(sent, 26)
         wc = max(1, len(WORD_RE.findall(spoken)))
-        dur = max(3, int(round((wc / 155.0) * 60.0)))
+        dur_ms = max(2500, int(round((wc / 155.0) * 60000.0)))
+        pause_ms = 320 if b_idx == 1 else 240
+        sec_start = int(round(ms_cursor / 1000.0))
+        sec_end = int(round((ms_cursor + dur_ms) / 1000.0))
         video_beats.append({
             "beat_no": b_idx,
-            "sec_range": f"{sec_cursor}s–{sec_cursor + dur}s",
+            "sec_range": f"{sec_start}s–{sec_end}s",
+            "start_ms": ms_cursor,
+            "duration_ms": dur_ms,
+            "pause_after_ms": pause_ms,
             "role": "hook_3s" if b_idx == 1 else ("closing" if b_idx == len(sents[:8]) else "body"),
             "spoken_line": spoken,
+            "tts_text": _to_tts_text(spoken),
             "dialect": dialect,
+            "aspect_ratio": "9:16",
             "on_screen_text": _clean_short_line(spoken, 7),
             "visual_action": (
                 "Cảnh thao tác thật / biểu cảm trực diện ở 1,5 giây đầu"
@@ -13241,12 +13446,12 @@ def build_content_bundle(
                 else "Cắt cảnh minh họa cụ thể / B-roll thực địa hoặc màn hình thật khớp lời nói"
             ),
         })
-        sec_cursor += dur
+        ms_cursor += dur_ms + pause_ms
 
-    # Biến thể đa kênh
-    threads_chain = [_clean_short_line(p, 48) for p in paras[:4]] or [_clean_short_line(normalized, 48)]
+    # Biến thể đa kênh (trên bản safe_text đã che secret)
+    threads_chain = [_clean_short_line(p, 48) for p in paras[:4]] or [_clean_short_line(safe_text, 48)]
     caption_companion = (
-        normalized
+        safe_text
         if total_words <= 120
         else "\n\n".join(paras[:2] + ([last_para] if len(paras) > 2 else []))
     )
@@ -13254,7 +13459,7 @@ def build_content_bundle(
     zalo_msg = _clean_short_line(" ".join(paras[:2]), 80)
 
     # Dựng image_prompt_en chuẩn Art Director (tách riêng chữ Việt để render overlay sắc nét, tránh AI vẽ sai dấu!)
-    topic_hint = (topic or headline).strip()
+    topic_hint = SECRET_REDACT_RE.sub("", (topic or headline)).strip()
     image_prompt_en = (
         f"{vis_spec['prompt_style']}. Visual theme: {topic_hint}. "
         f"Aspect ratio {vis_spec['aspect_ratio']}. "
@@ -13263,9 +13468,20 @@ def build_content_bundle(
     )
 
     p = persona or {}
+    bundle_id = hashlib.sha256(f"{safe_text}|{dialect}|{vis_spec['concept_type']}".encode("utf-8")).hexdigest()[:12]
+    has_red3 = any(f.get("rule_id") == "RED3_SECRET_LEAK" for f in gate_result.get("report", {}).get("findings", []))
+    tts_preset = {
+        "south": "vn_south_warm_conversational",
+        "north": "vn_north_crisp_editorial",
+        "central": "vn_central_natural_warm",
+    }.get(dialect, "vn_neutral_clear")
+
     return {
         "schema": "unslop.content_bundle.v1",
-        "schema_version": "6.1.0",
+        "bundle_minor": "1.1",
+        "schema_version": "6.2.0",
+        "bundle_id": bundle_id,
+        "export_ready": bool(gate_result["passed"]) and (not has_red3),
         "topic": topic or headline,
         "dialect": dialect,
         "persona_slug": p.get("slug") if p else None,
@@ -13281,7 +13497,7 @@ def build_content_bundle(
             "humanity_score": gate_result["humanity_score"],
             "genre": gate_result["genre"],
         },
-        "source_text": normalized,
+        "source_text": safe_text,
         "fb_background_card": {
             "text": fb_bg_text,
             "word_count": len(WORD_RE.findall(fb_bg_text)),
@@ -13299,6 +13515,12 @@ def build_content_bundle(
             "image_prompt_en": image_prompt_en,
             "caption_companion": caption_companion,
             "caption_rule": "Caption bổ trợ góc nhìn/trải nghiệm thật đằng sau tấm ảnh — KHÔNG đọc lại nguyên văn chữ đã nằm trên ảnh.",
+            "render_tokens": {
+                "canvas_px": [1080, 1080] if vis_spec["aspect_ratio"] == "1:1" else [1080, 1350],
+                "safe_zone_box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.30},
+                "palette": {"bg": "#FAFAF8", "fg": "#111317", "accent": "#C84B31"},
+                "font_roles": {"heading": "Noto Serif", "body": "Be Vietnam Pro"},
+            },
             "visual_gate_check": {
                 "passed": vis_gate["passed"],
                 "slop_score": vis_gate["slop_score"],
@@ -13306,13 +13528,22 @@ def build_content_bundle(
             },
         },
         "visual_slides": slides,
+        "tts_profile": {
+            "engine": "vieneu-tts",
+            "voice_preset": tts_preset,
+            "dialect": dialect,
+            "ref_audio_uri": None,
+            "ref_text": None,
+            "speed": 1.0,
+            "sample_rate_hz": 24000,
+        },
         "video_beats": video_beats,
         "social_variants": {
-            "facebook_post": normalized,
+            "facebook_post": safe_text,
             "fb_bg_oneliner": fb_bg_text,
             "threads_chain": threads_chain,
             "tiktok_caption": tiktok_caption,
-            "pinned_comment": f"Anh em gặp ca tương tự thì đang xử lý kiểu nào — comment góc thật bên dưới để cùng đối chiếu.",
+            "pinned_comment": f"Anh em gặp ca tương tự thì đang xử lý kiểu nào — chia sẻ cách làm thực tế bên dưới để cùng đối chiếu.",
             "zalo_message": zalo_msg,
         },
     }
@@ -13326,7 +13557,7 @@ def build_content_bundle(
 ```json
 {
   "skill": "unslop-text",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",
@@ -13876,6 +14107,72 @@ def build_content_bundle(
       "input": "Làm chủ shop nhỏ cực nhất là khâu tồn kho cuối tháng.\n\nBạn thuộc nhóm nào trong hai nhóm trên? Hãy để lại con số 1 nếu bạn đồng ý!",
       "expect": [
         "Bắt câu gài tương tác máy móc (A11)"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-co-nhung-ngay-opener",
+      "mode": "Sửa",
+      "genre": "micro_social",
+      "min_score": 15,
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày mở hai chục tab từ sáng tới tối, mệt rã rời mà không biết mình vừa chốt xong việc gì.",
+      "expect": [
+        "Bắt mở đầu giả tâm sự Gen-3 ('Có những ngày...')"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-forced-metaphor-can-bep",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Bạn cứ hình dung một căn bếp bật gas lửa lớn hết cỡ cho chảo nóng rực khi rau chưa nhặt. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở lúc chọn đúng bó rau tươi.",
+      "expect": [
+        "Bắt ẩn dụ đạo cụ gượng ép và câu chốt triết lý đóng khung Gen-3"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-fake-drama-va-chatbot-vn",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FAKE_DRAMA_PIVOT", "G3_CHATBOT_SYCOPHANT_VN", "G3_EMPTY_ROUND_PCT"],
+      "input": "Nghe thì thấy lạ lắm. Nỗi lo đó hoàn toàn có lý nha. Áp dụng cách này giúp tiết kiệm tới 80% thời gian làm việc mỗi ngày.",
+      "expect": [
+        "Bắt câu chuyển giả kịch tính, thảo mai chatbot dán trợ từ và số % ước lệ rỗng"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-phantom-crowd-va-dich-may",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 15,
+      "expect_rules": ["G3_PHANTOM_CROWD_OPENER", "G3_TRANSLATIONESE_CRAFT"],
+      "input": "Mấy tháng nay nhiều anh em hỏi mình cách dọn cái sự rối đó. Nói một cách đơn giản thì chỉ cần chèn đủ loại biểu tượng là xong.",
+      "expect": [
+        "Bắt mở bài mượn đám đông vô danh và cụm dịch máy trái khẩu ngữ nghề"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-hien-truong-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Quán cơm tấm mở hơn 2 năm rồi. Sáng nay lúc 5h30 lấy 14 khay sườn từ kệ mát ra thấy sẫm màu hẳn, đành bỏ hết cả mẻ 3,2 triệu, tiếc đứt ruột mà không dám bán cho khách.",
+      "expect": [
+        "Không phạt nhầm câu chuyện hiện trường thật của người Việt"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-so-tu-tieng-viet-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE"],
+      "input": "Tối qua tui ngồi tắt bớt ba phần mềm quản lý mới mua hồi đầu tháng. Bốn năm làm nghề rồi mới thấy cài càng nhiều bảng theo dõi thì nhân viên càng mất thời gian điền báo cáo thay vì chăm khách.",
+      "expect": [
+        "Không phạt nhầm bài viết tự nhiên dùng số từ tiếng Việt ('ba phần mềm', 'bốn năm')"
       ]
     }
   ]

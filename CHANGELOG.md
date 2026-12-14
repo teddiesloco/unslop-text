@@ -1,5 +1,16 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [6.2.0] — 2026-12-15
+### Lá Chắn Soft-AI Slop Thế Hệ 3 (`G3_*`), Audit Bảo Mật P0/P1 (Gemini 4 Carbon) & `ContentBundle v1.1`
+- **8 Luật Lá Chắn Soft-AI Slop Thế Hệ 3 Tiếng Việt (`G3_FAKE_NOSTALGIA_OPENER` .. `G3_EMPTY_ROUND_PCT` · nâng lên 81 luật tích hợp):**
+  - Diệt tận gốc văn AI giả gần gũi: mở đầu phiếm chỉ (`"Có những ngày..."`, `"Có những lúc..."`, `"Mấy tháng nay nhiều anh em hỏi..."`), ẩn dụ đạo cụ gượng ép (`"Bạn cứ hình dung một căn bếp..."`, `"Nó giống hệt cái..."`), câu chuyển giả kịch tính (`"Nghe thì thấy lạ lắm"`), câu chốt triết lý đóng khung đối lập (`"... chưa bao giờ nằm ở ..., mà nằm ở ..."`), thảo mai chatbot dán trợ từ và từ dịch máy trái khẩu ngữ nghề.
+- **6 Bản Vá P0/P1 Từ Adversarial Review Độc Lập (Gemini 4 Carbon):**
+  - Khóa cứng `--public-safe` (truyền `include_custom_tells=(not public_safe)` vào đủ 5 công cụ MCP; bounded `stream.readline` + max 16 headers chống OOM stdio; `lru_cache(maxsize=512)` cho regex cache).
+  - Triệt ReDoS $\Theta(N^2)$ (`PROSE_COLON_RE` neo đầu–cuối, trần `MAX_TEXT_CHARS=120_000`, chặn lượng từ lồng nhau ở custom tells); tăng tốc độ quét lên **`2.637 docs/s` (`2.99×`)**.
+  - Bổ sung `VI_CONCRETE_RE` nhận số từ & mốc thực địa tiếng Việt (`"bốn năm"`, `"ba phần mềm"`, `"tối qua"`) chống rớt oan Cổng 1; sửa chuẩn `CAD_UNIFORM_RHYTHM` cho bài ngắn `55–110` từ; sửa dải chữ hoa tiếng Việt trong `TITLE_CASE_HEADING_RE`; khóa `allowlist` theo ranh giới từ; đưa vi phạm `never_say` / `dialect` vào Cổng 5; thêm `"editorial_watercolor"` vào MCP enum.
+- **`ContentBundle v1.1` (100% tương thích ngược `unslop.content_bundle.v1`):** bổ sung `bundle_minor: "1.1"`, `bundle_id`, `export_ready`, tự che `RED3_SECRET_LEAK` trước khi tạo `image_prompt_en`, cắt lặp headline ở `visual_slides[]`, `render_tokens` cho `unslop-visual` và `tts_profile` (`engine: "vieneu-tts"`) + `start_ms/duration_ms/pause_after_ms/tts_text` cho `unslop-video`.
+- **Kiểm định mở rộng:** `47/47` unittest, `54/54` evals (`F1=100.0%`, `FPR=0.0%`), `57` mã băm SHA-256 Zero-Leak.
+
 ## [6.1.0] — 2026-12-15
 ### Chuẩn Hóa Toàn Bộ Hệ Sinh Thái sang Apache-2.0 + `TRADEMARKS.md` & Khuôn Mẫu Hybrid Chuyên Sâu Gần Gũi (`AR-14` · `TPL-25`)
 - **Chuyển toàn bộ giấy phép sang `Apache-2.0` + `NOTICE` Section 4(d) + `TRADEMARKS.md` (Open-Core Ecosystem Standard):**

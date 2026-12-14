@@ -1,17 +1,17 @@
-# UNSLOP-TEXT v6.1.0 — bản rút gọn (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v6.2.0 — bản rút gọn (AgentSea · Apache-2.0)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.2.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`
 
 Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
-1. **Nhận diện & sửa văn AI đa kênh** (73+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
+1. **Nhận diện & sửa văn AI đa kênh** (81+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **10 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, **`micro_social`** cho status nền màu FB & Threads, `sales`, `script`, `visual_text`, `academic`, `english`).
 3. **Living Persona & Adaptive Interview Engine (`scripts/unslop_persona.py`)**: phỏng vấn ngược 2 chế độ (`quick` 6 câu / `deep` 15 câu, nhịp 3–4 câu/lượt), **Story & Proof Bank**, **Protect-List Seam** (chống linter san phẳng khẩu khí riêng), **Edit-Diff Calibration** (tự học sau mỗi lần người dùng sửa bài) và **Blind Voice Check**.
 4. **Bộ Phương Ngữ & Bản Sắc 3 Miền Việt Nam (`rules/dialects_vn.json`)**: 4 hồ sơ `north` · `central` · `south` · `neutral` kèm 2 luật độc quyền **`DIALECT_MIX_CLASH`** (chặn trộn *"nhé + nha + hỉ"*) và **`DIALECT_CARICATURE_OVERLOAD`** (chặn giả giọng lố).
@@ -19,7 +19,7 @@ Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offl
 6. **14 Khuôn viết (`AR-01`–`AR-14`) & 25 Template × 10 Mảng (`TPL-01`–`TPL-25`)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
 8. **Hợp đồng `ContentBundle v1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền & `social_variants`.
-9. **Cổng kiểm thử toàn diện + CLI 21 lệnh + MCP 24 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 48 ca kiểm định (`eval`), hỗ trợ `--public-safe` (21 công cụ pure in-memory an toàn cho bot khách ngoài).
+9. **Cổng kiểm thử toàn diện + CLI 21 lệnh + MCP 24 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 54 ca kiểm định (`eval`), hỗ trợ `--public-safe` (21 công cụ pure in-memory an toàn cho bot khách ngoài).
 
 ---
 
@@ -46,7 +46,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 
 | Tệp | Đọc / dùng khi |
 |---|---|
-| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (73+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
+| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (81+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
 | `rules/archetypes.json` | Thông số định lượng của **14 khuôn viết & spacing (`AR-01`–`AR-14`, gồm TMĐT `AR-11`, nền màu FB `AR-12`, tâm tình gần gũi `AR-13`, tư duy chuyên sâu gần gũi `AR-14`)**. |
 | `rules/templates.json` | Kho **25 Template thực chiến × 10 mảng (`TPL-01`–`TPL-25`)** từ 5 chữ nền màu đến ảnh Visualize, video & bài chuyên sâu gần gũi. |
@@ -80,7 +80,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
-| `evals/evals.json` | **48 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
+| `evals/evals.json` | **54 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
 
 ---
 
@@ -764,7 +764,7 @@ Trước khi viết bất kỳ bài ghostwrite nào, tách dữ liệu đầu v�
 
 ## references/phuong-ngu-3-mien-va-ban-sac.md
 
-# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.1.0`)
+# Phương Ngữ 3 Miền Việt Nam & Living Persona Engine (`v6.2.0`)
 
 ## 1. Tại sao sạch AI slop thôi vẫn chưa đủ?
 
@@ -815,7 +815,7 @@ Trước khi xuất bản bài gắn `--persona <slug>`, kiểm tra 5 trục:
 
 ## references/market-viral-research-va-concept-matrix.md
 
-# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.1.0`)
+# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.2.0`)
 
 ## 1. Nguyên tắc cốt lõi: Nghiên cứu sóng thị trường trước — Chọn đúng độ dài & concept sau
 
@@ -824,7 +824,7 @@ Sai lầm phổ biến nhất của AI khi viết bài marketing là **đóng kh
 - Có chủ đề cần **1 tấm ảnh Visualize / Infographic / So sánh 2 cột sắc nét + caption ngắn 60–110 từ** (`TPL-20`) để người đọc lưu về gửi đồng nghiệp.
 - Chỉ khi có bài toán P&L, hậu trường sâu hoặc case vận hành nhiều tầng số liệu mới cần bài dài `350–900` từ (`AR-04`, `AR-11`, `TPL-13`).
 
-**Thứ tự làm nội dung chuẩn `v6.1.0`:**
+**Thứ tự làm nội dung chuẩn `v6.2.0`:**
 1. **Quét sóng thị trường thật (Live Market Research):** dùng công cụ tìm kiếm (`web_search` / `Tavily` / `Exa` / `x_search`) soi xem 24h–7 ngày qua ngành đang bùng nổ chuyện gì, phe nào đang tranh cãi, đám đông đang lặp câu sáo nào.
 2. **Bẻ góc (Angle-Jacking / Newsjacking):** gọi `unslop_research_brief` (hoặc `unslop research`) nạp các tín hiệu thật vừa quét để tìm **Angle Gap** — góc nhìn sâu hơn, sắc hơn hoặc đời thường hơn mặt bằng chung.
 3. **Chọn đúng Concept trong 11 Concept toàn phổ độ dài:**

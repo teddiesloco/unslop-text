@@ -1,6 +1,6 @@
 {
   "skill": "unslop-text",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",
@@ -550,6 +550,72 @@
       "input": "Làm chủ shop nhỏ cực nhất là khâu tồn kho cuối tháng.\n\nBạn thuộc nhóm nào trong hai nhóm trên? Hãy để lại con số 1 nếu bạn đồng ý!",
       "expect": [
         "Bắt câu gài tương tác máy móc (A11)"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-co-nhung-ngay-opener",
+      "mode": "Sửa",
+      "genre": "micro_social",
+      "min_score": 15,
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày mở hai chục tab từ sáng tới tối, mệt rã rời mà không biết mình vừa chốt xong việc gì.",
+      "expect": [
+        "Bắt mở đầu giả tâm sự Gen-3 ('Có những ngày...')"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-forced-metaphor-can-bep",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Bạn cứ hình dung một căn bếp bật gas lửa lớn hết cỡ cho chảo nóng rực khi rau chưa nhặt. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở lúc chọn đúng bó rau tươi.",
+      "expect": [
+        "Bắt ẩn dụ đạo cụ gượng ép và câu chốt triết lý đóng khung Gen-3"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-fake-drama-va-chatbot-vn",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FAKE_DRAMA_PIVOT", "G3_CHATBOT_SYCOPHANT_VN", "G3_EMPTY_ROUND_PCT"],
+      "input": "Nghe thì thấy lạ lắm. Nỗi lo đó hoàn toàn có lý nha. Áp dụng cách này giúp tiết kiệm tới 80% thời gian làm việc mỗi ngày.",
+      "expect": [
+        "Bắt câu chuyển giả kịch tính, thảo mai chatbot dán trợ từ và số % ước lệ rỗng"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-phantom-crowd-va-dich-may",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 15,
+      "expect_rules": ["G3_PHANTOM_CROWD_OPENER", "G3_TRANSLATIONESE_CRAFT"],
+      "input": "Mấy tháng nay nhiều anh em hỏi mình cách dọn cái sự rối đó. Nói một cách đơn giản thì chỉ cần chèn đủ loại biểu tượng là xong.",
+      "expect": [
+        "Bắt mở bài mượn đám đông vô danh và cụm dịch máy trái khẩu ngữ nghề"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-hien-truong-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Quán cơm tấm mở hơn 2 năm rồi. Sáng nay lúc 5h30 lấy 14 khay sườn từ kệ mát ra thấy sẫm màu hẳn, đành bỏ hết cả mẻ 3,2 triệu, tiếc đứt ruột mà không dám bán cho khách.",
+      "expect": [
+        "Không phạt nhầm câu chuyện hiện trường thật của người Việt"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-so-tu-tieng-viet-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE"],
+      "input": "Tối qua tui ngồi tắt bớt ba phần mềm quản lý mới mua hồi đầu tháng. Bốn năm làm nghề rồi mới thấy cài càng nhiều bảng theo dõi thì nhân viên càng mất thời gian điền báo cáo thay vì chăm khách.",
+      "expect": [
+        "Không phạt nhầm bài viết tự nhiên dùng số từ tiếng Việt ('ba phần mềm', 'bốn năm')"
       ]
     }
   ]

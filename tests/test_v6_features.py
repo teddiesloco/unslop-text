@@ -343,6 +343,83 @@ class TestV6Features(unittest.TestCase):
         )
         self.assertEqual(bundle["visualize_image_brief"]["concept_type"], "editorial_watercolor")
         self.assertEqual(bundle["visualize_image_brief"]["aspect_ratio"], "4:5")
+        self.assertEqual(bundle["bundle_minor"], "1.1")
+        self.assertIn("render_tokens", bundle["visualize_image_brief"])
+        self.assertEqual(bundle["tts_profile"]["engine"], "vieneu-tts")
+        self.assertGreater(bundle["video_beats"][0]["duration_ms"], 0)
+        self.assertIn("tts_text", bundle["video_beats"][0])
+
+    def test_13_gen3_soft_ai_shield_and_vi_word_number_gate1(self) -> None:
+        # 1. Phải bắt chết mở đầu 'Có những ngày...' & ẩn dụ gượng 'căn bếp bật lửa'
+        bad_open = core.run_publish_gate(
+            "Có những ngày mở 20 tab từ sáng tới tối mà chẳng chốt được việc gì.",
+            genre="micro_social",
+            dialect="south",
+        )
+        self.assertFalse(bad_open["passed"])
+        self.assertIn("G3_FAKE_NOSTALGIA_OPENER", [f["rule_id"] for f in bad_open["report"]["findings"]])
+
+        bad_meta = core.run_publish_gate(
+            "Bạn cứ hình dung một căn bếp bật gas lửa lớn. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở bó rau tươi.",
+            genre="social",
+            dialect="south",
+        )
+        self.assertFalse(bad_meta["passed"])
+        fids = [f["rule_id"] for f in bad_meta["report"]["findings"]]
+        self.assertIn("G3_FORCED_METAPHOR_CUE", fids)
+        self.assertIn("G3_FRAMED_CLOSING_CLICHE", fids)
+
+        # 2. Gate 1 KHÔNG được phạt oan bài viết thật dùng số từ tiếng Việt ('bốn năm', 'ba phần mềm', 'tối qua')
+        good_vi_words = core.run_publish_gate(
+            "Tối qua tui ngồi tắt bớt ba phần mềm quản lý mới mua hồi đầu tháng. Bốn năm làm nghề rồi mới thấy cài càng nhiều bảng thì đội càng mất giờ điền báo cáo thay vì lo cho khách.",
+            genre="social",
+            dialect="south",
+        )
+        self.assertTrue(good_vi_words["gates"][0]["passed"], msg=good_vi_words["gates"][0])
+        self.assertEqual(good_vi_words["slop_score"], 0)
+
+    def test_14_carbon_audit_security_public_safe_allowlist_and_bundle_redact(self) -> None:
+        # 1. allowlist word-boundary: 'nha' trong protect_list KHÔNG được miễn phạt 'nhanh tay' hay substring khác
+        rep_allow = core.analyze_text(
+            "Trong kỷ nguyên số này, bạn hãy nhanh tay mở khóa tiềm năng nha.",
+            genre="social",
+            user_config={"allowlist": ["nha"]},
+        )
+        self.assertGreater(rep_allow["slop_score"], 0)
+
+        # 2. TITLE_CASE_HEADING_RE không được phạt nhầm tiêu đề chữ thường có dấu tiếng Việt
+        rep_heading = core.analyze_text("## cách quản lý dòng tiền của xưởng nhỏ", genre="general")
+        self.assertNotIn("FMT_TITLE_CASE_HEADING", [f["rule_id"] for f in rep_heading["findings"]])
+
+        # 3. --public-safe KHÔNG đọc custom_tells.json ở unslop_platform_hint / unslop_rewrite_plan / unslop_persona_check / unslop_export_bundle
+        persona_mod.add_custom_tell(
+            pattern="mật khẩu riêng nội bộ xyz",
+            label="INTERNAL_ONLY_TELL",
+            dimension="lexical",
+            weight=25,
+        )
+        r_pub = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 21,
+                "method": "tools/call",
+                "params": {"name": "unslop_rewrite_plan", "arguments": {"text": "Bài viết có mật khẩu riêng nội bộ xyz này.", "genre": "social"}},
+            },
+            public_safe=True,
+        )
+        self.assertFalse(r_pub["result"]["isError"])
+        self.assertNotIn("INTERNAL_ONLY_TELL", r_pub["result"]["content"][0]["text"])
+
+        # 4. ContentBundle v1.1 phải che RED3 secret khỏi image_prompt_en & source_text và đặt export_ready=False
+        b_sec = core.export_content_bundle(
+            "Đây là khóa thử nghiệm sk-1234567890abcdefghijklmnop cần che tuyệt đối.",
+            genre="social",
+            topic="khóa sk-1234567890abcdefghijklmnop",
+            include_custom_tells=False,
+        )
+        self.assertFalse(b_sec["export_ready"])
+        self.assertNotIn("sk-1234567890", b_sec["source_text"])
+        self.assertNotIn("sk-1234567890", b_sec["visualize_image_brief"]["image_prompt_en"])
 
 
 if __name__ == "__main__":

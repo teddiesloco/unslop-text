@@ -1,4 +1,4 @@
-# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.1.0`)
+# Market Viral Research, Concept Matrix (Ngắn · Nền Màu FB · Ảnh Visualize · Chuyên Sâu Gần Gũi) & Newsjacking (`v6.2.0`)
 
 ## 1. Nguyên tắc cốt lõi: Nghiên cứu sóng thị trường trước — Chọn đúng độ dài & concept sau
 
@@ -7,7 +7,7 @@ Sai lầm phổ biến nhất của AI khi viết bài marketing là **đóng kh
 - Có chủ đề cần **1 tấm ảnh Visualize / Infographic / So sánh 2 cột sắc nét + caption ngắn 60–110 từ** (`TPL-20`) để người đọc lưu về gửi đồng nghiệp.
 - Chỉ khi có bài toán P&L, hậu trường sâu hoặc case vận hành nhiều tầng số liệu mới cần bài dài `350–900` từ (`AR-04`, `AR-11`, `TPL-13`).
 
-**Thứ tự làm nội dung chuẩn `v6.1.0`:**
+**Thứ tự làm nội dung chuẩn `v6.2.0`:**
 1. **Quét sóng thị trường thật (Live Market Research):** dùng công cụ tìm kiếm (`web_search` / `Tavily` / `Exa` / `x_search`) soi xem 24h–7 ngày qua ngành đang bùng nổ chuyện gì, phe nào đang tranh cãi, đám đông đang lặp câu sáo nào.
 2. **Bẻ góc (Angle-Jacking / Newsjacking):** gọi `unslop_research_brief` (hoặc `unslop research`) nạp các tín hiệu thật vừa quét để tìm **Angle Gap** — góc nhìn sâu hơn, sắc hơn hoặc đời thường hơn mặt bằng chung.
 3. **Chọn đúng Concept trong 11 Concept toàn phổ độ dài:**

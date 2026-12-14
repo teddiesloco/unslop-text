@@ -2,15 +2,18 @@
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.1.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v6.2.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from typing import Any
 
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
+SECRET_REDACT_RE = re.compile(r"\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,})\b")
+DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 
 # 10 Concept thực chiến trải đều toàn phổ độ dài: từ 5 chữ nền màu Facebook đến bài phân tích sâu & Video
 CONCEPT_CATALOG: list[dict[str, Any]] = [
@@ -227,7 +230,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -350,7 +353,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.2.0",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -461,9 +464,12 @@ def build_content_bundle(
       - social_variants (facebook_post, fb_bg_oneliner, threads_chain, tiktok_caption, pinned_comment, zalo_message)
     """
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").strip()
-    paras = [p.strip() for p in re.split(r"\n+", normalized) if p.strip()]
-    sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", normalized) if s.strip()]
-    total_words = len(WORD_RE.findall(normalized))
+    safe_text = SECRET_REDACT_RE.sub("[REDACTED_SECRET]", normalized)
+    safe_text = re.sub(r"<think>.*?</think>", "", safe_text, flags=re.S | re.I).strip()
+    paras = [p.strip() for p in re.split(r"\n+", safe_text) if p.strip()]
+    protected = DEC_PROTECT_RE.sub(r"\1<DEC>\2", safe_text)
+    sents = [s.replace("<DEC>", ".").strip() for s in re.split(r"(?<=[.!?…])\s+|\n+", protected) if s.strip()]
+    total_words = len(WORD_RE.findall(safe_text))
 
     if total_words <= 32:
         length_bucket = "micro_bg"
@@ -474,8 +480,8 @@ def build_content_bundle(
     else:
         length_bucket = "long_deep"
 
-    first_para = paras[0] if paras else normalized
-    last_para = paras[-1] if paras else normalized
+    first_para = paras[0] if paras else safe_text
+    last_para = paras[-1] if paras else safe_text
     headline = _clean_short_line(first_para, 10)
     subline = _clean_short_line(paras[1] if len(paras) > 1 else (sents[1] if len(sents) > 1 else ""), 15)
     fb_bg_text = _clean_short_line(first_para if len(WORD_RE.findall(first_para)) <= 24 else (sents[0] if sents else first_para), 24)
@@ -483,9 +489,9 @@ def build_content_bundle(
     # Kiểm định riêng headline chữ trên ảnh qua cổng visual_text để đảm bảo 0 AI slop & đúng ngân sách từ
     vis_text_sample = headline if not subline else f"{headline}\n\n{subline}"
     vis_gate = visual_gate_fn(vis_text_sample)
-    vis_spec = _choose_visual_concept(normalized, visual_style=visual_style)
+    vis_spec = _choose_visual_concept(safe_text, visual_style=visual_style)
 
-    # Tạo visual_slides (tối đa 6 slide, mỗi slide <= 35 từ)
+    # Tạo visual_slides (tối đa 6 slide, loại lặp nguyên tiêu đề khỏi thân slide)
     slides: list[dict[str, Any]] = [{
         "slide_no": 1,
         "role": "cover",
@@ -493,40 +499,61 @@ def build_content_bundle(
         "body": subline,
         "whitespace_min_pct": 70,
         "visual_cue": "Tiêu đề nổi bật ở tâm điểm, 0 chữ vụn quanh mép.",
+        "data_slots": [],
     }]
     body_paras = paras[1:] if len(paras) > 1 else sents[1:]
     for idx, bp in enumerate(body_paras[:4], 2):
+        sh = _clean_short_line(bp, 8)
+        rest = bp[len(sh):].lstrip(" .,;:-–—") if bp.startswith(sh) and len(bp) > len(sh) + 12 else bp
         slides.append({
             "slide_no": idx,
             "role": "point",
-            "headline": _clean_short_line(bp, 8),
-            "body": _clean_short_line(bp, 32),
+            "headline": sh,
+            "body": _clean_short_line(rest, 30),
             "whitespace_min_pct": 65,
             "visual_cue": "1 ý chính mỗi thẻ, biểu tượng tối giản hoặc con số lớn nếu có.",
+            "data_slots": re.findall(r"\b\d+(?:[.,]\d+)?\s*(?:%|triệu|tỷ|ngàn|nghìn|giờ|phút|ngày|năm)\b", bp, re.I)[:3],
         })
     if len(paras) > 2:
+        ch = _clean_short_line(last_para, 9)
+        crest = last_para[len(ch):].lstrip(" .,;:-–—") if last_para.startswith(ch) and len(last_para) > len(ch) + 10 else last_para
         slides.append({
             "slide_no": len(slides) + 1,
             "role": "closing",
-            "headline": _clean_short_line(last_para, 9),
-            "body": _clean_short_line(last_para, 26),
+            "headline": ch,
+            "body": _clean_short_line(crest, 26),
             "whitespace_min_pct": 70,
             "visual_cue": "Câu chốt đọng lại, khoảng trống thoáng, 0 nút bấm sến.",
+            "data_slots": [],
         })
 
-    # Tạo video_beats (mỗi beat <= 28 từ nói tự nhiên, ~5–8 giây/beat)
+    # Tạo video_beats v1.1 (kèm timing ms & tts_text sạch cho VieNeu-TTS / unslop-video)
+    def _to_tts_text(s: str) -> str:
+        t = re.sub(r"(\d+)\s*%", r"\1 phần trăm", s)
+        t = re.sub(r"\bP&L\b", "bảng lãi lỗ", t, flags=re.I)
+        t = t.replace("/", " trên ").replace("(", ", ").replace(")", ", ")
+        return re.sub(r"\s+", " ", t).strip()
+
     video_beats: list[dict[str, Any]] = []
-    sec_cursor = 0
+    ms_cursor = 0
     for b_idx, sent in enumerate(sents[:8], 1):
         spoken = _clean_short_line(sent, 26)
         wc = max(1, len(WORD_RE.findall(spoken)))
-        dur = max(3, int(round((wc / 155.0) * 60.0)))
+        dur_ms = max(2500, int(round((wc / 155.0) * 60000.0)))
+        pause_ms = 320 if b_idx == 1 else 240
+        sec_start = int(round(ms_cursor / 1000.0))
+        sec_end = int(round((ms_cursor + dur_ms) / 1000.0))
         video_beats.append({
             "beat_no": b_idx,
-            "sec_range": f"{sec_cursor}s–{sec_cursor + dur}s",
+            "sec_range": f"{sec_start}s–{sec_end}s",
+            "start_ms": ms_cursor,
+            "duration_ms": dur_ms,
+            "pause_after_ms": pause_ms,
             "role": "hook_3s" if b_idx == 1 else ("closing" if b_idx == len(sents[:8]) else "body"),
             "spoken_line": spoken,
+            "tts_text": _to_tts_text(spoken),
             "dialect": dialect,
+            "aspect_ratio": "9:16",
             "on_screen_text": _clean_short_line(spoken, 7),
             "visual_action": (
                 "Cảnh thao tác thật / biểu cảm trực diện ở 1,5 giây đầu"
@@ -534,12 +561,12 @@ def build_content_bundle(
                 else "Cắt cảnh minh họa cụ thể / B-roll thực địa hoặc màn hình thật khớp lời nói"
             ),
         })
-        sec_cursor += dur
+        ms_cursor += dur_ms + pause_ms
 
-    # Biến thể đa kênh
-    threads_chain = [_clean_short_line(p, 48) for p in paras[:4]] or [_clean_short_line(normalized, 48)]
+    # Biến thể đa kênh (trên bản safe_text đã che secret)
+    threads_chain = [_clean_short_line(p, 48) for p in paras[:4]] or [_clean_short_line(safe_text, 48)]
     caption_companion = (
-        normalized
+        safe_text
         if total_words <= 120
         else "\n\n".join(paras[:2] + ([last_para] if len(paras) > 2 else []))
     )
@@ -547,7 +574,7 @@ def build_content_bundle(
     zalo_msg = _clean_short_line(" ".join(paras[:2]), 80)
 
     # Dựng image_prompt_en chuẩn Art Director (tách riêng chữ Việt để render overlay sắc nét, tránh AI vẽ sai dấu!)
-    topic_hint = (topic or headline).strip()
+    topic_hint = SECRET_REDACT_RE.sub("", (topic or headline)).strip()
     image_prompt_en = (
         f"{vis_spec['prompt_style']}. Visual theme: {topic_hint}. "
         f"Aspect ratio {vis_spec['aspect_ratio']}. "
@@ -556,9 +583,20 @@ def build_content_bundle(
     )
 
     p = persona or {}
+    bundle_id = hashlib.sha256(f"{safe_text}|{dialect}|{vis_spec['concept_type']}".encode("utf-8")).hexdigest()[:12]
+    has_red3 = any(f.get("rule_id") == "RED3_SECRET_LEAK" for f in gate_result.get("report", {}).get("findings", []))
+    tts_preset = {
+        "south": "vn_south_warm_conversational",
+        "north": "vn_north_crisp_editorial",
+        "central": "vn_central_natural_warm",
+    }.get(dialect, "vn_neutral_clear")
+
     return {
         "schema": "unslop.content_bundle.v1",
-        "schema_version": "6.1.0",
+        "bundle_minor": "1.1",
+        "schema_version": "6.2.0",
+        "bundle_id": bundle_id,
+        "export_ready": bool(gate_result["passed"]) and (not has_red3),
         "topic": topic or headline,
         "dialect": dialect,
         "persona_slug": p.get("slug") if p else None,
@@ -574,7 +612,7 @@ def build_content_bundle(
             "humanity_score": gate_result["humanity_score"],
             "genre": gate_result["genre"],
         },
-        "source_text": normalized,
+        "source_text": safe_text,
         "fb_background_card": {
             "text": fb_bg_text,
             "word_count": len(WORD_RE.findall(fb_bg_text)),
@@ -592,6 +630,12 @@ def build_content_bundle(
             "image_prompt_en": image_prompt_en,
             "caption_companion": caption_companion,
             "caption_rule": "Caption bổ trợ góc nhìn/trải nghiệm thật đằng sau tấm ảnh — KHÔNG đọc lại nguyên văn chữ đã nằm trên ảnh.",
+            "render_tokens": {
+                "canvas_px": [1080, 1080] if vis_spec["aspect_ratio"] == "1:1" else [1080, 1350],
+                "safe_zone_box": {"x": 0.08, "y": 0.08, "w": 0.84, "h": 0.30},
+                "palette": {"bg": "#FAFAF8", "fg": "#111317", "accent": "#C84B31"},
+                "font_roles": {"heading": "Noto Serif", "body": "Be Vietnam Pro"},
+            },
             "visual_gate_check": {
                 "passed": vis_gate["passed"],
                 "slop_score": vis_gate["slop_score"],
@@ -599,13 +643,22 @@ def build_content_bundle(
             },
         },
         "visual_slides": slides,
+        "tts_profile": {
+            "engine": "vieneu-tts",
+            "voice_preset": tts_preset,
+            "dialect": dialect,
+            "ref_audio_uri": None,
+            "ref_text": None,
+            "speed": 1.0,
+            "sample_rate_hz": 24000,
+        },
         "video_beats": video_beats,
         "social_variants": {
-            "facebook_post": normalized,
+            "facebook_post": safe_text,
             "fb_bg_oneliner": fb_bg_text,
             "threads_chain": threads_chain,
             "tiktok_caption": tiktok_caption,
-            "pinned_comment": f"Anh em gặp ca tương tự thì đang xử lý kiểu nào — comment góc thật bên dưới để cùng đối chiếu.",
+            "pinned_comment": f"Anh em gặp ca tương tự thì đang xử lý kiểu nào — chia sẻ cách làm thực tế bên dưới để cùng đối chiếu.",
             "zalo_message": zalo_msg,
         },
     }

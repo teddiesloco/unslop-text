@@ -1,5 +1,5 @@
 {
-  "schema_version": "6.1.0",
+  "schema_version": "6.2.0",
   "description": "Kho 25 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-25) do AgentSea phát triển, gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 14 Archetypes (AR-01..AR-14), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, tư duy chuyên sâu gần gũi, video & bài sâu.",
   "domains": [
     {
@@ -754,7 +754,7 @@
         "CẤM kết bài bằng câu hỏi xin tương tác ('Bạn thấy sao? Bình luận nhé!')"
       ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 tấm ảnh minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám thể hiện duy nhất 1 ẩn dụ của bài (≥65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
-      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in gọi hỏi mình vì sao lắp tới bốn công cụ tự động mà cuối ngày vẫn ngồi trực tin nhắn tới 11 giờ đêm.\n\nNghe thì nghịch lý.\n\nNhưng mở quy trình của anh ra xem mới thấy rõ một thứ mà mình hay gọi là Cái Bẫy Nồi Tự Động. Mình mua cái nồi xịn về, đổ đủ thứ nguyên liệu chưa sơ chế vào rồi bấm nút, tưởng đâu rảnh tay đi uống cà phê, ai ngờ đứng canh còn mệt hơn lúc tự nấu (vì hễ sai một nhịp là hỏng luôn cả mẻ). Công cụ mới chỉ nhân tốc độ của cách làm cũ lên gấp mười lần, nên quy trình gốc đang rối thì tự động hóa chỉ làm nó rối nhanh hơn thôi...\n\nChỗ đáng sửa nằm ở tờ giấy A4 trước khi mở máy. Nếu một việc mà viết ra ba dòng người mới đọc còn chưa hiểu bước nào làm trước, bước nào kiểm sau, thì giao cho phần mềm chạy chỉ tốn tiền thuê thêm rắc rối. Làm gọn từng đầu việc thật tay trước, đo xem chỗ nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn công cụ vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa tắt bớt hai phần mềm thừa, giữ đúng một luồng báo giá gọn lại còn ba bước. Lần đầu tiên sau hai tháng, anh đóng máy lúc 7 giờ tối về ăn cơm với nhà."
+      "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in ở Bình Tân gọi hỏi mình vì sao lắp tới 4 phần mềm quản lý tự động mà cuối ngày vẫn phải ngồi trực tin nhắn tới 11 giờ đêm.\n\nMở luồng xử lý đơn của xưởng ra xem 15 phút là thấy rõ bệnh.\n\nMỗi khi khách gửi file in qua Zalo, nhân viên vẫn phải mở tay từng ảnh, hỏi lại kích thước rồi chép sang bảng tính, sau đó mới đẩy qua 4 công cụ tự động chạy tiếp phía sau. Khi bước đầu vào còn đang rối nùi, công cụ mới chỉ đẩy cái đơn ghi sai thông số chạy xuống xưởng sản xuất nhanh hơn gấp 3 lần (và tới tối anh chủ lại phải tự đi xin lỗi khách rồi in đền).\n\nChỗ đáng sửa nằm ngay ở tờ giấy nháp trước khi mở máy. Nếu một đầu việc mà viết ra 3 bước nhân viên mới đọc còn chưa hiểu khâu nào kiểm trước, khâu nào chốt sau, thì mua thêm phần mềm chỉ tốn tiền thuê thêm rắc rối. Làm gọn luồng nhận đơn thật tay trước, đo rõ khâu nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn tự động hóa vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa hủy 2 gói phần mềm thừa, gom gọn luồng báo giá còn đúng 3 bước có mẫu tin sẵn. Lần đầu tiên sau 2 tháng, anh tắt máy lúc 7 giờ tối về ăn cơm với nhà."
     }
   ]
 }
