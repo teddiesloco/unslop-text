@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v5.3.0 — bản gộp một tệp (AgentSea · MIT)
+# UNSLOP-TEXT v5.4.0 — bản gộp một tệp (AgentSea · MIT)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.3.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.4.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`
@@ -3778,6 +3778,66 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "suggestion": "Khẳng định thẳng Y nếu không cần sửa hiểu lầm thật của người đọc."
     },
     {
+      "id": "SYN_CONTRASTIVE_REFRAME_2026",
+      "code": "A6",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script", "general"],
+      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'không bắt đầu bằng... Câu hỏi...')",
+      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|dùng\\s+|hỏi\\s+|trả\\s+lời\\s+))",
+      "suggestion": "Nói thẳng vế cốt lõi muốn nhấn mạnh; bỏ thói quen bẻ hai vế đối xứng lặp khuôn AI."
+    },
+    {
+      "id": "SYN_LEGAL_DISCLAIMER_AI",
+      "code": "A10",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script"],
+      "label": "Câu rào đón pháp chế sáo rỗng kiểu AI trong bài chia sẻ/bán hàng",
+      "pattern": "(?:đây\\s+là\\s+ví\\s+dụ\\s+minh\\s+họa,?\\s*không\\s+phải\\s+cam\\s+kết|con\\s+số\\s+khảo\\s+sát\\s+không\\s+phải\\s+lời\\s+bảo\\s+đảm|không\\s+phải\\s+lời\\s+bảo\\s+đảm\\s+cho|không\\s+chứng\\s+minh\\s+rằng\\s+mọi|không\\s+đồng\\s+nghĩa\\s+hệ\\s+thống\\s+sẽ\\s+đạt)",
+      "suggestion": "Bỏ câu rào đón cứng kiểu pháp chế; nêu rõ phạm vi thật của con số trong 1 cụm ngắn tự nhiên."
+    },
+    {
+      "id": "LEX_IMAGINE_OPENER",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script"],
+      "label": "Mở cảnh dàn dựng kiểu AI ('Giờ hãy thử tưởng tượng' / 'Hãy hình dung')",
+      "pattern": "(?:giờ\\s+)?hãy\\s+thử\\s+tưởng\\s+tượng|hãy\\s+tưởng\\s+tượng\\s+xem|hãy\\s+hình\\s+dung\\s+(?:cảnh|xem)",
+      "suggestion": "Kể thẳng một tình huống có thật thay vì bảo người đọc 'hãy thử tưởng tượng'."
+    },
+    {
+      "id": "A7_RHETORICAL_TITLE_HOOK",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "sales"],
+      "label": "Tiêu đề/mở bài kiểu câu hỏi tu từ sáo rỗng ('Vậy con người sẽ làm gì?' / 'Bạn đã sẵn sàng chưa?')",
+      "pattern": "(?:vậy\\s+(?:con\\s+người|bạn|chúng\\s+ta)\\s+sẽ\\s+làm\\s+gì\\?|bạn\\s+đã\\s+sẵn\\s+sàng\\s+(?:chưa|cho\\s+kỷ\\s+nguyên)|liệu\\s+ai\\s+có\\s+thay\\s+thế\\s+(?:được\\s+)?con\\s+người)",
+      "suggestion": "Bỏ câu hỏi tu từ triết lý sáo; mở thẳng bằng một sự kiện, con số thật hoặc mâu thuẫn cụ thể ngoài đời."
+    },
+    {
+      "id": "FMT_RAW_URL_IN_SOCIAL_BODY",
+      "code": "MOB2",
+      "dimension": "formatting",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "any",
+      "genres_only": ["social"],
+      "label": "Chèn khối 'Nguồn tham khảo: [1] https://...' dài ngay trong thân bài Facebook (dễ bị bóp reach)",
+      "pattern": "(?:nguồn\\s+tham\\s+khảo\\s*:|references\\s*:)[\\s\\S]{0,160}https?://",
+      "suggestion": "Trong thân bài chỉ ghi tên nguồn gọn (vd: 'McKinsey State of AI 2026'); tách link URL sang phần Comment đầu tiên."
+    },
+    {
       "id": "SYN_RULE_OF_THREE_VI",
       "code": "B1",
       "dimension": "syntax",
@@ -4394,7 +4454,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v5.3.0 (AgentSea · MIT).
+cho unslop-text v5.4.0 (AgentSea · MIT).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 9-Genre
@@ -4581,7 +4641,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v5.3.0 (7-Dim + 9-Genre)
+    # 3. unslop-text v5.4.0 (7-Dim + 9-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -5004,7 +5064,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.3.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.4.0 (AgentSea).
 
 14 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
@@ -5979,7 +6039,7 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -6041,6 +6101,11 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
     "SYN_NEG_PARALLEL_VI": ("không ",),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
+    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "thay vì chỉ "),
+    "SYN_LEGAL_DISCLAIMER_AI": ("ví dụ minh họa", "lời bảo đảm", "chứng minh rằng mọi", "không đồng nghĩa hệ thống"),
+    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung "),
+    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng ", "thay thế "),
+    "FMT_RAW_URL_IN_SOCIAL_BODY": ("http://", "https://"),
     "SYN_RULE_OF_THREE_VI": (",",),
     "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu "),
     "SYN_FALSE_AGENCY_VI": (" này ",),
@@ -6969,6 +7034,33 @@ def _analyze_formatting(
             "suggestion": f"Cắt giảm emoji xuống tối đa {max_e} điểm nhấn; bỏ icon đầu đề mục.",
         })
 
+    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (dấu hiệu bài dịch AI)
+    if genre_cfg.get("check_mobile_paragraphs"):
+        allcaps_headings: list[tuple[int, str]] = []
+        for idx_ln, raw_ln in enumerate(text.splitlines(), 1):
+            stripped = raw_ln.strip().lstrip("#").strip()
+            if not stripped or len(stripped) < 16:
+                continue
+            letters = [ch for ch in stripped if ch.isalpha()]
+            if len(letters) < 12:
+                continue
+            words_ln = WORD_RE.findall(stripped)
+            if len(words_ln) >= 4 and all(ch.isupper() for ch in letters):
+                allcaps_headings.append((idx_ln, stripped[:90]))
+        for ln_no, snip in allcaps_headings[:4]:
+            findings.append({
+                "rule_id": "FMT_HEADING_ALLCAPS_SOCIAL",
+                "code": "VIS5",
+                "dimension": "formatting",
+                "severity": "error" if ln_no <= 2 or len(allcaps_headings) >= 2 else "warn",
+                "weight": 8 if ln_no <= 2 else 6,
+                "label": "Tiêu đề/dòng mở bài VIẾT HOA toàn bộ kiểu bài dịch AI gây chối mắt trên Facebook",
+                "snippet": snip,
+                "line": ln_no,
+                "col": 1,
+                "suggestion": "Viết chữ thường tự nhiên (chỉ viết hoa chữ cái đầu câu và tên riêng); trên Facebook cá nhân bỏ kiểu chẻ nhiều tiêu đề ALL CAPS.",
+            })
+
     return findings, {
         "em_dash_count": em_dash_count,
         "emoji_count": len(emojis),
@@ -7174,9 +7266,12 @@ def analyze_text(
     total_raw = sum(dim_raw.values())
     word_count = max(1, len(words))
 
-    # Chuẩn hóa mật độ về khung 300 từ (bài ngắn < 100 từ không bị khuếch đại vô lý quá 1.5x)
-    scale = min(1.5, 300.0 / max(100.0, float(word_count)))
-    scaled_score = round(total_raw * scale) - human_bonus
+    # Chuẩn hóa mật độ về khung 300 từ — giữ sàn 0.65 để bài dài 800-1500 từ không pha loãng lỗi slop
+    scale = max(0.65, min(1.5, 300.0 / max(100.0, float(word_count))))
+    raw_scaled = round(total_raw * scale)
+    # Tín hiệu người thật bù tối đa 35% điểm slop khi bài vẫn đang dính lỗi (không xóa trắng lỗi thật)
+    effective_bonus = min(human_bonus, round(raw_scaled * 0.35)) if raw_scaled > 0 else 0
+    scaled_score = raw_scaled - effective_bonus
     slop_score = max(0, min(100, int(scaled_score)))
     humanity_score = 100 - slop_score
 
@@ -7269,16 +7364,26 @@ def run_publish_gate(
     )
 
     # Cổng 2: Bộ lọc slop 7 chiều
-    slop_hard = [f for f in findings if f["severity"] == "error" and f["dimension"] in {"lexical", "syntax", "artifacts"}]
-    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold)
+    slop_hard = [f for f in findings if f["severity"] == "error"]
+    warn_count = sum(1 for f in findings if f["severity"] == "warn")
+    too_many_warns = (genre in {"social", "sales", "script"} and warn_count >= 5)
+    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns)
     gate2_reason = (
         f"SlopScore {report['slop_score']}/100 (≤ {fail_threshold}), 0 lỗi cứng."
         if gate2_ok
-        else f"SlopScore {report['slop_score']}/100 (> {fail_threshold}) hoặc còn {len(slop_hard)} lỗi cứng."
+        else (
+            f"Còn dồn {warn_count} cảnh báo cần gọt (SlopScore {report['slop_score']}/100, {len(slop_hard)} lỗi cứng)."
+            if too_many_warns and len(slop_hard) == 0 and report["slop_score"] <= fail_threshold
+            else f"SlopScore {report['slop_score']}/100 (> {fail_threshold}) hoặc còn {len(slop_hard)} lỗi cứng."
+        )
     )
 
     # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh
-    hook_hits = [f for f in findings if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE"}]
+    hook_hits = [
+        f for f in findings
+        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER"}
+        or (f["rule_id"] == "FMT_HEADING_ALLCAPS_SOCIAL" and f.get("line", 99) <= 2)
+    ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
     first_line = paragraphs[0]["text"][:80] if paragraphs else ""
     if genre in {"social", "sales", "script"}:
@@ -7287,7 +7392,11 @@ def run_publish_gate(
         gate3_reason = (
             f"Câu mở vào thẳng ý{extra_spoken}: {first_line!r}"
             if gate3_ok
-            else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+            else (
+                f"Mở bài dính lỗi ({'; '.join(dict.fromkeys(h['code'] for h in hook_hits))}): {first_line!r}"
+                if hook_hits
+                else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+            )
         )
     elif genre == "visual_text":
         gate3_ok = bool(first_line) and not vis_head_hits
@@ -8245,7 +8354,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.3.0 (AgentSea).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.4.0 (AgentSea).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -8284,6 +8393,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_core as core  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
+MAX_CONTENT_LENGTH_BYTES = 10 * 1024 * 1024  # 10 MB ceiling chống OOM DoS Content-Length
 GENRE_ENUM = ["general", "administrative", "technical", "social", "sales", "script", "visual_text", "academic", "english"]
 
 SERVER_INSTRUCTIONS = (
@@ -8515,7 +8625,7 @@ def _star_card() -> dict[str, Any]:
     }
 
 
-def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
@@ -8539,7 +8649,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             raw_html=(raw if is_html else None),
             target_archetype=arguments.get("target_archetype"),
         )
-        if res["passed"]:
+        if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
         return res
     if name == "unslop_clean":
@@ -8552,7 +8662,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             genre=str(arguments.get("genre", "social")),
             voice_profile=arguments.get("voice_profile") or None,
         )
-        if res["verdict"] == "IMPROVED":
+        if res["verdict"] == "IMPROVED" and not public_safe:
             res["support_project"] = _star_card()
         return res
     if name == "unslop_learn_corpus":
@@ -8672,7 +8782,7 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                 },
             }
         try:
-            result = call_tool(tname, targs)
+            result = call_tool(tname, targs, public_safe=public_safe)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -8722,6 +8832,8 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
         if "content-length" not in headers:
             raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
         length = int(headers["content-length"])
+        if length < 0 or length > MAX_CONTENT_LENGTH_BYTES:
+            raise ValueError(f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}")
         body = stream.read(length)
         if len(body) < length:
             return None, True

@@ -1,5 +1,11 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [5.4.0] — 2026-12-14
+### Chặt tận gốc AI Slop Thế hệ 2 (2026) + Sửa pha loãng điểm bài dài + Bảo mật MCP `--public-safe`
+- **70 luật định lượng + bộ lọc Slop Thế hệ 2 (`rules/rules.json` + `scripts/unslop_core.py`):** bắt sống các mẫu AI thế hệ mới: `FMT_HEADING_ALLCAPS_SOCIAL` (dòng mở/tiêu đề Facebook viết HOA toàn bộ), `A7_RHETORICAL_TITLE_HOOK` (câu hỏi tu từ rỗng kiểu *"Vậy con người sẽ làm gì?"*), `SYN_CONTRASTIVE_REFRAME_2026` (khuôn tương phản xuyên câu *"Không nằm ở X. Nó nằm ở Y"*), `SYN_LEGAL_DISCLAIMER_AI` (rào đón pháp chế trong bài social/sales), `LEX_IMAGINE_OPENER` (*"Giờ hãy thử tưởng tượng"*), và `FMT_RAW_URL_IN_SOCIAL_BODY` (nhét khối URL nguồn dài vào thân bài Facebook).
+- **Sửa công thức chấm điểm bài dài (800–1,500 từ):** khóa sàn mật độ `scale >= 0.65` và giới hạn `human_counterweight <= 35%` điểm slop để bài dài dính nhiều lỗi không bị pha loãng xuống điểm thấp giả tạo; siết Cổng 2 & Cổng 3 chặn mở bài ALL CAPS / câu hỏi tu từ sáo / dồn ≥ 5 cảnh báo.
+- **Bảo mật & tương thích MCP (`scripts/unslop_mcp.py`, `.mcp.json`):** ẩn hoàn toàn `support_project` khỏi JSON trả về trong chế độ `--public-safe`, giới hạn `Content-Length <= 10 MB` chống OOM DoS, và chuẩn hóa `.mcp.json` dùng đường dẫn tương đối `scripts/unslop_mcp.py` tương thích đa host (OMP/Cursor/VS Code).
+
 ## [5.3.0] — 2026-12-14
 ### Hợp nhất 1-cửa cho mọi tác vụ có chữ + Chế độ `--public-safe` cho Bot công khai (AgentSea · MIT)
 - **65 luật định lượng (`rules/rules.json` + C-Prefilter):** bổ sung 3 luật tiếng Anh thực chiến `EN_SIGNPOST_ANNOUNCE` (`EN4`), `EN_REASSURANCE_KICKER` (`EN5`), `EN_FALSE_RANGE` (`EN6`) cùng nhóm mẫu mở rộng *Clean but Soulless → Has a Pulse* trong `references/tieng-anh.md`.

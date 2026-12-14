@@ -1,5 +1,5 @@
 ---
-description: Enforce unslop-text v5.3.0 anti-slop checks on all Vietnamese & English copy, video scripts, captions, visual/carousel copy, fanpages and salepages.
+description: Enforce unslop-text v5.4.0 anti-slop checks on all Vietnamese & English copy, video scripts, captions, visual/carousel copy, fanpages and salepages.
 globs: ["**/*.md", "**/*.txt", "**/*.html", "**/*.tsx", "**/*.jsx"]
 alwaysApply: false
 ---

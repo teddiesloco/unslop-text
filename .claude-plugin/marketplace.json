@@ -6,15 +6,15 @@
     "url": "https://github.com/teddiesloco/unslop-text"
   },
   "metadata": {
-    "description": "unslop-text v5.3.0 (MIT) — Eliminate AI slop across text, video scripts, captions, visual copy, fanpages & salepages (7-dim SlopScore, 9 genres, 82 voices, 10 archetypes, 5 publish gates, corpus learner & 13-tool MCP server).",
-    "version": "5.3.0"
+    "description": "unslop-text v5.4.0 (MIT) — Eliminate AI slop across text, video scripts, captions, visual copy, fanpages & salepages (7-dim SlopScore, 9 genres, 82 voices, 10 archetypes, 5 publish gates, corpus learner & 13-tool MCP server).",
+    "version": "5.4.0"
   },
   "plugins": [
     {
       "name": "unslop-text",
       "source": ".",
       "description": "Zero-dependency anti-slop content engine (CLI + 13 MCP tools + Skill) for Vietnamese & English text, scripts, captions, visual copy & salepages.",
-      "version": "5.3.0",
+      "version": "5.4.0",
       "author": {
         "name": "AgentSea"
       },

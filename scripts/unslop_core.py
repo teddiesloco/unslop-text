@@ -22,7 +22,7 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -84,6 +84,11 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
     "SYN_NEG_PARALLEL_VI": ("không ",),
     "SYN_NOT_X_BUT_Y_VI": ("không phải",),
+    "SYN_CONTRASTIVE_REFRAME_2026": ("không nằm ở", "không đến từ", "không bắt đầu bằng", "không dừng ở", "không giúp", "trước khi hỏi", "thay vì chỉ "),
+    "SYN_LEGAL_DISCLAIMER_AI": ("ví dụ minh họa", "lời bảo đảm", "chứng minh rằng mọi", "không đồng nghĩa hệ thống"),
+    "LEX_IMAGINE_OPENER": ("tưởng tượng", "hình dung "),
+    "A7_RHETORICAL_TITLE_HOOK": ("sẽ làm gì?", "sẵn sàng ", "thay thế "),
+    "FMT_RAW_URL_IN_SOCIAL_BODY": ("http://", "https://"),
     "SYN_RULE_OF_THREE_VI": (",",),
     "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu "),
     "SYN_FALSE_AGENCY_VI": (" này ",),
@@ -1012,6 +1017,33 @@ def _analyze_formatting(
             "suggestion": f"Cắt giảm emoji xuống tối đa {max_e} điểm nhấn; bỏ icon đầu đề mục.",
         })
 
+    # 7. Tiêu đề / dòng đứng riêng VIẾT HOA TOÀN BỘ (>= 4 từ) trong bài social/sales (dấu hiệu bài dịch AI)
+    if genre_cfg.get("check_mobile_paragraphs"):
+        allcaps_headings: list[tuple[int, str]] = []
+        for idx_ln, raw_ln in enumerate(text.splitlines(), 1):
+            stripped = raw_ln.strip().lstrip("#").strip()
+            if not stripped or len(stripped) < 16:
+                continue
+            letters = [ch for ch in stripped if ch.isalpha()]
+            if len(letters) < 12:
+                continue
+            words_ln = WORD_RE.findall(stripped)
+            if len(words_ln) >= 4 and all(ch.isupper() for ch in letters):
+                allcaps_headings.append((idx_ln, stripped[:90]))
+        for ln_no, snip in allcaps_headings[:4]:
+            findings.append({
+                "rule_id": "FMT_HEADING_ALLCAPS_SOCIAL",
+                "code": "VIS5",
+                "dimension": "formatting",
+                "severity": "error" if ln_no <= 2 or len(allcaps_headings) >= 2 else "warn",
+                "weight": 8 if ln_no <= 2 else 6,
+                "label": "Tiêu đề/dòng mở bài VIẾT HOA toàn bộ kiểu bài dịch AI gây chối mắt trên Facebook",
+                "snippet": snip,
+                "line": ln_no,
+                "col": 1,
+                "suggestion": "Viết chữ thường tự nhiên (chỉ viết hoa chữ cái đầu câu và tên riêng); trên Facebook cá nhân bỏ kiểu chẻ nhiều tiêu đề ALL CAPS.",
+            })
+
     return findings, {
         "em_dash_count": em_dash_count,
         "emoji_count": len(emojis),
@@ -1217,9 +1249,12 @@ def analyze_text(
     total_raw = sum(dim_raw.values())
     word_count = max(1, len(words))
 
-    # Chuẩn hóa mật độ về khung 300 từ (bài ngắn < 100 từ không bị khuếch đại vô lý quá 1.5x)
-    scale = min(1.5, 300.0 / max(100.0, float(word_count)))
-    scaled_score = round(total_raw * scale) - human_bonus
+    # Chuẩn hóa mật độ về khung 300 từ — giữ sàn 0.65 để bài dài 800-1500 từ không pha loãng lỗi slop
+    scale = max(0.65, min(1.5, 300.0 / max(100.0, float(word_count))))
+    raw_scaled = round(total_raw * scale)
+    # Tín hiệu người thật bù tối đa 35% điểm slop khi bài vẫn đang dính lỗi (không xóa trắng lỗi thật)
+    effective_bonus = min(human_bonus, round(raw_scaled * 0.35)) if raw_scaled > 0 else 0
+    scaled_score = raw_scaled - effective_bonus
     slop_score = max(0, min(100, int(scaled_score)))
     humanity_score = 100 - slop_score
 
@@ -1312,16 +1347,26 @@ def run_publish_gate(
     )
 
     # Cổng 2: Bộ lọc slop 7 chiều
-    slop_hard = [f for f in findings if f["severity"] == "error" and f["dimension"] in {"lexical", "syntax", "artifacts"}]
-    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold)
+    slop_hard = [f for f in findings if f["severity"] == "error"]
+    warn_count = sum(1 for f in findings if f["severity"] == "warn")
+    too_many_warns = (genre in {"social", "sales", "script"} and warn_count >= 5)
+    gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns)
     gate2_reason = (
         f"SlopScore {report['slop_score']}/100 (≤ {fail_threshold}), 0 lỗi cứng."
         if gate2_ok
-        else f"SlopScore {report['slop_score']}/100 (> {fail_threshold}) hoặc còn {len(slop_hard)} lỗi cứng."
+        else (
+            f"Còn dồn {warn_count} cảnh báo cần gọt (SlopScore {report['slop_score']}/100, {len(slop_hard)} lỗi cứng)."
+            if too_many_warns and len(slop_hard) == 0 and report["slop_score"] <= fail_threshold
+            else f"SlopScore {report['slop_score']}/100 (> {fail_threshold}) hoặc còn {len(slop_hard)} lỗi cứng."
+        )
     )
 
     # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh
-    hook_hits = [f for f in findings if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE"}]
+    hook_hits = [
+        f for f in findings
+        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER"}
+        or (f["rule_id"] == "FMT_HEADING_ALLCAPS_SOCIAL" and f.get("line", 99) <= 2)
+    ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
     first_line = paragraphs[0]["text"][:80] if paragraphs else ""
     if genre in {"social", "sales", "script"}:
@@ -1330,7 +1375,11 @@ def run_publish_gate(
         gate3_reason = (
             f"Câu mở vào thẳng ý{extra_spoken}: {first_line!r}"
             if gate3_ok
-            else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+            else (
+                f"Mở bài dính lỗi ({'; '.join(dict.fromkeys(h['code'] for h in hook_hits))}): {first_line!r}"
+                if hook_hits
+                else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+            )
         )
     elif genre == "visual_text":
         gate3_ok = bool(first_line) and not vis_head_hits

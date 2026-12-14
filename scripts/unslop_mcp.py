@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.3.0 (AgentSea).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.4.0 (AgentSea).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -39,6 +39,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import unslop_core as core  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
+MAX_CONTENT_LENGTH_BYTES = 10 * 1024 * 1024  # 10 MB ceiling chống OOM DoS Content-Length
 GENRE_ENUM = ["general", "administrative", "technical", "social", "sales", "script", "visual_text", "academic", "english"]
 
 SERVER_INSTRUCTIONS = (
@@ -270,7 +271,7 @@ def _star_card() -> dict[str, Any]:
     }
 
 
-def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
@@ -294,7 +295,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             raw_html=(raw if is_html else None),
             target_archetype=arguments.get("target_archetype"),
         )
-        if res["passed"]:
+        if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
         return res
     if name == "unslop_clean":
@@ -307,7 +308,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             genre=str(arguments.get("genre", "social")),
             voice_profile=arguments.get("voice_profile") or None,
         )
-        if res["verdict"] == "IMPROVED":
+        if res["verdict"] == "IMPROVED" and not public_safe:
             res["support_project"] = _star_card()
         return res
     if name == "unslop_learn_corpus":
@@ -427,7 +428,7 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                 },
             }
         try:
-            result = call_tool(tname, targs)
+            result = call_tool(tname, targs, public_safe=public_safe)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -477,6 +478,8 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
         if "content-length" not in headers:
             raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
         length = int(headers["content-length"])
+        if length < 0 or length > MAX_CONTENT_LENGTH_BYTES:
+            raise ValueError(f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}")
         body = stream.read(length)
         if len(body) < length:
             return None, True

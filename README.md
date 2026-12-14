@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://github.com/teddiesloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddiesloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
-  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v5.3.0-10b981?style=flat-square" alt="v5.3.0"></a>
+  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v5.4.0-10b981?style=flat-square" alt="v5.4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f172a?style=flat-square" alt="MIT License"></a>
   <a href="https://github.com/teddiesloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddiesloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
 </p>
@@ -56,13 +56,13 @@ Thay vì hứa suông *"viết tự nhiên hơn"*, mọi tuyên bố của `unsl
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/benchmark-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/benchmark-light.svg">
-    <img alt="unslop-text v5.3.0 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
+    <img alt="unslop-text v5.4.0 Benchmark Chart" src="./assets/benchmark-dark.svg" width="100%">
   </picture>
 </p>
 
 | Phương pháp (trên cùng 44 ca × 9 thể loại) | Precision | Recall | **F1 Score** | **False Positive** | Tách biệt (Slop vs Sạch) |
 |---|---:|---:|---:|---:|---:|
-| **`unslop-text v5.3.0` (7-Dim + 9-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+35.0 điểm** (`35.6` vs `0.6`) |
+| **`unslop-text v5.4.0` (7-Dim + 9-Genre)** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **+35.0 điểm** (`35.6` vs `0.6`) |
 | 7-Dim Single-Genre (không tách thể loại) | 100.0% | 63.3% | 77.5% | 0.0% | +25.4 điểm |
 | Keyword-Only Baseline (chỉ lọc từ cấm) | 91.7% | 36.7% | 52.4% | 7.1% | +17.8 điểm |
 

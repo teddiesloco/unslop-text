@@ -109,6 +109,7 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "unslop_star_repo", "arguments": {"confirm": True}}},
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": {"text": "Here is what you need to know: from startups to enterprises, you've got this.", "genre": "english"}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "unslop_gate", "arguments": {"text": "Tuần trước nhóm giảm lỗi từ 12% xuống 3% nhờ bỏ 2 bước nhập tay.", "genre": "social"}}},
         ], content_length=False, extra_args=["--public-safe"])
         by_id = {r["id"]: r for r in resps}
         self.assertNotIn("github.com", by_id[1]["result"]["instructions"])
@@ -120,6 +121,9 @@ class TestUnslopMCP(unittest.TestCase):
         lint_payload = json.loads(by_id[4]["result"]["content"][0]["text"])
         hit_ids = {f["rule_id"] for f in lint_payload["findings"]}
         self.assertTrue({"EN_SIGNPOST_ANNOUNCE", "EN_REASSURANCE_KICKER", "EN_FALSE_RANGE"}.issubset(hit_ids))
+        gate_payload = json.loads(by_id[5]["result"]["content"][0]["text"])
+        self.assertTrue(gate_payload["passed"])
+        self.assertNotIn("support_project", gate_payload)
 
 
 if __name__ == "__main__":

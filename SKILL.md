@@ -1,14 +1,14 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và quy chuẩn một-cửa triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v5.3.0 · MIT · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, bài MXH/fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, salepage, email, ghostwriting, dựng Voice Bible và tài liệu — 65 luật 7 chiều, 9 thể loại, 82 giọng văn, 10 khuôn AR-01..AR-10, 12 Template × 6 Mảng, 14 công thức copywriting, 10 hook 3 giây + beat sheet video, 5 cổng xuất bản + 3 Vùng Đỏ, unslop learn ẩn danh, unslop compare bảo toàn số liệu, CLI 15 lệnh và MCP 15 công cụ (hỗ trợ --public-safe)."
+description: "Bộ công cụ và quy chuẩn một-cửa triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v5.4.0 · MIT · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, bài MXH/fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, salepage, email, ghostwriting, dựng Voice Bible và tài liệu — 70 luật 7 chiều, 9 thể loại, 82 giọng văn, 10 khuôn AR-01..AR-10, 12 Template × 6 Mảng, 14 công thức copywriting, 10 hook 3 giây + beat sheet video, 5 cổng xuất bản + 3 Vùng Đỏ, unslop learn ẩn danh, unslop compare bảo toàn số liệu, CLI 15 lệnh và MCP 15 công cụ (hỗ trợ --public-safe)."
 metadata:
-  version: "5.3.0"
+  version: "5.4.0"
   license: "MIT"
   author: "AgentSea"
   repository: "https://github.com/teddiesloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.3.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.4.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`

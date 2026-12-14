@@ -603,6 +603,66 @@
       "suggestion": "Khẳng định thẳng Y nếu không cần sửa hiểu lầm thật của người đọc."
     },
     {
+      "id": "SYN_CONTRASTIVE_REFRAME_2026",
+      "code": "A6",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script", "general"],
+      "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'không bắt đầu bằng... Câu hỏi...')",
+      "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|dùng\\s+|hỏi\\s+|trả\\s+lời\\s+))",
+      "suggestion": "Nói thẳng vế cốt lõi muốn nhấn mạnh; bỏ thói quen bẻ hai vế đối xứng lặp khuôn AI."
+    },
+    {
+      "id": "SYN_LEGAL_DISCLAIMER_AI",
+      "code": "A10",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script"],
+      "label": "Câu rào đón pháp chế sáo rỗng kiểu AI trong bài chia sẻ/bán hàng",
+      "pattern": "(?:đây\\s+là\\s+ví\\s+dụ\\s+minh\\s+họa,?\\s*không\\s+phải\\s+cam\\s+kết|con\\s+số\\s+khảo\\s+sát\\s+không\\s+phải\\s+lời\\s+bảo\\s+đảm|không\\s+phải\\s+lời\\s+bảo\\s+đảm\\s+cho|không\\s+chứng\\s+minh\\s+rằng\\s+mọi|không\\s+đồng\\s+nghĩa\\s+hệ\\s+thống\\s+sẽ\\s+đạt)",
+      "suggestion": "Bỏ câu rào đón cứng kiểu pháp chế; nêu rõ phạm vi thật của con số trong 1 cụm ngắn tự nhiên."
+    },
+    {
+      "id": "LEX_IMAGINE_OPENER",
+      "code": "A4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "sales", "script"],
+      "label": "Mở cảnh dàn dựng kiểu AI ('Giờ hãy thử tưởng tượng' / 'Hãy hình dung')",
+      "pattern": "(?:giờ\\s+)?hãy\\s+thử\\s+tưởng\\s+tượng|hãy\\s+tưởng\\s+tượng\\s+xem|hãy\\s+hình\\s+dung\\s+(?:cảnh|xem)",
+      "suggestion": "Kể thẳng một tình huống có thật thay vì bảo người đọc 'hãy thử tưởng tượng'."
+    },
+    {
+      "id": "A7_RHETORICAL_TITLE_HOOK",
+      "code": "A7",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "sales"],
+      "label": "Tiêu đề/mở bài kiểu câu hỏi tu từ sáo rỗng ('Vậy con người sẽ làm gì?' / 'Bạn đã sẵn sàng chưa?')",
+      "pattern": "(?:vậy\\s+(?:con\\s+người|bạn|chúng\\s+ta)\\s+sẽ\\s+làm\\s+gì\\?|bạn\\s+đã\\s+sẵn\\s+sàng\\s+(?:chưa|cho\\s+kỷ\\s+nguyên)|liệu\\s+ai\\s+có\\s+thay\\s+thế\\s+(?:được\\s+)?con\\s+người)",
+      "suggestion": "Bỏ câu hỏi tu từ triết lý sáo; mở thẳng bằng một sự kiện, con số thật hoặc mâu thuẫn cụ thể ngoài đời."
+    },
+    {
+      "id": "FMT_RAW_URL_IN_SOCIAL_BODY",
+      "code": "MOB2",
+      "dimension": "formatting",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "any",
+      "genres_only": ["social"],
+      "label": "Chèn khối 'Nguồn tham khảo: [1] https://...' dài ngay trong thân bài Facebook (dễ bị bóp reach)",
+      "pattern": "(?:nguồn\\s+tham\\s+khảo\\s*:|references\\s*:)[\\s\\S]{0,160}https?://",
+      "suggestion": "Trong thân bài chỉ ghi tên nguồn gọn (vd: 'McKinsey State of AI 2026'); tách link URL sang phần Comment đầu tiên."
+    },
+    {
       "id": "SYN_RULE_OF_THREE_VI",
       "code": "B1",
       "dimension": "syntax",
