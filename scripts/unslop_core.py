@@ -2,7 +2,7 @@
 """
 unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 9 hồ sơ thể loại, cổng xuất bản 5 bước,
 dọn rác kỹ thuật an toàn, học corpus ẩn danh (50–100+ bài), đối chiếu trước/sau bảo toàn
-dữ kiện và benchmark cho unslop-text v5.2.0 (AgentSea).
+dữ kiện và benchmark cho unslop-text v5.3.0 (AgentSea).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -22,7 +22,7 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.2.0"
+VERSION = "5.3.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -95,6 +95,9 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất", "nói một cách đơn giản"),
     "SYN_CORRECTIVE_FRAME_2026": ("thay vì", "rather than"),
     "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", " bởi "),
+    "EN_SIGNPOST_ANNOUNCE": ("here's ", "here is ", "break it down", "break this down", "in this section"),
+    "EN_REASSURANCE_KICKER": ("okay", "got this", "not alone", "all the difference"),
+    "EN_FALSE_RANGE": ("from ",),
     "IMG_SLASH_FRAME": ("/",),
     "IMG_MORAL_SLOGAN": ("đừng ",),
     "SCR_OPEN_CLICHE": ("chào", "trong video ", "bao giờ "),

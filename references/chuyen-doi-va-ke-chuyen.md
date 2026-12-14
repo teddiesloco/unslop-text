@@ -112,7 +112,40 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 - Tỉ lệ **70% giá trị thật** (câu chuyện, checklist, mẫu làm thử, phá 1 định kiến) — **30% lời mời rõ ràng**.
 - Mỗi email/tin chỉ mang **1 ý chính và 1 CTA**; tự dừng chuỗi chào hàng khi người nhận đã hoàn tất đăng ký.
 
-## 6. Kiểm định bắt buộc trước khi xuất
+---
+
+## 6. Bảng Tra 14 Công Thức Copywriting Kinh Điển & 4 Phong Cách Kể Chuyện
+
+### 6.1. Bảng chọn nhanh 14 công thức Copywriting (áp luật 0 AI slop cho mọi ô)
+
+| Công thức | Nhịp triển khai | Phù hợp nhất |
+|---|---|---|
+| **AIDA** | Attention → Interest → Desire → Action | Bài quảng cáo, landing page tiêu chuẩn |
+| **PAS** | Problem → Agitate (bằng chi tiết thật, không hù dọa giả) → Solution | Bài đánh trúng nỗi đau cấp bách, bài ngắn |
+| **BAB** | Before (hiện trạng kẹt) → After (kết quả đo được) → Bridge (cơ chế nối) | Case study, bài kể chuyển hóa thực tế |
+| **FAB** | Feature → Advantage → Benefit (gắn thẳng công việc khách làm hằng ngày) | Mô tả tính năng sản phẩm, bảng gói dịch vụ |
+| **4Cs** | Clear (rõ) → Concise (gọn) → Compelling (thuyết phục) → Credible (có chứng cứ) | Email B2B, tin nhắn chốt đơn, UX copy |
+| **SLAP** | Stop (dừng mắt) → Look (giữ đọc) → Act (hành động) → Purchase (mua) | Caption ngắn, quảng cáo chuyển đổi nhanh |
+| **ACC** | Awareness → Comprehension → Conviction | Giải thích sản phẩm kỹ thuật / dịch vụ mới |
+| **5W1H** | Who · What · Where · When · Why · How | Thông báo ra mắt, sự kiện, quy trình rõ ràng |
+| **SSS** | Star (nhân vật thật) → Story (xung đột thật) → Solution (bước giải) | Bài kể chuyện bán hàng tự nhiên |
+| **Hook-Value-CTA** | Móc 2 dòng → 1 giá trị làm được ngay → 1 bước tiếp theo | Bài MXH ngắn, video 30–60 giây |
+| **PPPP** | Picture (vẽ cảnh) → Promise (hứa đúng năng lực) → Prove (chứng minh) → Push (mời chốt) | Thư chào hàng dài, kịch bản VSL |
+| **COC** | Challenge (thách thức) → Outcome (kết quả) → Catalyst (đòn bẩy) | Case study B2B, trang giới thiệu giải pháp |
+| **Storytelling 6 nhịp** | Hook → Bối cảnh → Xung đột → Bước ngoặt → Bài học → 1 CTA | Bài nhân hiệu, chuỗi nuôi dưỡng dài hạn |
+| **Funnel 3 tầng** | Lạnh (nhận diện nỗi đau) → Ấm (cơ chế & ca thật) → Nóng (Offer + đảo ngược rủi ro) | Toàn bộ chuỗi quảng cáo → trang đích → chăm sóc |
+
+### 6.2. Bốn phong cách viết & tin nhắn chuyển đổi thực chiến
+1. **Phản hồi trực tiếp phá rào cản niềm tin (Direct Response Belief-Shifting):** không chê khách sai — chỉ ra lỗi nằm ở công cụ/quy trình cũ; tập trung thẳng vào kết quả đo được và tháo từng rào cản (giá, thời gian, sợ làm không nổi).
+2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 khung hình cụ thể có giờ giấc, âm thanh, ánh sáng → đẩy xung đột nội tâm thật → khoảnh khắc nhận ra từ va vấp → dư âm ngắn đọng lại.
+3. **Tin nhắn tâm tình tri kỷ (Warm Peer Letter):** hạ cái tôi, không dùng thuật ngữ cao siêu, viết như người làm nghề đi trước ngồi kể lại một chuyện có thật cho người quen nghe; hợp Zalo/Email/DM chăm sóc.
+4. **Thẩm quyền tĩnh lặng (Quiet Authority):** quan sát vi mô rất nhỏ → tự soi chiếu không né khuyết điểm → lật góc nhìn → lối mở gọn sâu, không hô hào khẩu hiệu.
+
+### 6.3. Khung Kịch Bản Cuộc Gọi Bán Hàng (Sales Call) & Video Bán Hàng (VSL)
+- **Sales Call 5 chặng:** (1) Mở đầu tự nhiên xác nhận mục tiêu buổi nói chuyện → (2) Hỏi sâu hiện trạng, điểm nghẽn và chi phí đang trả nếu giữ nguyên → (3) Vẽ đích đến thực tế trong 30–90 ngày → (4) Trình bày gói khớp đúng 1–1 nhu cầu vừa nghe + nói rõ giá thẳng thắn không vòng vo → (5) Xử lý thắc mắc thật và chốt 1 bước kế tiếp.
+- **VSL 5 nhịp không mùi AI:** Hook phản trực giác (≤ 15 giây) → Kể ca thật & lý do cách cũ kẹt → Cơ chế giải quyết cốt lõi → Bằng chứng + xếp tầng Offer minh bạch → Đảo ngược rủi ro + 1 CTA duy nhất.
+
+## 7. Kiểm định bắt buộc trước khi xuất
 
 Chạy hai lệnh sau trên bản thảo (Markdown hoặc HTML):
 

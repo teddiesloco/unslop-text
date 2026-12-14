@@ -1,11 +1,11 @@
-# UNSLOP-TEXT v5.2.0 — bản rút gọn (AgentSea · MIT)
+# UNSLOP-TEXT v5.3.0 — bản rút gọn (AgentSea · MIT)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.2.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.3.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`
@@ -54,7 +54,8 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/templates-da-mang.md` | **Bản đồ 6 mảng × 12 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
 | `references/vi-du-1-chu-de-5-goc.md` | **5 bài mẫu thực chiến từ cùng 1 chủ đề (FB, Tư duy, SME, Reels, Carousel — 5/5 PASS cổng).** |
 | `references/quy-trinh-deep-research-viral.md` | **Vòng lặp 5 bước Deep-Research bài viral & cập nhật liên tục vào skill bằng `unslop learn`.** |
-| `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, Copywriting 5 bước, Storytelling 6 nhịp, Sales Page 8 khối. |
+| `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, 14 công thức Copywriting, 4 phong cách kể chuyện, Sales Page 8 khối, Email/Sales Call/VSL. |
+| `references/ghostwriting-va-brand-voice.md` | **Ghostwriting & Voice Bible 1-cửa (2 đường dựng giọng + 13 chiều phong cách + Fact Ledger chống bịa trải nghiệm).** |
 | `references/cong-xuat-ban.md` | 5 cổng xuất bản, 3 Vùng Đỏ an toàn và 4 module tài sản nội dung. |
 | `references/che-do.md` | Chi tiết 14 chế độ: câu kích hoạt, cách làm, định dạng trả kết quả. |
 | `references/giong-viet.md` | Danh mục **82 giọng văn** theo mã và bản đồ đường dẫn tới 7 tệp nhóm giọng. |
@@ -67,7 +68,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
 | `scripts/unslop_cli.py` / `bin/unslop` | CLI 15 lệnh: `lint`, `gate`, `clean`, `compare`, `learn`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
-| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**15 công cụ**, zero-dependency). |
+| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**15 công cụ**, hỗ trợ `--public-safe` cho bot khách công khai, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
@@ -438,6 +439,32 @@ Văn viết và văn nói có hai cấu trúc hoàn toàn khác nhau. Khi AI vi�
    - **Sửa:** Dừng ở cú chốt đắt nhất hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
 5. **Tốc độ & thời lượng mù mờ:** `unslop lint --genre script` tự ước lượng thời lượng đọc theo nhịp nói tự nhiên (~155 từ/phút tiếng Việt, ~145 từ/phút tiếng Anh) để cân chuẩn 30s / 45s / 60s / 90s trước khi bấm máy.
 
+### Ngân hàng 10 công thức Hook 3 giây đầu (≤ 12 từ — chọn 3 biến thể A/B)
+1. **Nỗi đau trực diện:** *"Đừng làm [thao tác quen] kiểu này nữa nếu không muốn mất [chi phí thật]."*
+2. **Phản trực giác:** *"Ai cũng khuyên [niềm tin phổ biến], nhưng đo thật lại ra ngược lại."*
+3. **Số liệu giật mình:** *"[Con số thật] phần trăm lỗi mình gặp đều rơi vào đúng 1 bước này."*
+4. **Cảnh thật (POV):** *"2 giờ sáng vẫn ngồi ghép từng dòng báo cáo, xong mới biết có cách mất 3 phút."*
+5. **Trước / Sau:** *"Từ [trạng thái cũ] xuống [kết quả thật], mình chỉ đổi đúng 1 thứ."*
+6. **Cảnh báo gọn:** *"Dừng bước này lại ngay nếu tuần nào bạn cũng trễ hạn vì nó."*
+7. **Khoảng trống tò mò:** *"Thứ nhỏ xíu ở dòng thứ ba này mới là chỗ làm tụt nửa lượt xem."*
+8. **So sánh nhanh:** *"Cùng 1 giờ làm việc, cách A ra 2 bài còn cách B ra 10 bài sạch."*
+9. **Thú nhận thật:** *"Tháng trước mình làm hỏng nguyên một chiến dịch chỉ vì tin một câu mở bài."*
+10. **Mệnh lệnh thực hành:** *"Mở ngay bản nháp gần nhất của bạn lên, gạch bỏ dòng đầu tiên xem."*
+
+### Beat sheet chuẩn từng giây (Short 15–60s & Long 3–8 phút)
+- **Video ngắn (TikTok / Reels / Shorts · 30–60 giây):**
+  - `0:00–0:03` **Hook:** 1 câu ≤ 12 từ + hình ảnh/text-on-screen chốt chủ đề ngay khung đầu.
+  - `0:03–0:15` **Bối cảnh & Nỗi đau:** nêu tình huống cụ thể khán giả gặp hàng ngày (2–3 nhịp nói ngắn).
+  - `0:15–0:40` **Cơ chế / 1–3 bước làm thật:** minh họa bằng màn hình thật hoặc ví dụ số thật; đổi khung hình/nhịp mỗi 3–5 giây.
+  - `0:40–0:52` **Kết quả đo được / Cú lật:** chỉ rõ điểm khác biệt sau khi áp dụng.
+  - `0:52–0:60` **1 CTA gọn:** gắn thẳng vào tài liệu/bước tiếp theo, cấm *"like share subscribe"* sáo rỗng.
+- **Video dài (YouTube · 3–8 phút):**
+  - `0:00–0:20` Hook + cam kết rõ người xem nhận được gì ở cuối video.
+  - `0:20–1:00` Đặt vấn đề thật & vì sao cách làm cũ gãy.
+  - `1:00–4:30` Chia 3 chương ngắn (mỗi chương: 1 nguyên lý + 1 ví dụ/demo thật + 1 lỗi hay gặp).
+  - `4:30–6:00` Tổng kết checklist làm ngay trong 10 phút + 1 CTA tự nhiên.
+- **Bàn giao đủ 1 gói quay & Batch 7–30 ngày:** mỗi kịch bản kèm **3 biến thể A/B Hook**, cột `Thời gian | Hình ảnh/B-roll | Lời thoại | Text-on-screen`, caption sạch slop và lịch quay gom theo lô (tỉ lệ gợi ý: 40% chia sẻ nghề, 30% bắt mạch vấn đề nóng, 20% demo quy trình/sản phẩm, 10% ca thực tế).
+
 ### Lệnh kiểm định nhanh
 ```bash
 unslop lint script.md --genre script
@@ -611,7 +638,40 @@ Tránh hai bẫy phá hỏng bài kể chuyện:
 - Tỉ lệ **70% giá trị thật** (câu chuyện, checklist, mẫu làm thử, phá 1 định kiến) — **30% lời mời rõ ràng**.
 - Mỗi email/tin chỉ mang **1 ý chính và 1 CTA**; tự dừng chuỗi chào hàng khi người nhận đã hoàn tất đăng ký.
 
-## 6. Kiểm định bắt buộc trước khi xuất
+---
+
+## 6. Bảng Tra 14 Công Thức Copywriting Kinh Điển & 4 Phong Cách Kể Chuyện
+
+### 6.1. Bảng chọn nhanh 14 công thức Copywriting (áp luật 0 AI slop cho mọi ô)
+
+| Công thức | Nhịp triển khai | Phù hợp nhất |
+|---|---|---|
+| **AIDA** | Attention → Interest → Desire → Action | Bài quảng cáo, landing page tiêu chuẩn |
+| **PAS** | Problem → Agitate (bằng chi tiết thật, không hù dọa giả) → Solution | Bài đánh trúng nỗi đau cấp bách, bài ngắn |
+| **BAB** | Before (hiện trạng kẹt) → After (kết quả đo được) → Bridge (cơ chế nối) | Case study, bài kể chuyển hóa thực tế |
+| **FAB** | Feature → Advantage → Benefit (gắn thẳng công việc khách làm hằng ngày) | Mô tả tính năng sản phẩm, bảng gói dịch vụ |
+| **4Cs** | Clear (rõ) → Concise (gọn) → Compelling (thuyết phục) → Credible (có chứng cứ) | Email B2B, tin nhắn chốt đơn, UX copy |
+| **SLAP** | Stop (dừng mắt) → Look (giữ đọc) → Act (hành động) → Purchase (mua) | Caption ngắn, quảng cáo chuyển đổi nhanh |
+| **ACC** | Awareness → Comprehension → Conviction | Giải thích sản phẩm kỹ thuật / dịch vụ mới |
+| **5W1H** | Who · What · Where · When · Why · How | Thông báo ra mắt, sự kiện, quy trình rõ ràng |
+| **SSS** | Star (nhân vật thật) → Story (xung đột thật) → Solution (bước giải) | Bài kể chuyện bán hàng tự nhiên |
+| **Hook-Value-CTA** | Móc 2 dòng → 1 giá trị làm được ngay → 1 bước tiếp theo | Bài MXH ngắn, video 30–60 giây |
+| **PPPP** | Picture (vẽ cảnh) → Promise (hứa đúng năng lực) → Prove (chứng minh) → Push (mời chốt) | Thư chào hàng dài, kịch bản VSL |
+| **COC** | Challenge (thách thức) → Outcome (kết quả) → Catalyst (đòn bẩy) | Case study B2B, trang giới thiệu giải pháp |
+| **Storytelling 6 nhịp** | Hook → Bối cảnh → Xung đột → Bước ngoặt → Bài học → 1 CTA | Bài nhân hiệu, chuỗi nuôi dưỡng dài hạn |
+| **Funnel 3 tầng** | Lạnh (nhận diện nỗi đau) → Ấm (cơ chế & ca thật) → Nóng (Offer + đảo ngược rủi ro) | Toàn bộ chuỗi quảng cáo → trang đích → chăm sóc |
+
+### 6.2. Bốn phong cách viết & tin nhắn chuyển đổi thực chiến
+1. **Phản hồi trực tiếp phá rào cản niềm tin (Direct Response Belief-Shifting):** không chê khách sai — chỉ ra lỗi nằm ở công cụ/quy trình cũ; tập trung thẳng vào kết quả đo được và tháo từng rào cản (giá, thời gian, sợ làm không nổi).
+2. **Kể chuyện điện ảnh 4 bước (Cinematic Story):** mở bằng 1 khung hình cụ thể có giờ giấc, âm thanh, ánh sáng → đẩy xung đột nội tâm thật → khoảnh khắc nhận ra từ va vấp → dư âm ngắn đọng lại.
+3. **Tin nhắn tâm tình tri kỷ (Warm Peer Letter):** hạ cái tôi, không dùng thuật ngữ cao siêu, viết như người làm nghề đi trước ngồi kể lại một chuyện có thật cho người quen nghe; hợp Zalo/Email/DM chăm sóc.
+4. **Thẩm quyền tĩnh lặng (Quiet Authority):** quan sát vi mô rất nhỏ → tự soi chiếu không né khuyết điểm → lật góc nhìn → lối mở gọn sâu, không hô hào khẩu hiệu.
+
+### 6.3. Khung Kịch Bản Cuộc Gọi Bán Hàng (Sales Call) & Video Bán Hàng (VSL)
+- **Sales Call 5 chặng:** (1) Mở đầu tự nhiên xác nhận mục tiêu buổi nói chuyện → (2) Hỏi sâu hiện trạng, điểm nghẽn và chi phí đang trả nếu giữ nguyên → (3) Vẽ đích đến thực tế trong 30–90 ngày → (4) Trình bày gói khớp đúng 1–1 nhu cầu vừa nghe + nói rõ giá thẳng thắn không vòng vo → (5) Xử lý thắc mắc thật và chốt 1 bước kế tiếp.
+- **VSL 5 nhịp không mùi AI:** Hook phản trực giác (≤ 15 giây) → Kể ca thật & lý do cách cũ kẹt → Cơ chế giải quyết cốt lõi → Bằng chứng + xếp tầng Offer minh bạch → Đảo ngược rủi ro + 1 CTA duy nhất.
+
+## 7. Kiểm định bắt buộc trước khi xuất
 
 Chạy hai lệnh sau trên bản thảo (Markdown hoặc HTML):
 
@@ -621,3 +681,64 @@ python3 scripts/unslop_cli.py gate salespage.html --genre sales
 ```
 
 Đạt khi: `SlopScore ≤ 25`, `0 lỗi cứng`, vượt `5/5 cổng xuất bản`, không bịa số liệu hay cam kết Vùng Đỏ 1.
+
+
+---
+
+## references/ghostwriting-va-brand-voice.md
+
+# Ghostwriting & Xây Dựng Hồ Sơ Giọng Thương Hiệu (Voice Bible)
+
+Áp dụng khi viết thay cho lãnh đạo, chuyên gia, chủ doanh nghiệp hoặc dựng bộ nhận diện câu chữ cho một thương hiệu cá nhân / đội ngũ — bảo đảm **giữ đúng chất người thật, khóa cứng dữ kiện thật, không trộn giọng AI chung chung**.
+
+---
+
+## 1. Hai đường dựng Hồ Sơ Giọng (Voice Bible)
+
+### Đường 1 — Trích xuất định lượng từ bài mẫu sẵn (Ưu tiên khi có ≥ 3 bài cũ)
+1. Gom 3–100 bài viết, email, tin nhắn hoặc bản ghi giọng nói do chính tác giả tạo ra.
+2. Chạy trích xuất định lượng ẩn danh:
+   ```bash
+   # Tập nhỏ (1–15 mẫu)
+   unslop voice-extract ./mau-bai-cu/ --name brand-voice --out ./voice-profile.json
+
+   # Tập lớn (20–100+ bài kèm tương tác)
+   unslop learn ./corpus.jsonl --name brand-style --out-voice ./voice-profile.json --out-archetype ./brand-archetype.json
+   ```
+3. Kiểm tra 5 chỉ số xương sống trong `voice-profile.json`: độ dài câu trung bình, độ lệch nhịp câu (`CV`), tiểu từ quen dùng, mật độ emoji/dấu gạch dài, và mẫu mở/kết bài.
+
+### Đường 2 — Phỏng vấn 13 chiều phong cách (Khi tác giả chưa có bài cũ)
+Hỏi gọn tối đa 3–5 câu mỗi lượt (không dội 13 câu cùng lúc) để khóa 13 trục của Voice Bible:
+1. **Vai & Quan hệ với người đọc:** anh/chị đi trước, đồng nghiệp ngang hàng, thợ làm nghề, hay cố vấn?
+2. **Xưng hô cố định:** tôi/bạn, mình/anh em, em/anh chị, hay xưng tên?
+3. **Độ dài câu & nhịp thở:** thích câu ngắn dứt khoát hay văn kể giàu chi tiết xen câu chốt ngắn?
+4. **Mức độ thân mật / trang trọng:** thang 1 (trò chuyện quán cà phê) → 5 (công văn/báo cáo hội đồng).
+5. **Thái độ lập trường:** điềm đạm lắng sâu, phản biện sắc trực diện, hay thực dụng hướng dẫn từng bước?
+6. **Bằng chứng ưa dùng:** số liệu đo thật, câu chuyện hậu trường vấp ngã, hay ảnh chụp màn hình quy trình?
+7. **Khẩu khí & tiểu từ đặc trưng:** từ hay dùng ngoài đời (ví dụ: *thật ra, nói thẳng, chốt lại, khổ nỗi*).
+8. **Danh sách từ CẤM tuyệt đối:** những từ tác giả ghét cay ghét đắng hoặc không bao giờ nói ngoài đời.
+9. **Khuôn mở bài ưa thích:** vào thẳng sự kiện, đặt nghịch lý, hay 1 câu quan sát vi mô?
+10. **Cách kết bài:** bỏ lửng gợi nghĩ, 1 bước hành động gọn, hay câu nhắn ấm áp?
+11. **Thói quen dấu câu & trình bày:** có dùng em-dash không, có dùng emoji không (0 hay tối đa 1–2), thích đoạn 1–2 câu hay văn xuôi liền?
+12. **Ranh giới chủ đề & nhạy cảm:** những điều tuyệt đối không đụng, không hứa hẹn, không bêu tên.
+13. **Mục tiêu dài hạn của kênh:** kéo uy tín chuyên môn, nuôi cộng đồng, hay chuyển đổi đơn trực tiếp?
+
+---
+
+## 2. Sổ Dữ Kiện Khóa Cứng (Fact Ledger) — Chống Bịa Trải Nghiệm
+
+Trước khi viết bất kỳ bài ghostwrite nào, tách dữ liệu đầu vào thành 3 ngăn rõ ràng:
+- **Ngăn 1 — Sự kiện đã xác minh (`VERIFIED`):** con số, mốc thời gian, sai lầm thật, trích dẫn nguyên văn từ cuộc phỏng vấn/ghi âm của tác giả → **được dùng thẳng**.
+- **Ngăn 2 — Góc nhìn & Nhận định của tác giả (`OPINION`):** lập trường tác giả đã duyệt → **giữ đúng sắc thái, không làm nhạt thành trung tính**.
+- **Ngăn 3 — Phần còn thiếu (`MISSING`):** tuyệt đối **không tự bịa trải nghiệm, không tự chế khách hàng mẫu, không tự ghép con số** → đặt nhãn `[cần tác giả bổ sung: ...]` rồi chốt sau.
+
+---
+
+## 3. Sáu chế độ tác chiến Ghostwriting 1-Cửa
+
+1. **`interview` (Đào nguyên liệu):** hỏi từng bước lấy 1 câu chuyện thật, 1 con số thật, 1 sai lầm thật và 1 bài học rút ra từ 5–10 phút trao đổi/ghi âm.
+2. **`outline` (Khóa dàn ý & góc viết):** dùng `unslop template compose --topic "..." --facts "..."` tách 1 chất liệu thô thành 3–5 góc triển khai khác nhau.
+3. **`ghostwrite` (Chấp bút 2 lượt):** Lượt 1 viết bám Fact Ledger + Voice Bible; Lượt 2 soi và cắt sạch AI slop theo 7 chiều.
+4. **`review` (Soát bài trước xuất bản):** chạy `unslop lint --voice voice-profile.json` + `unslop gate` (yêu cầu PASS 5/5, 0 lỗi cứng) + `unslop compare` (`FACT_DRIFT = 0`).
+5. **`repurpose` (Nhân bản đa kênh từ 1 text gốc sạch):** từ 1 bài gốc đã PASS 5/5 → chuyển thể sang bài ngắn, kịch bản video (`--genre script`), thẻ chữ trên ảnh (`--genre visual_text`) và email (`--genre sales`).
+6. **`voice-calibration` (Hiệu chỉnh định kỳ):** mỗi khi tác giả tự sửa bản nháp, đối chiếu diff những chỗ tác giả gạch/đổi để cập nhật lại Voice Bible thay vì lặp lỗi ở bài sau.

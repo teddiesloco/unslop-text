@@ -1,14 +1,14 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và quy chuẩn triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v5.2.0 · MIT · AgentSea · zero-dependency). Chuyên trị 1 nỗi đau cho mọi text, script video, caption, chữ trên ảnh/carousel, fanpage, salepage và tài liệu: chấm SlopScore 0–100 trên 7 chiều kèm bằng chứng từng dòng, 9 hồ sơ thể loại (gồm script nói & visual_text chữ trên ảnh), 82 giọng văn, 10 khuôn viết & nhịp spacing (AR-01..AR-10), 14 chế độ biên tập 2 lượt, 5 cổng xuất bản + 3 Vùng Đỏ, học DNA ẩn danh từ tập 50–100+ bài mẫu (unslop learn), đối chiếu trước/sau bảo toàn số liệu (unslop compare), benchmark Precision/Recall/F1, CLI 14 lệnh và máy chủ MCP 13 công cụ."
+description: "Bộ công cụ và quy chuẩn một-cửa triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v5.3.0 · MIT · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, bài MXH/fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, salepage, email, ghostwriting, dựng Voice Bible và tài liệu — 65 luật 7 chiều, 9 thể loại, 82 giọng văn, 10 khuôn AR-01..AR-10, 12 Template × 6 Mảng, 14 công thức copywriting, 10 hook 3 giây + beat sheet video, 5 cổng xuất bản + 3 Vùng Đỏ, unslop learn ẩn danh, unslop compare bảo toàn số liệu, CLI 15 lệnh và MCP 15 công cụ (hỗ trợ --public-safe)."
 metadata:
-  version: "5.2.0"
+  version: "5.3.0"
   license: "MIT"
   author: "AgentSea"
   repository: "https://github.com/teddiesloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v5.2.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v5.3.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **MIT** bởi **AgentSea** · `https://github.com/teddiesloco/unslop-text`
@@ -57,7 +57,8 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/templates-da-mang.md` | **Bản đồ 6 mảng × 12 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
 | `references/vi-du-1-chu-de-5-goc.md` | **5 bài mẫu thực chiến từ cùng 1 chủ đề (FB, Tư duy, SME, Reels, Carousel — 5/5 PASS cổng).** |
 | `references/quy-trinh-deep-research-viral.md` | **Vòng lặp 5 bước Deep-Research bài viral & cập nhật liên tục vào skill bằng `unslop learn`.** |
-| `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, Copywriting 5 bước, Storytelling 6 nhịp, Sales Page 8 khối. |
+| `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, 14 công thức Copywriting, 4 phong cách kể chuyện, Sales Page 8 khối, Email/Sales Call/VSL. |
+| `references/ghostwriting-va-brand-voice.md` | **Ghostwriting & Voice Bible 1-cửa (2 đường dựng giọng + 13 chiều phong cách + Fact Ledger chống bịa trải nghiệm).** |
 | `references/cong-xuat-ban.md` | 5 cổng xuất bản, 3 Vùng Đỏ an toàn và 4 module tài sản nội dung. |
 | `references/che-do.md` | Chi tiết 14 chế độ: câu kích hoạt, cách làm, định dạng trả kết quả. |
 | `references/giong-viet.md` | Danh mục **82 giọng văn** theo mã và bản đồ đường dẫn tới 7 tệp nhóm giọng. |
@@ -70,7 +71,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
 | `scripts/unslop_cli.py` / `bin/unslop` | CLI 15 lệnh: `lint`, `gate`, `clean`, `compare`, `learn`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
-| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**15 công cụ**, zero-dependency). |
+| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**15 công cụ**, hỗ trợ `--public-safe` cho bot khách công khai, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |

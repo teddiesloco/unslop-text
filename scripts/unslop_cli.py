@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.2.0 (AgentSea).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.3.0 (AgentSea).
 
 14 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)

@@ -757,6 +757,39 @@
       "suggestion": "State Y directly without the staged contrast."
     },
     {
+      "id": "EN_SIGNPOST_ANNOUNCE",
+      "code": "EN4",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "en",
+      "label": "Câu dẫn chỉ đường sáo rỗng tiếng Anh ('Here is what you need to know' / 'Let's break it down')",
+      "pattern": "\\b(?:here(?:'s| is) (?:what you need to know|why (?:that|this) matters|the kicker|the catch)|let(?:'s| us) break (?:it|this) down|in this section,? we will)\\b",
+      "suggestion": "Cut the stage-setting announcement and state the point directly."
+    },
+    {
+      "id": "EN_REASSURANCE_KICKER",
+      "code": "EN5",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "en",
+      "label": "Câu vỗ về sáo rỗng kiểu AI tiếng Anh ('And that's completely okay' / 'You've got this')",
+      "pattern": "\\b(?:and that(?:'s| is) (?:completely |totally )?okay|you(?:'ve| have) got this|remember,? you(?:'re| are) not alone|and that makes all the difference)\\b",
+      "suggestion": "Drop the generic pep talk; end on a concrete fact or real next step."
+    },
+    {
+      "id": "EN_FALSE_RANGE",
+      "code": "EN6",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "en",
+      "label": "Cặp biên giả phóng đại tiếng Anh ('from startups to enterprises' / 'from ideation to execution')",
+      "pattern": "\\bfrom (?:startups to (?:enterprises|fortune 500)|beginners to experts|ideation to execution|concept to completion|small teams to global enterprises)\\b",
+      "suggestion": "Name the actual audience or exact step instead of a fake from-X-to-Y sweep."
+    },
+    {
       "id": "IMG_SLASH_FRAME",
       "code": "IMG1",
       "dimension": "formatting",

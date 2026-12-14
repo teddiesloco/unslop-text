@@ -1,4 +1,4 @@
-# Benchmark Đo Lường Thực Tế — `unslop-text v5.2.0`
+# Benchmark Đo Lường Thực Tế — `unslop-text v5.3.0`
 
 > Tự động sinh trực tiếp bởi `python3 scripts/unslop_bench.py` (không hardcode số liệu).  
 > **Môi trường đo:** Python `3.9.6` · `Darwin arm64` · **0 external dependencies** · `AgentSea` (MIT)
@@ -7,7 +7,7 @@
 
 | Phương pháp | TP | TN | FP | FN | Precision | Recall | **F1 Score** | **False Positive Rate** | Tách biệt (Slop vs Sạch) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| unslop-text v5.2.0 (7-Dim + 9-Genre) | 30 | 14 | 0 | 0 | 100.0% | 100.0% | **100.0%** | **0.0%** | +35.0 (35.6 vs 0.6) |
+| unslop-text v5.3.0 (7-Dim + 9-Genre) | 30 | 14 | 0 | 0 | 100.0% | 100.0% | **100.0%** | **0.0%** | +35.0 (35.6 vs 0.6) |
 | 7-Dim Single-Genre (general) | 19 | 14 | 0 | 11 | 100.0% | 63.3% | **77.5%** | **0.0%** | +25.4 (25.4 vs 0) |
 | Keyword-Only Baseline | 11 | 13 | 1 | 19 | 91.7% | 36.7% | **52.4%** | **7.1%** | +17.8 (20.4 vs 2.6) |
 
@@ -17,8 +17,8 @@
 
 | Chế độ chạy | Thông lượng (`docs/s`) | Độ trễ (`ms/tệp`) | Ghi chú |
 |---|---:|---:|---|
-| **`unslop-text v5.2.0` (Full 7-Dim + C-Prefilter)** | **3,690.8** | **0.271 ms** | Nhanh hơn **2.25×** (apples-to-apples) · Peak RAM `308.9 KB` |
-| Baseline Full 7-Dim (v5.0 chưa tối ưu C-Prefilter) | 1,642.5 | 0.609 ms | Quét đầy đủ 7 chiều chưa tiền lọc chuỗi C |
+| **`unslop-text v5.3.0` (Full 7-Dim + C-Prefilter)** | **1,040.7** | **0.961 ms** | Nhanh hơn **2.92×** (apples-to-apples) · Peak RAM `308.9 KB` |
+| Baseline Full 7-Dim (v5.0 chưa tối ưu C-Prefilter) | 356.3 | 2.807 ms | Quét đầy đủ 7 chiều chưa tiền lọc chuỗi C |
 
 ## 3. Cổng Bảo toàn Dữ kiện (`unslop compare` — Fact-Preservation Guard)
 
@@ -27,7 +27,7 @@
 ## 4. Tốc độ & An toàn Học Corpus 100 bài (`unslop learn`)
 
 - **Đầu vào:** 100 bài mẫu (90 bài sạch + 10 bài AI slop nhiễu + 360 token URL/handle/email/SĐT).
-- **Kết quả:** Giữ đúng `90` bài sạch, lọc sạch `10` bài AI slop, ẩn danh `360` PII (`zero_leak=True`) chỉ trong **`40.0 ms`** (`2,498.7 bài/giây`).
+- **Kết quả:** Giữ đúng `90` bài sạch, lọc sạch `10` bài AI slop, ẩn danh `360` PII (`zero_leak=True`) chỉ trong **`333.8 ms`** (`299.6 bài/giây`).
 
 ## Tái lập kết quả trên máy của bạn
 

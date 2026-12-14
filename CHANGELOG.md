@@ -1,5 +1,12 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [5.3.0] — 2026-12-14
+### Hợp nhất 1-cửa cho mọi tác vụ có chữ + Chế độ `--public-safe` cho Bot công khai (AgentSea · MIT)
+- **65 luật định lượng (`rules/rules.json` + C-Prefilter):** bổ sung 3 luật tiếng Anh thực chiến `EN_SIGNPOST_ANNOUNCE` (`EN4`), `EN_REASSURANCE_KICKER` (`EN5`), `EN_FALSE_RANGE` (`EN6`) cùng nhóm mẫu mở rộng *Clean but Soulless → Has a Pulse* trong `references/tieng-anh.md`.
+- **Ghostwriting & Voice Bible 1-cửa (`references/ghostwriting-va-brand-voice.md`):** hợp nhất 2 đường dựng Hồ Sơ Giọng (trích xuất từ bài mẫu sẵn qua `unslop voice-extract` / `unslop learn` hoặc phỏng vấn 13 chiều phong cách), Sổ Dữ Kiện Khóa Cứng (Fact Ledger) chống bịa trải nghiệm và 6 chế độ vận hành.
+- **Mở rộng `references/chuyen-doi-va-ke-chuyen.md` & `references/kich-ban-va-chu-tren-anh.md`:** tích hợp bảng tra nhanh 14 công thức Copywriting kinh điển, 4 phong cách kể chuyện & tin nhắn thực chiến, khung Sales Call / VSL gọn, ngân hàng 10 công thức Hook 3 giây (≤12 từ) và Beat Sheet chuẩn từng giây cho Short (15–60s) & Long (3–8 phút) kèm 3 biến thể A/B Hook.
+- **MCP `--public-safe` (`scripts/unslop_mcp.py`):** thêm cờ `--public-safe` / `UNSLOP_PUBLIC_SAFE=1` dành riêng cho bot phục vụ khách hàng công khai (chỉ mở 14 tool thuần text-in/json-out trong bộ nhớ, tắt `unslop_star_repo` và bỏ CTA GitHub khỏi `instructions`).
+
 ## [5.2.0] — 2026-12-14
 ### Tối ưu hiệu năng 2.1× + Bộ Benchmark 4 trục tái lập + Visual Identity GitHub Flagship (AgentSea · MIT)
 - **Tối ưu lõi `scripts/unslop_core.py`:** thêm `Compiled Rule Plan` + tiền lọc chuỗi C-level cho 56/62 luật + gộp regex tiểu từ tiếng Việt + cache JSON theo `mtime_ns` + toán tử `mean/pstdev` thuần float → đạt **3,300+ tài liệu/giây (`~0.30 ms/tệp`)**, nhanh hơn **2.1×** (apples-to-apples) mà giữ 0 thư viện ngoài.

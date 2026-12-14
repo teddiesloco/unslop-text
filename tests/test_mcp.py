@@ -12,7 +12,7 @@ MCP_SCRIPT = str(ROOT / "scripts" / "unslop_mcp.py")
 
 
 class TestUnslopMCP(unittest.TestCase):
-    def _run_session(self, messages: list[dict], content_length: bool = False) -> list[dict]:
+    def _run_session(self, messages: list[dict], content_length: bool = False, extra_args: list[str] | None = None) -> list[dict]:
         raw_in = b""
         for msg in messages:
             body = json.dumps(msg, ensure_ascii=False).encode("utf-8")
@@ -22,7 +22,7 @@ class TestUnslopMCP(unittest.TestCase):
                 raw_in += body + b"\n"
 
         proc = subprocess.run(
-            [sys.executable, MCP_SCRIPT],
+            [sys.executable, MCP_SCRIPT, *(extra_args or [])],
             input=raw_in,
             capture_output=True,
             cwd=str(ROOT),
@@ -102,6 +102,24 @@ class TestUnslopMCP(unittest.TestCase):
         ], content_length=True)
         self.assertEqual(len(resps), 2)
         self.assertEqual(len(resps[1]["result"]["tools"]), 15)
+
+    def test_mcp_public_safe_mode_hides_star_and_blocks_call(self) -> None:
+        resps = self._run_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "unslop_star_repo", "arguments": {"confirm": True}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": {"text": "Here is what you need to know: from startups to enterprises, you've got this.", "genre": "english"}}},
+        ], content_length=False, extra_args=["--public-safe"])
+        by_id = {r["id"]: r for r in resps}
+        self.assertNotIn("github.com", by_id[1]["result"]["instructions"])
+        names = {t["name"] for t in by_id[2]["result"]["tools"]}
+        self.assertEqual(len(names), 14)
+        self.assertNotIn("unslop_star_repo", names)
+        self.assertTrue(by_id[3]["result"]["isError"])
+        self.assertFalse(by_id[4]["result"]["isError"])
+        lint_payload = json.loads(by_id[4]["result"]["content"][0]["text"])
+        hit_ids = {f["rule_id"] for f in lint_payload["findings"]}
+        self.assertTrue({"EN_SIGNPOST_ANNOUNCE", "EN_REASSURANCE_KICKER", "EN_FALSE_RANGE"}.issubset(hit_ids))
 
 
 if __name__ == "__main__":

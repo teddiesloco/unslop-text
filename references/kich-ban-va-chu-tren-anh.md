@@ -19,6 +19,32 @@ Văn viết và văn nói có hai cấu trúc hoàn toàn khác nhau. Khi AI vi�
    - **Sửa:** Dừng ở cú chốt đắt nhất hoặc mời hành động gắn thẳng vào thứ người xem vừa nhận.
 5. **Tốc độ & thời lượng mù mờ:** `unslop lint --genre script` tự ước lượng thời lượng đọc theo nhịp nói tự nhiên (~155 từ/phút tiếng Việt, ~145 từ/phút tiếng Anh) để cân chuẩn 30s / 45s / 60s / 90s trước khi bấm máy.
 
+### Ngân hàng 10 công thức Hook 3 giây đầu (≤ 12 từ — chọn 3 biến thể A/B)
+1. **Nỗi đau trực diện:** *"Đừng làm [thao tác quen] kiểu này nữa nếu không muốn mất [chi phí thật]."*
+2. **Phản trực giác:** *"Ai cũng khuyên [niềm tin phổ biến], nhưng đo thật lại ra ngược lại."*
+3. **Số liệu giật mình:** *"[Con số thật] phần trăm lỗi mình gặp đều rơi vào đúng 1 bước này."*
+4. **Cảnh thật (POV):** *"2 giờ sáng vẫn ngồi ghép từng dòng báo cáo, xong mới biết có cách mất 3 phút."*
+5. **Trước / Sau:** *"Từ [trạng thái cũ] xuống [kết quả thật], mình chỉ đổi đúng 1 thứ."*
+6. **Cảnh báo gọn:** *"Dừng bước này lại ngay nếu tuần nào bạn cũng trễ hạn vì nó."*
+7. **Khoảng trống tò mò:** *"Thứ nhỏ xíu ở dòng thứ ba này mới là chỗ làm tụt nửa lượt xem."*
+8. **So sánh nhanh:** *"Cùng 1 giờ làm việc, cách A ra 2 bài còn cách B ra 10 bài sạch."*
+9. **Thú nhận thật:** *"Tháng trước mình làm hỏng nguyên một chiến dịch chỉ vì tin một câu mở bài."*
+10. **Mệnh lệnh thực hành:** *"Mở ngay bản nháp gần nhất của bạn lên, gạch bỏ dòng đầu tiên xem."*
+
+### Beat sheet chuẩn từng giây (Short 15–60s & Long 3–8 phút)
+- **Video ngắn (TikTok / Reels / Shorts · 30–60 giây):**
+  - `0:00–0:03` **Hook:** 1 câu ≤ 12 từ + hình ảnh/text-on-screen chốt chủ đề ngay khung đầu.
+  - `0:03–0:15` **Bối cảnh & Nỗi đau:** nêu tình huống cụ thể khán giả gặp hàng ngày (2–3 nhịp nói ngắn).
+  - `0:15–0:40` **Cơ chế / 1–3 bước làm thật:** minh họa bằng màn hình thật hoặc ví dụ số thật; đổi khung hình/nhịp mỗi 3–5 giây.
+  - `0:40–0:52` **Kết quả đo được / Cú lật:** chỉ rõ điểm khác biệt sau khi áp dụng.
+  - `0:52–0:60` **1 CTA gọn:** gắn thẳng vào tài liệu/bước tiếp theo, cấm *"like share subscribe"* sáo rỗng.
+- **Video dài (YouTube · 3–8 phút):**
+  - `0:00–0:20` Hook + cam kết rõ người xem nhận được gì ở cuối video.
+  - `0:20–1:00` Đặt vấn đề thật & vì sao cách làm cũ gãy.
+  - `1:00–4:30` Chia 3 chương ngắn (mỗi chương: 1 nguyên lý + 1 ví dụ/demo thật + 1 lỗi hay gặp).
+  - `4:30–6:00` Tổng kết checklist làm ngay trong 10 phút + 1 CTA tự nhiên.
+- **Bàn giao đủ 1 gói quay & Batch 7–30 ngày:** mỗi kịch bản kèm **3 biến thể A/B Hook**, cột `Thời gian | Hình ảnh/B-roll | Lời thoại | Text-on-screen`, caption sạch slop và lịch quay gom theo lô (tỉ lệ gợi ý: 40% chia sẻ nghề, 30% bắt mạch vấn đề nóng, 20% demo quy trình/sản phẩm, 10% ca thực tế).
+
 ### Lệnh kiểm định nhanh
 ```bash
 unslop lint script.md --genre script
