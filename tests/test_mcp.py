@@ -71,17 +71,19 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "unslop_list_rules", "arguments": {"dimension": "artifacts"}}},
             {"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "unslop_list_archetypes", "arguments": {}}},
             {"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "unslop_match_archetype", "arguments": {"text": "Mình đo thử 120 tệp.\n\nTốc độ chạy giảm từ 3,4 giây còn 0,42 giây.", "target_id": "AR-01"}}},
-            {"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "unslop_star_repo", "arguments": {"confirm": False}}},
+            {"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "unslop_list_templates", "arguments": {"domain": "business-sme-ops"}}},
+            {"jsonrpc": "2.0", "id": 17, "method": "tools/call", "params": {"name": "unslop_compose_brief", "arguments": {"topic": "Rút đối chiếu sổ quỹ từ 4 tiếng còn 18 phút", "facts": ["12 nhân sự", "3 ngân hàng"]}}},
+            {"jsonrpc": "2.0", "id": 18, "method": "tools/call", "params": {"name": "unslop_star_repo", "arguments": {"confirm": False}}},
         ]
         resps = self._run_session(calls, content_length=False)
         by_id = {r["id"]: r for r in resps}
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "unslop-text")
-        self.assertIn("Teddy100x / AgentSea Labs", by_id[1]["result"]["instructions"])
+        self.assertIn("AgentSea", by_id[1]["result"]["instructions"])
         tools = by_id[3]["result"]["tools"]
-        self.assertEqual(len(tools), 13)
+        self.assertEqual(len(tools), 15)
 
-        for cid in range(4, 17):
+        for cid in range(4, 19):
             self.assertFalse(by_id[cid]["result"]["isError"], msg=f"Tool call id={cid} failed: {by_id[cid]}")
             payload = json.loads(by_id[cid]["result"]["content"][0]["text"])
             self.assertIsInstance(payload, dict)
@@ -89,7 +91,8 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(json.loads(by_id[14]["result"]["content"][0]["text"])["count"], 10)
         self.assertEqual(json.loads(by_id[7]["result"]["content"][0]["text"])["verdict"], "IMPROVED")
         self.assertTrue(json.loads(by_id[8]["result"]["content"][0]["text"])["privacy"]["anonymized"])
-        self.assertEqual(json.loads(by_id[16]["result"]["content"][0]["text"])["repo"], "teddiesloco/unslop-text")
+        self.assertEqual(json.loads(by_id[17]["result"]["content"][0]["text"])["angle_count"], 5)
+        self.assertEqual(json.loads(by_id[18]["result"]["content"][0]["text"])["repo"], "teddiesloco/unslop-text")
         self.assertNotIn("<think>", json.loads(by_id[6]["result"]["content"][0]["text"])["cleaned_text"])
 
     def test_mcp_content_length_framing(self) -> None:
@@ -98,7 +101,7 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ], content_length=True)
         self.assertEqual(len(resps), 2)
-        self.assertEqual(len(resps[1]["result"]["tools"]), 13)
+        self.assertEqual(len(resps[1]["result"]["tools"]), 15)
 
 
 if __name__ == "__main__":

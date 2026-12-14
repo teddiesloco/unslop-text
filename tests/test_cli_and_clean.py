@@ -134,7 +134,7 @@ class TestCLIAndClean(unittest.TestCase):
             r_gmd = run_py(CLI, ["gate", str(a_file), "--genre", "social", "--archetype", "AR-01", "--format", "markdown", "--no-star-prompt"])
             self.assertEqual(r_gmd.returncode, 0, msg=r_gmd.stdout)
             self.assertIn("5 Cổng Xuất Bản", r_gmd.stdout)
-            self.assertIn("Teddy100x / AgentSea Labs", r_gmd.stdout)
+            self.assertIn("AgentSea", r_gmd.stdout)
 
             corpus = tdir / "posts.jsonl"
             lines = [
@@ -157,6 +157,14 @@ class TestCLIAndClean(unittest.TestCase):
             st = json.loads(r_star.stdout)
             self.assertEqual(st["repo"], "teddiesloco/unslop-text")
             self.assertEqual(st["license"], "MIT")
+
+            r_tlist = run_py(CLI, ["template", "list", "--json"])
+            self.assertEqual(r_tlist.returncode, 0)
+            self.assertEqual(json.loads(r_tlist.stdout)["count"], 12)
+
+            r_tcmp = run_py(CLI, ["template", "compose", "--topic", "Kiểm sổ quỹ 18 phút", "--facts", "12 người;4 tiếng xuống 18 phút", "--json"])
+            self.assertEqual(r_tcmp.returncode, 0)
+            self.assertEqual(json.loads(r_tcmp.stdout)["angle_count"], 5)
 
 
 if __name__ == "__main__":

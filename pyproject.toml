@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unslop-text"
-version = "5.1.0"
+version = "5.2.0"
 description = "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual copy, fanpages & salepages (CLI + 13-tool MCP server)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [
-  { name = "Teddy100x / AgentSea Labs" },
+  { name = "AgentSea" },
 ]
 keywords = ["anti-slop", "vietnamese", "copywriting", "video-script", "mcp", "cli", "linter", "ai-agents"]
 classifiers = [

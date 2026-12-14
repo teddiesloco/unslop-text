@@ -1,7 +1,7 @@
 {
   "name": "unslop-text",
-  "version": "5.1.0",
-  "author": "Teddy100x / AgentSea Labs",
+  "version": "5.2.0",
+  "author": "AgentSea",
   "repository": "https://github.com/teddiesloco/unslop-text",
   "license": "MIT",
   "description": "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual copy, fanpages & salepages: 7-dim SlopScore, 9 genres, 82 voices, 10 archetypes (AR-01..10), 5 publish gates, corpus learner & 13-tool MCP server.",

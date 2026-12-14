@@ -2,7 +2,7 @@
 """
 unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 9 hồ sơ thể loại, cổng xuất bản 5 bước,
 dọn rác kỹ thuật an toàn, học corpus ẩn danh (50–100+ bài), đối chiếu trước/sau bảo toàn
-dữ kiện và benchmark cho unslop-text v5.1.0 (Teddy100x / AgentSea Labs).
+dữ kiện và benchmark cho unslop-text v5.2.0 (AgentSea).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -22,13 +22,102 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.1.0"
-BRAND_NAME = "Teddy100x / AgentSea Labs"
+VERSION = "5.2.0"
+BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+_JSON_FILE_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
+_COMPILED_REGEX_CACHE: dict[tuple[str, int], re.Pattern[str]] = {}
+_PARTICLE_RX_CACHE: dict[tuple[str, ...], re.Pattern[str]] = {}
+_RULE_PLAN_CACHE: dict[tuple[int, str, str], dict[str, Any]] = {}
+
+FLAGS_IU = re.IGNORECASE | re.UNICODE
+FLAGS_U = re.UNICODE
+PARA_SPLIT_RE = re.compile(r"\n+")
+SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
+DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
+SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
+SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
+PROSE_COLON_RE = re.compile(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}")
+EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+
+# Tiền lọc chuỗi con thuần C (điều kiện cần toán học 100%) giúp bỏ qua regex khi không thể khớp
+RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
+    "H1_PLACEHOLDER": ("[", "xx/xx/20"),
+    "H3_TOOL_CITATION": ("【", "contentreference", "citeturn", "oaicite:"),
+    "H4_ASSISTANT_OPENING": ("chắc chắn rồi", "câu hỏi rất hay", "tuyệt vời!", "dưới đây là", "sure!", "certainly!", "great question!", "here is "),
+    "H4_ASSISTANT_CLOSING": ("hy vọng ", "nếu ", "bạn có muốn ", "đừng ngần ngại ", "i hope this helps", "let me know if you", "feel free to ask"),
+    "H5_AI_SELF_REF": ("mô hình ngôn ngữ", "với tư cách là ", "thời gian thực", "as an ai", "as of my "),
+    "H6_THINK_TAG": ("<think", "</think"),
+    "H7_OUTDATED_DISTRICT": ("huyện",),
+    "H7_OUTDATED_36HD": ("36-hd/vptw",),
+    "A7_DIGITAL_ERA": ("kỷ nguyên ",),
+    "A7_ERA_40": ("thời đại ",),
+    "A7_TODAY_WORLD": ("ngày nay", "hiện nay", "hiện tại"),
+    "A7_MOST_PEOPLE": ("hầu hết mọi người", "chúng ta ai cũng"),
+    "A4_UNDENIABLE": ("không thể phủ nhận",),
+    "A4_AS_WE_KNOW": ("như chúng ta ",),
+    "A4_NOTEWORTHY": ("lưu ý rằng", "điều đáng "),
+    "A4_DELVE_INTO": ("cùng ", "chờ lâu", "dưới đây là "),
+    "E3_THIS_ARTICLE": ("bài viết ",),
+    "C4_BIG_PICTURE": ("bức tranh toàn cảnh",),
+    "C4_BRIDGE": ("chiếc cầu nối",),
+    "C4_GOLDEN_KEY": ("chìa khóa ",),
+    "C4_BEACON": ("ngọn hải đăng",),
+    "C6_ELEVATE": ("nâng tầm ",),
+    "C6_OPTIMIZE_ALL": ("tối ưu hóa ", "giải pháp "),
+    "C6_REVOLUTIONARY": ("bước nhảy vọt", "cách mạng"),
+    "C9_SEAMLESS": ("trải nghiệm liền mạch",),
+    "C9_UNLOCK_HARNESS": ("mở khóa tiềm năng", "khai phóng sức mạnh", "giải phóng tiềm năng"),
+    "C6_TESTAMENT": ("minh chứng",),
+    "C6_TURNING_POINT": ("bước ngoặt", "kỷ nguyên mới", "dấu ấn đậm nét", "chuyển mình mạnh mẽ", "như vũ bão", "hòa mình vào"),
+    "C9_BREAKTHROUGH_ELITE": ("đột phá vượt trội", "sự vượt trội", "đẳng cấp ", "khẳng định ", "tiên phong dẫn đầu", "hành trình chinh phục", "không thể bỏ qua", "trải nghiệm tuyệt vời"),
+    "C5_CANNED_VALUE": ("giá trị nhân văn", "bài học quý giá", "ấn tượng khó phai", "thông điệp "),
+    "C1_PIVOTAL_ROLE": ("đóng vai trò ",),
+    "C10_VAGUE_AUTHORITY": ("chuyên gia ", "nghiên cứu ", "nhà phê bình"),
+    "C3_MOT_CACH": ("một cách ",),
+    "C2_AMPLIFIER_STACK": ("vô cùng ", "hết sức ", "cực kỳ ", "đặc biệt ", "thực sự là một"),
+    "A8_CLICHE_ENDING": ("bắt đầu hành trình", "vươn tới thành công", "thành công rực rỡ", "rộng mở phía trước", "đừng bỏ lỡ cơ hội"),
+    "A8_ENGAGEMENT_BAIT": ("bạn nghĩ sao", "bình luận", "chia sẻ suy nghĩ", "còn bạn thì sao", "bạn có đồng ý"),
+    "A8_INBOX_URGENCY": ("inbox ngay", "số lượng có hạn", "nhanh tay đăng ký"),
+    "SYN_NEG_PARALLEL_VI": ("không ",),
+    "SYN_NOT_X_BUT_Y_VI": ("không phải",),
+    "SYN_RULE_OF_THREE_VI": (",",),
+    "SYN_COPULA_AVOID_VI": ("đóng vai trò", "xem như là", "mang trong mình", "sở hữu "),
+    "SYN_FALSE_AGENCY_VI": (" này ",),
+    "SYN_EMPTY_AGREE_A9": ("đúng ", "chính xác", "chuẩn luôn", "điểm này"),
+    "SYN_PSEUDO_PROFOUND_A3": ("suy cho cùng", "xét đến cùng", "câu hỏi thật sự", "điều thực sự quan trọng", "đó mới là điều quan trọng"),
+    "SYN_STRAWMAN_A5": ("không có nghĩa là", "không nói rằng", "nhiều người sẽ nghĩ"),
+    "SYN_DASH_CHAIN": (" - ",),
+    "SYN_PARTICIPLE_TAIL_C8": ("góp phần ",),
+    "SYN_MORE_THAN_EVER": ("hơn bao giờ hết", "yếu tố quan trọng nhất", "nói một cách đơn giản"),
+    "SYN_CORRECTIVE_FRAME_2026": ("thay vì", "rather than"),
+    "SYN_MT_VI_N9": ("là quan trọng", "là cần thiết", "là hữu ích", " bởi "),
+    "IMG_SLASH_FRAME": ("/",),
+    "IMG_MORAL_SLOGAN": ("đừng ",),
+    "SCR_OPEN_CLICHE": ("chào", "trong video ", "bao giờ "),
+    "SCR_WRITTEN_CONNECTORS": ("bên cạnh đó", "mặt khác", "hơn nữa", "ngoài ra", "tuy nhiên", "do đó", "nhìn chung", "tóm lại", "qua đó"),
+    "SCR_OUTRO_CLICHE": ("đừng quên ", "chuông", "cảm ơn "),
+    "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết ", "đảm bảo "),
+    "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
+}
+
+
+def _fast_mean(vals: list[int] | list[float]) -> float:
+    return (sum(vals) / len(vals)) if vals else 0.0
+
+
+def _fast_pstdev(vals: list[int] | list[float]) -> float:
+    n = len(vals)
+    if n < 2:
+        return 0.0
+    m = sum(vals) / n
+    return math.sqrt(sum((x - m) ** 2 for x in vals) / n)
 RULES_PATH = ROOT / "rules" / "rules.json"
 ARCHETYPES_PATH = ROOT / "rules" / "archetypes.json"
+TEMPLATES_PATH = ROOT / "rules" / "templates.json"
 VOICES_INDEX_PATH = ROOT / "references" / "giong-viet.md"
 
 VI_CHAR_RE = re.compile(
@@ -41,7 +130,7 @@ BOLD_MID_RE = re.compile(r"[^\s*#>\-•]\s+\*\*[^*\n]{2,45}\*\*\s+[^\s*]")
 BOLD_BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+\.)\s+\*\*[^*\n]{2,40}:?\*\*", re.MULTILINE)
 TITLE_CASE_HEADING_RE = re.compile(r"^\s*#{1,4}\s+([A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){3,})\s*$", re.MULTILINE)
 NUMBER_UNIT_RE = re.compile(
-    r"\b\d+(?:[.,]\d+)?\s*(?:%|triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|hz|kwh|v|a|h\b)",
+    r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
     re.IGNORECASE,
 )
 TIME_DATE_RE = re.compile(r"\b(?:\d{1,2}h(?:\d{2})?|\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}:\d{2})\b")
@@ -57,16 +146,108 @@ SUPPORTED_EXTENSIONS = {
 SKIP_DIRS = {".git", "node_modules", "dist", "build", "__pycache__", ".venv", "venv", ".next"}
 
 
+def _load_json_cached(path: pathlib.Path) -> dict[str, Any]:
+    resolved = str(path.resolve())
+    mtime_ns = path.stat().st_mtime_ns
+    key = (resolved, mtime_ns)
+    cached = _JSON_FILE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    with path.open("r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    # Giữ cache gọn theo đường dẫn hiện hành
+    for old_key in [k for k in _JSON_FILE_CACHE if k[0] == resolved]:
+        del _JSON_FILE_CACHE[old_key]
+    _JSON_FILE_CACHE[key] = data
+    return data
+
+
+def _compile_cached(pattern: str, flags: int) -> re.Pattern[str]:
+    key = (pattern, flags)
+    rx = _COMPILED_REGEX_CACHE.get(key)
+    if rx is None:
+        rx = re.compile(pattern, flags)
+        _COMPILED_REGEX_CACHE[key] = rx
+    return rx
+
+
 def load_rules(rules_path: pathlib.Path | None = None) -> dict[str, Any]:
     path = rules_path or RULES_PATH
-    with path.open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+    return _load_json_cached(path)
 
 
 def load_archetypes(path: pathlib.Path | None = None) -> dict[str, Any]:
     p = path or ARCHETYPES_PATH
-    with p.open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+    return _load_json_cached(p)
+
+
+def load_templates(path: pathlib.Path | None = None) -> dict[str, Any]:
+    p = path or TEMPLATES_PATH
+    return _load_json_cached(p)
+
+
+def list_templates(domain: str | None = None) -> list[dict[str, Any]]:
+    data = load_templates()
+    tpls = data.get("templates", [])
+    if domain:
+        q = domain.strip().lower()
+        tpls = [t for t in tpls if t.get("domain", "").lower() == q or q in t.get("domain", "").lower()]
+    return tpls
+
+
+def compose_multi_angle_brief(
+    topic: str,
+    *,
+    domain: str | None = None,
+    template_ids: list[str] | None = None,
+    facts: list[str] | None = None,
+    icp: str | None = None,
+) -> dict[str, Any]:
+    """Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc (1 topic -> nhiều bài chuẩn kênh & 5/5 cổng)."""
+    all_tpls = load_templates().get("templates", [])
+    chosen: list[dict[str, Any]] = []
+    if template_ids:
+        wanted = {tid.strip().upper() for tid in template_ids if tid.strip()}
+        chosen = [t for t in all_tpls if t["id"].upper() in wanted]
+        if not chosen:
+            raise ValueError(f"Không tìm thấy mã template hợp lệ trong: {', '.join(sorted(wanted))}")
+    elif domain:
+        chosen = list_templates(domain=domain)
+        if not chosen:
+            raise ValueError(f"Không tìm thấy mảng template: {domain}")
+    else:
+        # Bộ mặc định 5 góc đa kênh phủ trọn 1 chiến dịch từ 1 chủ đề
+        default_ids = {"TPL-01", "TPL-03", "TPL-06", "TPL-11", "TPL-12"}
+        chosen = [t for t in all_tpls if t["id"] in default_ids]
+
+    fact_list = [f.strip() for f in (facts or []) if f and f.strip()]
+    angles: list[dict[str, Any]] = []
+    for t in chosen:
+        lo_w, hi_w = t["target_words"]
+        angles.append({
+            "template_id": t["id"],
+            "name": t["name"],
+            "domain": t["domain"],
+            "genre": t["genre"],
+            "archetype": t["archetype"],
+            "voice_code": t["voice_code"],
+            "target_words": [lo_w, hi_w],
+            "beats": t["beats"],
+            "required_facts": t["required_facts"],
+            "avoid": t["avoid"],
+            "visual_pairing": t["visual_pairing"],
+            "verify_command": f"unslop gate <file> --genre {t['genre']} --archetype {t['archetype']}",
+        })
+
+    return {
+        "version": VERSION,
+        "topic": topic.strip(),
+        "icp": (icp or "").strip() or "[1 ICP cụ thể — điền trước khi viết]",
+        "provided_facts": fact_list,
+        "angle_count": len(angles),
+        "angles": angles,
+        "discipline": "Lượt 1 viết đúng nhịp từng template với dữ kiện thật (thiếu ghi [cần bổ sung: ...]); Lượt 2 kiểm bằng unslop gate + unslop compare (SlopScore <= 20, PASS 5/5, 0 FACT_DRIFT).",
+    }
 
 
 def match_archetype(text: str, target_id: str | None = None) -> dict[str, Any]:
@@ -272,7 +453,7 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
     paras: list[dict[str, Any]] = []
     idx = 0
     offset = 0
-    for block in re.split(r"\n+", text):
+    for block in PARA_SPLIT_RE.split(text):
         pos = text.find(block, offset)
         if pos == -1:
             pos = offset
@@ -280,8 +461,7 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
         stripped = block.strip()
         if not stripped:
             continue
-        # Bỏ qua heading thuần hoặc dòng ngăn cách
-        if re.match(r"^[-=*_]{3,}$", stripped):
+        if SEP_LINE_RE.match(stripped):
             continue
         idx += 1
         words = WORD_RE.findall(stripped)
@@ -292,22 +472,20 @@ def split_paragraphs(text: str) -> list[dict[str, Any]]:
             "start": pos,
             "text": stripped,
             "word_count": len(words),
-            "is_heading": stripped.startswith("#"),
+            "is_heading": stripped[0] == "#",
         })
     return paras
 
 
 def split_sentences(text: str) -> list[dict[str, Any]]:
     # Tách câu theo dấu kết thúc thực sự, tránh tách ./., số thập phân 4.0, ngày 01/7/2025
-    protected = text.replace("./.", " ")
-    protected = re.sub(r"(\d)\.(\d)", r"\1,\2", protected)
+    protected = DEC_PROTECT_RE.sub(r"\1,\2", text.replace("./.", " "))
     sentences: list[dict[str, Any]] = []
     for para in split_paragraphs(protected):
         if para["is_heading"]:
             continue
-        raw_parts = re.split(r"(?<=[.!?…])\s+", para["text"])
-        for part in raw_parts:
-            cleaned = re.sub(r"^[\s\-–—•*>\d.)]+", "", part).strip()
+        for part in SENT_SPLIT_RE.split(para["text"]):
+            cleaned = SENT_LEAD_STRIP_RE.sub("", part).strip()
             if not cleaned:
                 continue
             words = WORD_RE.findall(cleaned)
@@ -328,6 +506,36 @@ def _is_exempt_span(text_low: str, start: int, end: int, admin_exempts: list[str
     return any(ex in window for ex in admin_exempts)
 
 
+def _get_rule_plan(rules_data: dict[str, Any], genre: str, lang: str) -> dict[str, Any]:
+    key = (id(rules_data), genre, lang)
+    cached = _RULE_PLAN_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    indiv: list[tuple[dict[str, Any], re.Pattern[str], tuple[str, ...] | None]] = []
+    for rule in rules_data.get("rules", []):
+        genres_only = rule.get("genres_only")
+        if genres_only and genre not in genres_only:
+            continue
+        rlang = rule.get("lang", "any")
+        if rlang != "any" and rlang != lang:
+            continue
+        flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
+        try:
+            rx = _compile_cached(rule["pattern"], flags)
+        except re.error:
+            continue
+        pref = RULE_PREFILTERS.get(rule["id"])
+        indiv.append((rule, rx, pref))
+
+    plan = {
+        "indiv": indiv,
+        "admin_exempts": [p.lower() for p in rules_data.get("admin_exempt_phrases", [])],
+    }
+    _RULE_PLAN_CACHE[key] = plan
+    return plan
+
+
 def _match_regex_rules(
     text: str,
     rules_data: dict[str, Any],
@@ -338,51 +546,71 @@ def _match_regex_rules(
     extra_rules: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     genre_cfg = rules_data["genres"][genre]
-    admin_exempts = [p.lower() for p in rules_data.get("admin_exempt_phrases", [])] if genre_cfg.get("exempt_admin_formulas") else []
+    plan = _get_rule_plan(rules_data, genre, lang)
+    admin_exempts = plan["admin_exempts"] if genre_cfg.get("exempt_admin_formulas") else []
     low = text.lower()
     raw_hits: list[dict[str, Any]] = []
 
-    all_rules = list(rules_data.get("rules", [])) + list(extra_rules)
-    for rule in all_rules:
+    def _record(rule: dict[str, Any], m: re.Match[str]) -> None:
         rid = rule["id"]
-        if rid in disabled:
+        if disabled and rid in disabled:
+            return
+        matched = m.group(0).strip()
+        if not matched:
+            return
+        if allowlist and matched.lower() in allowlist:
+            return
+        if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
+            if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
+                return
+        line, col = line_col_from_offset(text, m.start())
+        raw_hits.append({
+            "rule_id": rid,
+            "code": rule.get("code", rid),
+            "dimension": rule["dimension"],
+            "severity": rule.get("severity", "warn"),
+            "weight": int(rule.get("weight", 5)),
+            "label": rule["label"],
+            "snippet": matched[:100].replace("\n", " "),
+            "line": line,
+            "col": col,
+            "start": m.start(),
+            "end": m.end(),
+            "suggestion": rule.get("suggestion", ""),
+        })
+
+    # 1. Quét nhanh với tiền lọc C-level substring (bỏ qua 90%+ regex không thể khớp)
+    for rule, rx, pref in plan["indiv"]:
+        if disabled and rule["id"] in disabled:
             continue
-        genres_only = rule.get("genres_only")
-        if genres_only and genre not in genres_only:
-            continue
-        rlang = rule.get("lang", "any")
-        if rlang != "any" and rlang != lang:
-            # EN_SLOP_WORDS vẫn bắt trong văn Việt vì lang='any'
-            continue
-        try:
-            flags = re.UNICODE if rule.get("case_sensitive") else (re.IGNORECASE | re.UNICODE)
-            rx = re.compile(rule["pattern"], flags)
-        except re.error:
-            continue
-        for m in rx.finditer(text):
-            matched = m.group(0).strip()
-            if not matched:
-                continue
-            if matched.lower() in allowlist:
-                continue
-            if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
-                if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
+        if pref is not None:
+            if len(pref) == 1:
+                if pref[0] not in low:
                     continue
-            line, col = line_col_from_offset(text, m.start())
-            raw_hits.append({
-                "rule_id": rid,
-                "code": rule.get("code", rid),
-                "dimension": rule["dimension"],
-                "severity": rule.get("severity", "warn"),
-                "weight": int(rule.get("weight", 5)),
-                "label": rule["label"],
-                "snippet": matched[:100].replace("\n", " "),
-                "line": line,
-                "col": col,
-                "start": m.start(),
-                "end": m.end(),
-                "suggestion": rule.get("suggestion", ""),
-            })
+            elif not any(tok in low for tok in pref):
+                continue
+        for m in rx.finditer(text):
+            _record(rule, m)
+
+    # 2. Custom user rules (nếu có trong .unsloprc.json)
+    if extra_rules:
+        for rule in extra_rules:
+            rid = rule["id"]
+            if rid in disabled:
+                continue
+            genres_only = rule.get("genres_only")
+            if genres_only and genre not in genres_only:
+                continue
+            rlang = rule.get("lang", "any")
+            if rlang != "any" and rlang != lang:
+                continue
+            flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
+            try:
+                rx = _compile_cached(rule["pattern"], flags)
+            except re.error:
+                continue
+            for m in rx.finditer(text):
+                _record(rule, m)
 
     # Lọc trùng span: chỉ loại trùng khi cùng mã code hoặc chồng lấp >= 70% của span ngắn hơn
     raw_hits.sort(key=lambda h: (h["start"], -(h["end"] - h["start"])))
@@ -414,8 +642,8 @@ def _analyze_cadence(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     lengths = [s["word_count"] for s in sentences]
-    mean_len = statistics.mean(lengths) if lengths else 0.0
-    sd_len = statistics.pstdev(lengths) if len(lengths) >= 2 else 0.0
+    mean_len = _fast_mean(lengths)
+    sd_len = _fast_pstdev(lengths)
     cv = (sd_len / mean_len) if mean_len > 0 else 0.0
     min_len = min(lengths) if lengths else 0
     max_len = max(lengths) if lengths else 0
@@ -499,7 +727,7 @@ def _analyze_cadence(
 
     # 4. Đoạn đều gạch (Slop thế hệ 2: >= 4 đoạn văn xuôi dài đều tăm tắp)
     prose_paras = [p for p in paragraphs if not p["is_heading"] and p["word_count"] >= 12]
-    para_sd = statistics.pstdev([p["word_count"] for p in prose_paras]) if len(prose_paras) >= 4 else None
+    para_sd = _fast_pstdev([p["word_count"] for p in prose_paras]) if len(prose_paras) >= 4 else None
     if para_sd is not None and para_sd < 3.5 and not genre_cfg.get("exempt_short_steps"):
         findings.append({
             "rule_id": "CAD_UNIFORM_PARAGRAPHS",
@@ -668,43 +896,45 @@ def _analyze_formatting(
     lang: str,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     findings: list[dict[str, Any]] = []
+    bold_bullets: list[re.Match[str]] = []
 
-    # 1. Bôi đậm giữa câu (D1)
-    for m in BOLD_MID_RE.finditer(text):
-        line, col = line_col_from_offset(text, m.start())
-        findings.append({
-            "rule_id": "FMT_BOLD_MID_SENTENCE",
-            "code": "D1",
-            "dimension": "formatting",
-            "severity": "warn",
-            "weight": 4,
-            "label": "Bôi đậm trang trí rải rác giữa câu",
-            "snippet": m.group(0).strip()[:80],
-            "line": line,
-            "col": col,
-            "suggestion": "Bỏ bôi đậm giữa câu văn xuôi; chỉ bôi đậm tiêu đề hoặc nhãn thật sự cần.",
-        })
-        break
+    if "**" in text:
+        # 1. Bôi đậm giữa câu (D1)
+        m_mid = BOLD_MID_RE.search(text)
+        if m_mid:
+            line, col = line_col_from_offset(text, m_mid.start())
+            findings.append({
+                "rule_id": "FMT_BOLD_MID_SENTENCE",
+                "code": "D1",
+                "dimension": "formatting",
+                "severity": "warn",
+                "weight": 4,
+                "label": "Bôi đậm trang trí rải rác giữa câu",
+                "snippet": m_mid.group(0).strip()[:80],
+                "line": line,
+                "col": col,
+                "suggestion": "Bỏ bôi đậm giữa câu văn xuôi; chỉ bôi đậm tiêu đề hoặc nhãn thật sự cần.",
+            })
 
-    # 2. Gạch đầu dòng nhãn đậm dày (D2)
-    bold_bullets = list(BOLD_BULLET_RE.finditer(text))
-    if len(bold_bullets) >= 3:
-        line, col = line_col_from_offset(text, bold_bullets[0].start())
-        findings.append({
-            "rule_id": "FMT_BOLD_LABEL_BULLETS",
-            "code": "D2",
-            "dimension": "formatting",
-            "severity": "warn",
-            "weight": 5,
-            "label": f"Lạm dụng danh sách gạch đầu dòng có nhãn in đậm ({len(bold_bullets)} dòng)",
-            "snippet": bold_bullets[0].group(0).strip()[:80],
-            "line": line,
-            "col": col,
-            "suggestion": "Gộp thành 2–3 đoạn văn xuôi nếu không phải bảng thông số hay bước thao tác thật.",
-        })
+        # 2. Gạch đầu dòng nhãn đậm dày (D2)
+        bold_bullets = list(BOLD_BULLET_RE.finditer(text))
+        if len(bold_bullets) >= 3:
+            line, col = line_col_from_offset(text, bold_bullets[0].start())
+            findings.append({
+                "rule_id": "FMT_BOLD_LABEL_BULLETS",
+                "code": "D2",
+                "dimension": "formatting",
+                "severity": "warn",
+                "weight": 5,
+                "label": f"Lạm dụng danh sách gạch đầu dòng có nhãn in đậm ({len(bold_bullets)} dòng)",
+                "snippet": bold_bullets[0].group(0).strip()[:80],
+                "line": line,
+                "col": col,
+                "suggestion": "Gộp thành 2–3 đoạn văn xuôi nếu không phải bảng thông số hay bước thao tác thật.",
+            })
 
     # 3. Tiêu đề Viết Hoa Từng Chữ (D3 — tiếng Việt)
-    if lang == "vi":
+    if lang == "vi" and "#" in text:
         tc = TITLE_CASE_HEADING_RE.search(text)
         if tc:
             line, col = line_col_from_offset(text, tc.start())
@@ -722,43 +952,46 @@ def _analyze_formatting(
             })
 
     # 4. Lạm dụng dấu gạch ngang dài em-dash (B6)
-    em_dashes = [m.start() for m in re.finditer(r"—", text)]
+    em_dash_count = text.count("—")
     allow_em_dash = bool(voice_profile.get("uses_em_dash", False))
-    if len(em_dashes) >= 2 and not allow_em_dash:
-        line, col = line_col_from_offset(text, em_dashes[0])
+    if em_dash_count >= 2 and not allow_em_dash:
+        first_em = text.find("—")
+        line, col = line_col_from_offset(text, first_em)
         findings.append({
             "rule_id": "FMT_EM_DASH",
             "code": "B6",
             "dimension": "formatting",
             "severity": "warn",
-            "weight": 4 if len(em_dashes) == 2 else 6,
-            "label": f"Lạm dụng dấu gạch ngang dài '—' ({len(em_dashes)} lần)",
-            "snippet": text[max(0, em_dashes[0] - 25): min(len(text), em_dashes[0] + 35)].replace("\n", " "),
+            "weight": 4 if em_dash_count == 2 else 6,
+            "label": f"Lạm dụng dấu gạch ngang dài '—' ({em_dash_count} lần)",
+            "snippet": text[max(0, first_em - 25): min(len(text), first_em + 35)].replace("\n", " "),
             "line": line,
             "col": col,
             "suggestion": "Thay bằng dấu phẩy, ngoặc đơn hoặc tách thành câu mới.",
         })
 
     # 5. Lạm dụng dấu hai chấm trong văn xuôi (dấu hiệu thay thế em-dash 2026)
-    prose_colons = re.findall(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}", text)
-    if len(prose_colons) >= 6 and not genre_cfg.get("exempt_admin_formulas") and not genre_cfg.get("exempt_short_steps"):
-        findings.append({
-            "rule_id": "FMT_COLON_OVERUSE_2026",
-            "code": "B6",
-            "dimension": "formatting",
-            "severity": "info",
-            "weight": 4,
-            "label": f"Mật độ dấu hai chấm giải thích cao ({len(prose_colons)} dòng)",
-            "snippet": prose_colons[0].strip()[:80],
-            "line": 1,
-            "col": 1,
-            "suggestion": "Chuyển bớt cấu trúc 'Nhãn: giải thích' thành câu văn xuôi tự nhiên.",
-        })
+    if ":" in text and not genre_cfg.get("exempt_admin_formulas") and not genre_cfg.get("exempt_short_steps"):
+        prose_colons = PROSE_COLON_RE.findall(text)
+        if len(prose_colons) >= 6:
+            findings.append({
+                "rule_id": "FMT_COLON_OVERUSE_2026",
+                "code": "B6",
+                "dimension": "formatting",
+                "severity": "info",
+                "weight": 4,
+                "label": f"Mật độ dấu hai chấm giải thích cao ({len(prose_colons)} dòng)",
+                "snippet": prose_colons[0].strip()[:80],
+                "line": 1,
+                "col": 1,
+                "suggestion": "Chuyển bớt cấu trúc 'Nhãn: giải thích' thành câu văn xuôi tự nhiên.",
+            })
 
     # 6. Emoji flood & emoji đầu dòng
     emojis = EMOJI_RE.findall(text)
-    bullet_emoji_lines = sum(
-        1 for ln in text.splitlines() if re.match(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]", ln)
+    bullet_emoji_lines = (
+        sum(1 for ln in text.splitlines() if EMOJI_LINE_START_RE.match(ln))
+        if emojis else 0
     )
     max_e = int(voice_profile.get("max_emoji_total", genre_cfg.get("max_emoji_total", 4)))
     max_eb = int(genre_cfg.get("max_emoji_bullet_lines", 2))
@@ -777,7 +1010,7 @@ def _analyze_formatting(
         })
 
     return findings, {
-        "em_dash_count": len(em_dashes),
+        "em_dash_count": em_dash_count,
         "emoji_count": len(emojis),
         "emoji_bullet_lines": bullet_emoji_lines,
         "bold_bullet_count": len(bold_bullets),
@@ -810,11 +1043,17 @@ def _compute_human_counterweight(
 
     if lang == "vi" and genre_cfg.get("human_particle_bonus"):
         particles = rules_data.get("human_signals", {}).get("vi_final_particles", [])
-        hit_p = [p for p in particles if re.search(rf"\b{re.escape(p)}\b", low)]
-        if hit_p:
-            pts = min(4, len(hit_p))
-            bonus += pts
-            signals.append(f"tiểu từ tự nhiên ({', '.join(hit_p[:4])}) (-{pts})")
+        if particles:
+            pkey = tuple(particles)
+            prx = _PARTICLE_RX_CACHE.get(pkey)
+            if prx is None:
+                prx = re.compile(r"\b(?:" + "|".join(re.escape(p) for p in particles) + r")\b", re.UNICODE)
+                _PARTICLE_RX_CACHE[pkey] = prx
+            hit_p = list(dict.fromkeys(prx.findall(low)))
+            if hit_p:
+                pts = min(4, len(hit_p))
+                bonus += pts
+                signals.append(f"tiểu từ tự nhiên ({', '.join(hit_p[:4])}) (-{pts})")
 
         redups = rules_data.get("human_signals", {}).get("vi_reduplicatives", [])
         hit_r = [r for r in redups if r in low]
@@ -1198,8 +1437,8 @@ def extract_voice_fingerprint(samples: list[str], name: str = "custom-voice") ->
     sentences = split_sentences(combined)
     words = WORD_RE.findall(combined)
     lengths = [s["word_count"] for s in sentences]
-    mean_len = statistics.mean(lengths) if lengths else 0.0
-    sd_len = statistics.pstdev(lengths) if len(lengths) >= 2 else 0.0
+    mean_len = _fast_mean(lengths)
+    sd_len = _fast_pstdev(lengths)
     cv = (sd_len / mean_len) if mean_len > 0 else 0.0
 
     low = combined.lower()

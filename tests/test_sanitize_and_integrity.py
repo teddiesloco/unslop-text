@@ -34,6 +34,7 @@ BLOCKED_TOKEN_HASHES = [
     "7d3c7baf1b119562",
     "81b55ad0847e72cb",
     "8cfde6efdfc4ed5a",
+    "8de85d6d6394dce9",
     "93df9a3498f52fc7",
     "96f554421c5ede59",
     "a320a59e4317161e",
@@ -140,13 +141,24 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         self.assertIn("full:", proc.stdout)
 
     def test_branding_license_and_plugin_manifests_consistent(self) -> None:
-        expected_version = "5.1.0"
+        expected_version = "5.2.0"
         for req_file in ("LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml"):
             p = ROOT / req_file
             self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")
             txt = p.read_text(encoding="utf-8")
-            self.assertIn("Teddy100x", txt)
+            self.assertIn("AgentSea", txt)
             self.assertIn("MIT", txt)
+
+        for asset in (
+            "assets/hero-dark.svg",
+            "assets/hero-light.svg",
+            "assets/terminal-demo.svg",
+            "assets/benchmark-dark.svg",
+            "assets/benchmark-light.svg",
+            "assets/social-preview.png",
+            "benchmarks/BENCHMARK.md",
+        ):
+            self.assertTrue((ROOT / asset).exists(), msg=f"Thiếu tài sản flagship: {asset}")
 
         for manifest in (
             ".claude-plugin/plugin.json",

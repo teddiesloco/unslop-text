@@ -1,8 +1,8 @@
 {
   "name": "unslop-text",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "Zero-dependency Vietnamese & English anti-slop content engine (CLI + 13-tool MCP server + Skill) for text, video scripts, captions, visual copy, fanpages & salepages.",
-  "author": "Teddy100x / AgentSea Labs",
+  "author": "AgentSea",
   "homepage": "https://github.com/teddiesloco/unslop-text",
   "repository": "https://github.com/teddiesloco/unslop-text",
   "license": "MIT",

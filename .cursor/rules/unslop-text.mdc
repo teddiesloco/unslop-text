@@ -1,10 +1,10 @@
 ---
-description: Enforce unslop-text v5.1.0 anti-slop checks on all Vietnamese & English copy, video scripts, captions, visual/carousel copy, fanpages and salepages.
+description: Enforce unslop-text v5.2.0 anti-slop checks on all Vietnamese & English copy, video scripts, captions, visual/carousel copy, fanpages and salepages.
 globs: ["**/*.md", "**/*.txt", "**/*.html", "**/*.tsx", "**/*.jsx"]
 alwaysApply: false
 ---
 
-# unslop-text Cursor Rule (Teddy100x / AgentSea Labs · MIT)
+# unslop-text Cursor Rule (AgentSea · MIT)
 
 Whenever you draft or edit human-facing prose (posts, captions, video scripts, carousel/image copy, fanpage updates, salepages, emails, UX copy):
 1. Follow `SKILL.md` two-pass editing discipline (Pass 1: strip AI tells & filler; Pass 2: restore human cadence & concrete details).

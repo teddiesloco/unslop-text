@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-label="unslop-text CLI Terminal Demo">
+  <defs>
+    <style>
+      .m { font-family: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+      .b { font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- Outer Ghostty-inspired Window -->
+  <rect x="8" y="8" width="984" height="474" rx="14" fill="#0B0E14" stroke="#252C3B" stroke-width="1.5"/>
+  <!-- Titlebar -->
+  <path d="M8 22 a14 14 0 0 1 14 -14 h956 a14 14 0 0 1 14 14 v24 h-984 z" fill="#121722"/>
+  <line x1="8" y1="46" x2="992" y2="46" stroke="#222938" stroke-width="1"/>
+  <circle cx="30" cy="27" r="6" fill="#FF5F56"/>
+  <circle cx="50" cy="27" r="6" fill="#FFBD2E"/>
+  <circle cx="70" cy="27" r="6" fill="#27C93F"/>
+  <text x="500" y="31" text-anchor="middle" class="m" fill="#7D8A9F">ghostty — zsh — ~/workspace · unslop-text v5.2.0 (AgentSea)</text>
+
+  <!-- Command 1: unslop lint -->
+  <text x="28" y="76" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">❯ </tspan><tspan fill="#F8FAFC" class="b">unslop lint </tspan><tspan fill="#93C5FD">reels-draft.md </tspan><tspan fill="#F59E0B">--genre script</tspan></text>
+  <text x="28" y="100" class="m" xml:space="preserve"><tspan fill="#F43F5E" class="b">✗ reels-draft.md</tspan><tspan fill="#CBD5E1"> | SlopScore: </tspan><tspan fill="#F43F5E" class="b">79/100 (Nặng mùi máy)</tspan><tspan fill="#CBD5E1"> | Humanity: 21/100 | ~38s đọc</tspan></text>
+  <text x="28" y="122" class="m" fill="#94A3B8" xml:space="preserve">  ✗ L1:1  [SCR1/lexical]  Mở đầu kịch bản video sáo — 'Xin chào các bạn đã quay trở lại...'</text>
+  <text x="28" y="142" class="m" fill="#94A3B8" xml:space="preserve">  ⚠ L3:1  [SCR2/lexical]  Liên từ văn viết lọt vào lời thoại — 'Tuy nhiên', 'Bên cạnh đó'</text>
+  <text x="28" y="162" class="m" fill="#94A3B8" xml:space="preserve">  ⚠ L5:1  [SCR4/cadence]  Câu thoại dài 34 từ (&gt; 28 từ, đọc thành tiếng dễ hụt hơi)</text>
+
+  <!-- Command 2: unslop compare -->
+  <text x="28" y="202" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">❯ </tspan><tspan fill="#F8FAFC" class="b">unslop compare </tspan><tspan fill="#93C5FD">reels-draft.md reels-final.md </tspan><tspan fill="#F59E0B">--genre script</tspan></text>
+  <text x="28" y="226" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">✓ ĐỐI CHIẾU TRƯỚC → SAU (script) | Phán quyết: IMPROVED</tspan></text>
+  <text x="28" y="248" class="m" xml:space="preserve"><tspan fill="#CBD5E1">  SlopScore: </tspan><tspan fill="#F43F5E">79</tspan><tspan fill="#CBD5E1"> → </tspan><tspan fill="#10B981" class="b">0 (-79)</tspan><tspan fill="#CBD5E1"> | Humanity: 21 → </tspan><tspan fill="#10B981" class="b">100 (+79)</tspan><tspan fill="#CBD5E1"> | Lỗi cứng: 3 → 0</tspan></text>
+  <text x="28" y="268" class="m" xml:space="preserve"><tspan fill="#CBD5E1">  Bảo toàn dữ kiện thật: </tspan><tspan fill="#10B981" class="b">✓ AN TOÀN</tspan><tspan fill="#94A3B8"> (giữ nguyên 4/4 số liệu: 18 triệu, 4 ngày, 140 nghìn, 34 nghìn)</tspan></text>
+
+  <!-- Command 3: unslop gate -->
+  <text x="28" y="308" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">❯ </tspan><tspan fill="#F8FAFC" class="b">unslop gate </tspan><tspan fill="#93C5FD">reels-final.md </tspan><tspan fill="#F59E0B">--genre script --archetype AR-09</tspan></text>
+  <text x="28" y="332" class="m" fill="#10B981" xml:space="preserve">  CỔNG 1 [Nguyên liệu thật]                : ✓ ĐẠT  — Đủ số liệu thật, 0 placeholder H1</text>
+  <text x="28" y="352" class="m" fill="#10B981" xml:space="preserve">  CỔNG 2 [Bộ lọc slop 7 chiều]             : ✓ ĐẠT  — SlopScore 0/100 (≤ 25), 0 lỗi cứng</text>
+  <text x="28" y="372" class="m" fill="#10B981" xml:space="preserve">  CỔNG 3 [Mở bài 3 giây &amp; Dừng mắt]        : ✓ ĐẠT  — Vào thẳng cú bẻ (~32s đọc)</text>
+  <text x="28" y="392" class="m" fill="#10B981" xml:space="preserve">  CỔNG 4 [Kỹ thuật, định dạng &amp; 3 Vùng Đỏ] : ✓ ĐẠT  — Sạch rác, 0 câu hụt hơi, 0 Vùng Đỏ</text>
+  <text x="28" y="412" class="m" xml:space="preserve"><tspan fill="#10B981" class="b">  CỔNG 5 [Phán quyết xuất bản]             : ✓ XUẤT BẢN (PASS 5/5)</tspan><tspan fill="#94A3B8"> · AR-09 fit 95/100</tspan></text>
+
+  <!-- Star nudge footer -->
+  <line x1="28" y1="436" x2="972" y2="436" stroke="#1E2534" stroke-width="1"/>
+  <text x="28" y="460" class="m" xml:space="preserve"><tspan fill="#F59E0B" class="b">★ </tspan><tspan fill="#94A3B8">Thấy hữu ích? Tặng 1 sao cho unslop-text (AgentSea): </tspan><tspan fill="#E2E8F0">github.com/teddiesloco/unslop-text</tspan><tspan fill="#64748B">  |  unslop star</tspan></text>
+</svg>

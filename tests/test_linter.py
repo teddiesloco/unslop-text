@@ -276,6 +276,28 @@ class TestUnslopCore(unittest.TestCase):
         self.assertEqual(bm["f1"], 1.0)
         self.assertGreaterEqual(len(bm["by_genre"]), 9)
 
+    def test_one_topic_five_angles_examples_all_pass_publish_gate(self) -> None:
+        doc = (ROOT / "references" / "vi-du-1-chu-de-5-goc.md").read_text(encoding="utf-8")
+        sections = doc.split("\n## Bản ")
+        self.assertEqual(len(sections) - 1, 5)
+        specs = [
+            ("social", "AR-01"),
+            ("social", "AR-03"),
+            ("social", "AR-06"),
+            ("script", "AR-09"),
+            ("visual_text", "AR-10"),
+        ]
+        for idx, (genre, ar_id) in enumerate(specs, 1):
+            body = sections[idx].split("\n\n", 1)[1].split("\n---")[0].strip()
+            gate = core.run_publish_gate(body, label=f"ban-{idx}", genre=genre, target_archetype=ar_id)
+            self.assertTrue(gate["passed"], msg=f"Bản {idx} ({genre}/{ar_id}) trượt gate: {json.dumps(gate['gates'], ensure_ascii=False)}")
+            self.assertLessEqual(gate["slop_score"], 15, msg=f"Bản {idx} có SlopScore cao: {gate['slop_score']}")
+
+        tpls = core.list_templates()
+        self.assertEqual(len(tpls), 12)
+        brief = core.compose_multi_angle_brief("Kiểm sổ quỹ 18 phút", facts=["12 người", "4 tiếng xuống 18 phút"])
+        self.assertEqual(brief["angle_count"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

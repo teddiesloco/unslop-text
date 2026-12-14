@@ -2,21 +2,21 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "unslop-text",
   "owner": {
-    "name": "Teddy100x / AgentSea Labs",
+    "name": "AgentSea",
     "url": "https://github.com/teddiesloco/unslop-text"
   },
   "metadata": {
-    "description": "unslop-text v5.1.0 (MIT) — Eliminate AI slop across text, video scripts, captions, visual copy, fanpages & salepages (7-dim SlopScore, 9 genres, 82 voices, 10 archetypes, 5 publish gates, corpus learner & 13-tool MCP server).",
-    "version": "5.1.0"
+    "description": "unslop-text v5.2.0 (MIT) — Eliminate AI slop across text, video scripts, captions, visual copy, fanpages & salepages (7-dim SlopScore, 9 genres, 82 voices, 10 archetypes, 5 publish gates, corpus learner & 13-tool MCP server).",
+    "version": "5.2.0"
   },
   "plugins": [
     {
       "name": "unslop-text",
       "source": ".",
       "description": "Zero-dependency anti-slop content engine (CLI + 13 MCP tools + Skill) for Vietnamese & English text, scripts, captions, visual copy & salepages.",
-      "version": "5.1.0",
+      "version": "5.2.0",
       "author": {
-        "name": "Teddy100x / AgentSea Labs"
+        "name": "AgentSea"
       },
       "homepage": "https://github.com/teddiesloco/unslop-text",
       "repository": "https://github.com/teddiesloco/unslop-text",

@@ -1,0 +1,22 @@
+name: Góp mẫu AI Slop mới (New Slop Pattern)
+description: Đề xuất bổ sung dấu hiệu văn AI mới (tiếng Việt hoặc tiếng Anh) vào rules/rules.json
+labels: ["slop-pattern"]
+body:
+  - type: textarea
+    id: pattern
+    attributes:
+      label: Cụm từ / cấu trúc AI slop cần bắt
+      description: Nêu cụm từ lặp hoặc khuôn cú pháp và 2–3 câu ví dụ ẩn danh.
+    validations:
+      required: true
+  - type: textarea
+    id: false_positive
+    attributes:
+      label: Trường hợp KHÔNG nên phạt nhầm (nếu có)
+      description: Ví dụ văn bản hành chính, kỹ thuật hay trích dẫn thật.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Gợi ý sửa tự nhiên hơn
+    validations:
+      required: true

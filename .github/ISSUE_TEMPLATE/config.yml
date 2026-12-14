@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hướng dẫn cài đặt & tài liệu CLI/MCP
+    url: https://github.com/teddiesloco/unslop-text/blob/main/docs/cai-dat/README.md
+    about: Xem cách cài đặt cho 7 AI coding agent và CI
+  - name: Báo cáo Benchmark thực tế
+    url: https://github.com/teddiesloco/unslop-text/blob/main/benchmarks/BENCHMARK.md
+    about: Đối chiếu F1, False Positive Rate và thông lượng đo thật

@@ -1,0 +1,39 @@
+name: Báo lỗi (Bug Report)
+description: Báo lỗi chấm sai, phạt nhầm văn bản chuẩn hoặc sự cố CLI / MCP / Plugin
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Mô tả rõ điều bạn gặp phải và kết quả mong đợi.
+    validations:
+      required: true
+  - type: dropdown
+    id: genre
+    attributes:
+      label: Thể loại (--genre)
+      options:
+        - social
+        - sales
+        - script
+        - visual_text
+        - general
+        - administrative
+        - technical
+        - academic
+        - english
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Đoạn văn bản mẫu tái hiện lỗi (đã ẩn danh thông tin cá nhân)
+      render: markdown
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Phiên bản Python & Hệ điều hành
+      placeholder: "Python 3.12 · macOS 15 / Ubuntu 24.04"

@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         print(link_path(ROOT / "bin" / "unslop", HOME / ".local" / "bin" / "unslop", args.dry_run))
 
     if exit_code == 0:
-        print(f"\n★ Hoàn tất! Thả 1 sao ủng hộ unslop-text (Teddy100x / AgentSea Labs): {REPO_URL}  |  unslop star")
+        print(f"\n★ Hoàn tất! Thả 1 sao ủng hộ unslop-text (AgentSea): {REPO_URL}  |  unslop star")
     return exit_code
 
 

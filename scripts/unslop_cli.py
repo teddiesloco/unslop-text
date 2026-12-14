@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.1.0 (Teddy100x / AgentSea Labs).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.2.0 (AgentSea).
 
 14 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
@@ -10,6 +10,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.1.0 (
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
   archetype  Tra cứu & đối chiếu 10 khuôn viết, spacing, script & chữ trên ảnh (AR-01..AR-10)
+  template   Tra cứu 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề (list/show/compose)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
   rules      Liệt kê toàn bộ luật từ rules/rules.json
@@ -525,6 +526,66 @@ def cmd_archetype(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_template(args: argparse.Namespace) -> int:
+    data = core.load_templates()
+    tpls = data.get("templates", [])
+    if args.tpl_cmd == "list":
+        hits = core.list_templates(domain=args.domain)
+        if args.json:
+            print(json.dumps({"domains": data.get("domains", []), "count": len(hits), "templates": hits}, ensure_ascii=False, indent=2))
+            return 0
+        print(f"Kho Template thực chiến: {len(hits)} mẫu (6 mảng)")
+        for t in hits:
+            lo, hi = t["target_words"]
+            print(f"  {t['id']} | {t['domain']:22s} | {t['genre']:11s} | {t['archetype']} | {lo}–{hi} từ | {t['name']}")
+        return 0
+
+    if args.tpl_cmd == "show":
+        q = args.query.strip().lower()
+        hits = [t for t in tpls if q == t["id"].lower() or q in t["name"].lower() or q in t["domain"].lower()]
+        if not hits:
+            print(f"Không tìm thấy template khớp '{args.query}'.", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(hits, ensure_ascii=False, indent=2))
+            return 0
+        for t in hits:
+            print(f"=== {t['id']} — {t['name']} ({t['domain']} · --genre {t['genre']} · {t['archetype']} · {t['voice_code']}) ===")
+            print("  Khung nhịp:")
+            for b in t["beats"]:
+                print(f"    {b}")
+            print(f"  Dữ kiện bắt buộc: {'; '.join(t['required_facts'])}")
+            print(f"  Tránh tuyệt đối : {'; '.join(t['avoid'])}")
+            print(f"  Ảnh / Hình đi kèm: {t['visual_pairing']}")
+        return 0
+
+    if args.tpl_cmd == "compose":
+        tids = [x.strip() for x in args.templates.split(",")] if args.templates else None
+        facts = [x.strip() for x in args.facts.split(";")] if args.facts else None
+        brief = core.compose_multi_angle_brief(
+            args.topic,
+            domain=args.domain,
+            template_ids=tids,
+            facts=facts,
+            icp=args.icp,
+        )
+        if args.json:
+            print(json.dumps(brief, ensure_ascii=False, indent=2))
+            return 0
+        print(f"=== DÀN Ý ĐA GÓC TỪ 1 CHỦ ĐỀ: {brief['topic']} ({brief['angle_count']} góc) ===")
+        print(f"ICP: {brief['icp']}")
+        if brief["provided_facts"]:
+            print(f"Dữ kiện thật: {'; '.join(brief['provided_facts'])}")
+        for ang in brief["angles"]:
+            lo, hi = ang["target_words"]
+            print(f"\n[{ang['template_id']}] {ang['name']} (--genre {ang['genre']} · {ang['archetype']} · {lo}–{hi} từ)")
+            for b in ang["beats"]:
+                print(f"  {b}")
+            print(f"  ↳ Kiểm định: {ang['verify_command']}")
+        return 0
+    return 2
+
+
 def cmd_star(args: argparse.Namespace) -> int:
     """Nút thả sao 1 chạm cho repo GitHub teddiesloco/unslop-text."""
     state = _load_cli_state()
@@ -620,12 +681,13 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     # 1. Core files exist
     required = [
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml",
-        "rules/rules.json", "rules/archetypes.json",
+        "rules/rules.json", "rules/archetypes.json", "rules/templates.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/build_full.py", "scripts/install_hosts.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
-        "references/kich-ban-va-chu-tren-anh.md",
+        "references/kich-ban-va-chu-tren-anh.md", "references/templates-da-mang.md",
+        "references/vi-du-1-chu-de-5-goc.md", "references/quy-trinh-deep-research-viral.md",
     ]
     missing = [r for r in required if not (core.ROOT / r).exists()]
     checks.append(("Tệp cốt lõi & branding/license", len(missing) == 0, "đủ" if not missing else f"thiếu: {', '.join(missing)}"))
@@ -828,6 +890,24 @@ def build_parser() -> argparse.ArgumentParser:
     a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10)")
     a_match.add_argument("--json", action="store_true")
     p_ar.set_defaults(func=cmd_archetype)
+
+    # template
+    p_tpl = sub.add_parser("template", parents=[common], help="Kho 12 template × 6 mảng & sinh dàn ý đa góc từ 1 chủ đề")
+    tsub = p_tpl.add_subparsers(dest="tpl_cmd", required=True)
+    t_list = tsub.add_parser("list", parents=[common], help="Liệt kê 12 template thực chiến theo mảng")
+    t_list.add_argument("--domain", default=None, help="Lọc theo mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card)")
+    t_list.add_argument("--json", action="store_true")
+    t_show = tsub.add_parser("show", parents=[common], help="Xem chi tiết 1 template (VD: TPL-06)")
+    t_show.add_argument("query")
+    t_show.add_argument("--json", action="store_true")
+    t_cmp = tsub.add_parser("compose", parents=[common], help="Từ 1 chủ đề sinh trọn bộ dàn ý đa góc cho nhiều kênh")
+    t_cmp.add_argument("--topic", required=True, help="Chủ đề gốc cần triển khai đa góc")
+    t_cmp.add_argument("--domain", default=None, help="Lọc theo 1 mảng cụ thể")
+    t_cmp.add_argument("--templates", default=None, help="Danh sách mã cách nhau bằng dấu phẩy (VD: TPL-01,TPL-03,TPL-11,TPL-12)")
+    t_cmp.add_argument("--facts", default=None, help="Các dữ kiện thật phân tách bằng dấu chấm phẩy ';'")
+    t_cmp.add_argument("--icp", default=None, help="Chân dung 1 ICP duy nhất")
+    t_cmp.add_argument("--json", action="store_true")
+    p_tpl.set_defaults(func=cmd_template)
 
     # doctor
     p_doc = sub.add_parser("doctor", parents=[common], help="Tự kiểm tính toàn vẹn của gói & plugin manifests")

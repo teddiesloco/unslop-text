@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.1.0 (Teddy100x / AgentSea Labs).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v5.2.0 (AgentSea).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -200,8 +200,33 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_list_templates",
+        "description": "Tra cứu kho 12 template thực chiến chia theo 6 mảng (tech-ai-builder, business-sme-ops, personal-brand-story, sales-offer-conversion, video-reels-script, visual-carousel-card).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "domain": {"type": "string", "description": "Lọc theo mảng (tùy chọn)."}
+            },
+        },
+    },
+    {
+        "name": "unslop_compose_brief",
+        "description": "Từ 1 chủ đề + dữ kiện thật, sinh trọn bộ dàn ý đa góc (Facebook, Tư duy 0 emoji, Chẩn đoán SME, Kịch bản Reels, Carousel, Salepage) kèm lệnh kiểm định từng kênh.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "description": "Chủ đề gốc cần triển khai thành nhiều góc viết."},
+                "domain": {"type": "string", "description": "Lọc theo 1 mảng cụ thể (tùy chọn)."},
+                "template_ids": {"type": "array", "items": {"type": "string"}, "description": "Danh sách mã TPL-01..TPL-12 (tùy chọn)."},
+                "facts": {"type": "array", "items": {"type": "string"}, "description": "Các số liệu, bối cảnh, chi tiết thật cần giữ nguyên."},
+                "icp": {"type": "string", "description": "1 ICP duy nhất (tùy chọn)."},
+            },
+            "required": ["topic"],
+        },
+    },
+    {
         "name": "unslop_star_repo",
-        "description": "Lấy thẻ tác giả (Teddy100x / AgentSea Labs), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
+        "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -311,6 +336,17 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return {"count": len(ars), "archetypes": ars}
     if name == "unslop_match_archetype":
         return core.match_archetype(str(arguments["text"]), target_id=arguments.get("target_id"))
+    if name == "unslop_list_templates":
+        tpls = core.list_templates(domain=arguments.get("domain"))
+        return {"count": len(tpls), "domains": core.load_templates().get("domains", []), "templates": tpls}
+    if name == "unslop_compose_brief":
+        return core.compose_multi_angle_brief(
+            str(arguments["topic"]),
+            domain=arguments.get("domain"),
+            template_ids=arguments.get("template_ids"),
+            facts=arguments.get("facts"),
+            icp=arguments.get("icp"),
+        )
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")
