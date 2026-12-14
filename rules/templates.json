@@ -1,6 +1,6 @@
 {
   "schema_version": "6.2.0",
-  "description": "Kho 25 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-25) do AgentSea phát triển, gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 14 Archetypes (AR-01..AR-14), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, tư duy chuyên sâu gần gũi, video & bài sâu.",
+  "description": "Kho 27 Template thực chiến chia theo 10 mảng nội dung (TPL-01..TPL-27) do AgentSea phát triển, gắn trực tiếp với 10 genres (gồm micro_social cho status nền màu FB & Threads) & 14 Archetypes (AR-01..AR-14), phủ toàn phổ từ 5 từ nền màu đến ảnh Visualize, tâm tình gần gũi, tư duy chuyên sâu gần gũi, Email 1-1/Zalo OA, Website 5 giây đầu, video & bài sâu.",
   "domains": [
     {
       "id": "tech-ai-builder",
@@ -737,8 +737,8 @@
       "beats": [
         "1. Mở bài (1 câu thoại thật, 1 cảnh vận hành cụ thể hoặc 1 nghịch lý thực địa): Vào thẳng trục vấn đề, không rào đón khái niệm.",
         "2. Câu neo chuyển trục (4–10 từ, đứng tách dòng bằng dòng trống): Lật nhẹ sang tầng sự thật thứ 2 ('Thực tế ngoài đời khác hẳn.').",
-        "3. Khối lập luận đầy đặn 1 (35–58 từ, 2–4 câu liền mạch): Đưa 1 Ẩn dụ vật lý đời thường (cái bếp lửa, mặt đồng hồ, ngăn kéo bàn làm việc...) để giải thích cơ chế phức tạp bằng lời bình dân.",
-        "4. Khối lập luận đầy đặn 2 (35–58 từ): Đặt đúng 1 Khái niệm tên riêng gọn sắc (Named Concept) cho vấn đề đó và đối chiếu 2 cách làm thật kèm 1 chú thích nhẹ trong ngoặc đơn (...) nếu hợp.",
+        "3. Khối lập luận đầy đặn 1 (35–58 từ, 2–4 câu liền mạch): Bóc thẳng cơ chế nghẽn thực địa tại xưởng/bàn làm việc hoặc 1 đối chiếu đời thực tự nhiên (cấm ẩn dụ đạo cụ gượng ép kiểu máy móc).",
+        "4. Khối lập luận đầy đặn 2 (35–58 từ): Đúc rút nguyên lý vận hành bằng tiếng đời rõ gọn (cấm tự chế nhãn viết hoa giả học thuật) và đối chiếu 2 cách làm thật kèm 1 chú thích nhẹ trong ngoặc đơn (...) nếu hợp.",
         "5. Giá trị ứng dụng (Reward) & Giải áp cuối bài: Đưa 1 điểm người đọc mang về thử được ngay hôm nay, rồi khóa vòng nhẹ về hình ảnh mở đầu (0 hashtag, 0 em-dash, 0 dấu !, 0 câu hỏi mồi comment)."
       ],
       "required_facts": [
@@ -755,6 +755,66 @@
       ],
       "visual_pairing": "Thuần chữ hoặc đúng 1 tấm ảnh minh họa màu nước/gouache biên tập 4:5 trên giấy mỹ thuật gân nhám thể hiện duy nhất 1 ẩn dụ của bài (≥65% khoảng trắng, 0 bóng nhựa AI, 0 nút bán hàng).",
       "agentsea_sample": "Chiều thứ Ba tuần rồi, một anh chủ xưởng in ở Bình Tân gọi hỏi mình vì sao lắp tới 4 phần mềm quản lý tự động mà cuối ngày vẫn phải ngồi trực tin nhắn tới 11 giờ đêm.\n\nMở luồng xử lý đơn của xưởng ra xem 15 phút là thấy rõ bệnh.\n\nMỗi khi khách gửi file in qua Zalo, nhân viên vẫn phải mở tay từng ảnh, hỏi lại kích thước rồi chép sang bảng tính, sau đó mới đẩy qua 4 công cụ tự động chạy tiếp phía sau. Khi bước đầu vào còn đang rối nùi, công cụ mới chỉ đẩy cái đơn ghi sai thông số chạy xuống xưởng sản xuất nhanh hơn gấp 3 lần (và tới tối anh chủ lại phải tự đi xin lỗi khách rồi in đền).\n\nChỗ đáng sửa nằm ngay ở tờ giấy nháp trước khi mở máy. Nếu một đầu việc mà viết ra 3 bước nhân viên mới đọc còn chưa hiểu khâu nào kiểm trước, khâu nào chốt sau, thì mua thêm phần mềm chỉ tốn tiền thuê thêm rắc rối. Làm gọn luồng nhận đơn thật tay trước, đo rõ khâu nào lặp lại đúng một khuôn mỗi ngày rồi hãy gắn tự động hóa vào đúng khe đó.\n\nTối qua anh nhắn lại bảo vừa hủy 2 gói phần mềm thừa, gom gọn luồng báo giá còn đúng 3 bước có mẫu tin sẵn. Lần đầu tiên sau 2 tháng, anh tắt máy lúc 7 giờ tối về ăn cơm với nhà."
+    },
+    {
+      "id": "TPL-26",
+      "name": "Email 1-1 & Zalo OA Phá Điểm Mù Vận Hành (4 Nhịp Không Ép Mua)",
+      "domain": "sales-offer-conversion",
+      "genre": "sales",
+      "archetype": "AR-05",
+      "voice_code": "DN-04",
+      "target_words": [
+        110,
+        380
+      ],
+      "beats": [
+        "1. Tiêu đề không mùi quảng cáo (thư nội bộ bỏ ngỏ, biên bản số lẻ hoặc phá điểm mù; 0 IN HOA giật tít).",
+        "2. Ba dòng mở màn hình khóa (mỗi câu < 16 từ, 0 chào xã giao): Cảnh thật + giờ thật -> Nỗi ngán ngẩm quen thuộc -> Cú bẻ lái giữ chân.",
+        "3. Chạm vết xước âm ỉ & Tái định khung: Chỉ ra nút thắt chép tay giữa các công cụ thay vì đổ lỗi nhân sự hay dọa nạt rẻ tiền.",
+        "4. Bằng chứng số lẻ + 1 vết sẹo nhỏ thật: Nêu kết quả đo sau số ngày chạy thật kèm 1 trục trặc ban đầu đã chỉnh gọn trong 20 phút.",
+        "5. Lời mời nhẹ mở đường lui: Hành động xem/thử 3 phút không ràng buộc, giữ trọn thể diện cho người nhận (Zalo OA rút gọn dưới 130 từ)."
+      ],
+      "required_facts": [
+        "1 mốc giờ/cảnh vận hành cụ thể của khách hoặc đội ngũ",
+        "1 cặp số đo lẻ trước/sau trong số ngày chạy thật",
+        "1 trục trặc nhỏ có thật đã xử lý để khóa độ tin cậy"
+      ],
+      "avoid": [
+        "CẤM xưng 'Tôi – Bạn' cứng đờ lặp đầu mỗi câu",
+        "CẤM giọng mắng mỏ, danh từ trừu tượng dịch máy và cụm 'Với những gì đã nói'",
+        "CẤM khẩu lệnh ép phễu ('ĐĂNG KÝ NGAY KẺO LỠ', 'Giành lấy suất ngay')"
+      ],
+      "visual_pairing": "Thuần chữ thoáng mắt (đoạn 1–2 câu) hoặc đính kèm đúng 1 ảnh chụp luồng chạy mẫu 3 bước."
+    },
+    {
+      "id": "TPL-27",
+      "name": "Website / Landing 5 Giây Đầu & Gỡ 4 Tầng Phản Đối (Khung 4 KHÔNG)",
+      "domain": "sales-offer-conversion",
+      "genre": "sales",
+      "archetype": "AR-06",
+      "voice_code": "CN-11",
+      "target_words": [
+        220,
+        750
+      ],
+      "beats": [
+        "1. Hero 5 giây (3 tầng gọn sắc): Eyebrow khoanh hẹp đúng người -> Headline < 18 từ gọi đúng giờ công bị đốt & chuyển lỗi sang quy trình cũ -> Sub-headline đo bằng giờ/đầu việc + 0 rào cản kỹ thuật.",
+        "2. Anti-Vision & Nhịp 1-3-1: Câu chặn cuộn <= 15 từ + 3 gạch đầu dòng bóc điểm rò rỉ vận hành + 1 câu chốt cơ chế gọn.",
+        "3. Gỡ 4 tầng phản đối ngầm: Anti-Hype (nói thẳng 2 việc hệ thống KHÔNG làm) + Alleviating Blame (lỗi do phần mềm rối) + Van an toàn ca ngoại lệ + Thắng nhỏ 48 giờ.",
+        "4. Bằng chứng cặp số Trước/Sau + log chạy thật + So sánh chi phí cơ hội minh bạch.",
+        "5. CTA sạch theo Khung 4 KHÔNG: 0 sáo ngữ/lời hứa ảo, 0 khan hiếm giả, 0 bẫy thu SĐT trước khi cho xem bản thật, 0 phí ẩn/trói buộc."
+      ],
+      "required_facts": [
+        "Nhóm khách hàng hẹp và số giờ/công việc mất thật mỗi ngày",
+        "2 giới hạn trung thực hệ thống không làm",
+        "1 cặp số Trước/Sau kèm ngữ cảnh log chạy thật và điều kiện rõ ràng"
+      ],
+      "avoid": [
+        "CẤM 'giải pháp toàn diện', 'bứt phá doanh thu', 'tối ưu vượt trội', 'chuyển đổi số 4.0'",
+        "CẤM đồng hồ đếm ngược giả, review vô danh, hoặc giấu giá ép gọi sale",
+        "CẤM ảnh robot 3D xanh tím bóng nhựa"
+      ],
+      "visual_pairing": "Sơ đồ 2x2 Trước/Sau siêu sạch hoặc khung quay 20 giây luồng chạy thật từ tin nhắn/file lẻ ra kết quả."
     }
   ]
 }

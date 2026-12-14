@@ -9,7 +9,8 @@
   - Triệt ReDoS $\Theta(N^2)$ (`PROSE_COLON_RE` neo đầu–cuối, trần `MAX_TEXT_CHARS=120_000`, chặn lượng từ lồng nhau ở custom tells); tăng tốc độ quét lên **`2.637 docs/s` (`2.99×`)**.
   - Bổ sung `VI_CONCRETE_RE` nhận số từ & mốc thực địa tiếng Việt (`"bốn năm"`, `"ba phần mềm"`, `"tối qua"`) chống rớt oan Cổng 1; sửa chuẩn `CAD_UNIFORM_RHYTHM` cho bài ngắn `55–110` từ; sửa dải chữ hoa tiếng Việt trong `TITLE_CASE_HEADING_RE`; khóa `allowlist` theo ranh giới từ; đưa vi phạm `never_say` / `dialect` vào Cổng 5; thêm `"editorial_watercolor"` vào MCP enum.
 - **`ContentBundle v1.1` (100% tương thích ngược `unslop.content_bundle.v1`):** bổ sung `bundle_minor: "1.1"`, `bundle_id`, `export_ready`, tự che `RED3_SECRET_LEAK` trước khi tạo `image_prompt_en`, cắt lặp headline ở `visual_slides[]`, `render_tokens` cho `unslop-visual` và `tts_profile` (`engine: "vieneu-tts"`) + `start_ms/duration_ms/pause_after_ms/tts_text` cho `unslop-video`.
-- **Kiểm định mở rộng:** `47/47` unittest, `54/54` evals (`F1=100.0%`, `FPR=0.0%`), `57` mã băm SHA-256 Zero-Leak.
+- **Tâm lý & Bản địa hóa Quốc tế (`references/tam-ly-va-ban-dia-hoa-quoc-te.md`) + Nâng kho mẫu lên `27 Template × 10 Mảng` (`TPL-26` & `TPL-27`):** tích hợp 100% ẩn danh kỹ thuật Email 1-1 / Zalo OA 4 nhịp không ép mua (`TPL-26`), Website / Landing 5 giây đầu & gỡ 4 tầng phản đối theo Khung 4 KHÔNG (`TPL-27`), Short-form Social / Threads độ vênh hai trục, tâm lý Video YouTube / Bài dài 6 nhịp và Bảng 12 Điều Cấm Tuyệt Đối chống Soft-AI Gen-3.
+- **Kiểm định mở rộng:** `48/48` unittest, `54/54` evals (`F1=100.0%`, `FPR=0.0%`), `57` mã băm SHA-256 Zero-Leak.
 
 ## [6.1.0] — 2026-12-15
 ### Chuẩn Hóa Toàn Bộ Hệ Sinh Thái sang Apache-2.0 + `TRADEMARKS.md` & Khuôn Mẫu Hybrid Chuyên Sâu Gần Gũi (`AR-14` · `TPL-25`)

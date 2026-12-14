@@ -295,7 +295,7 @@ class TestUnslopCore(unittest.TestCase):
             self.assertLessEqual(gate["slop_score"], 15, msg=f"Bản {idx} có SlopScore cao: {gate['slop_score']}")
 
         tpls = core.list_templates()
-        self.assertEqual(len(tpls), 25)
+        self.assertEqual(len(tpls), 27)
         ecom_tpls = core.list_templates(domain="ecom-ops-commerce")
         self.assertEqual([t["id"] for t in ecom_tpls], ["TPL-13", "TPL-14"])
         ar11_text = (

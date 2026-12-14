@@ -71,6 +71,7 @@ def build_compact_doc() -> str:
         ROOT / "references" / "ghostwriting-va-brand-voice.md",
         ROOT / "references" / "phuong-ngu-3-mien-va-ban-sac.md",
         ROOT / "references" / "market-viral-research-va-concept-matrix.md",
+        ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md",
     ]
     parts = ["# UNSLOP-TEXT v6.2.0 — bản rút gọn (AgentSea · Apache-2.0)\n"]
     for p in core_files:

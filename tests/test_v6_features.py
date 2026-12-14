@@ -421,6 +421,22 @@ class TestV6Features(unittest.TestCase):
         self.assertNotIn("sk-1234567890", b_sec["source_text"])
         self.assertNotIn("sk-1234567890", b_sec["visualize_image_brief"]["image_prompt_en"])
 
+    def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
+        guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"
+        self.assertTrue(guide.exists())
+        guide_txt = guide.read_text(encoding="utf-8")
+        self.assertIn("TPL-26", guide_txt)
+        self.assertIn("TPL-27", guide_txt)
+        self.assertIn("Bảng 12 Điều Cấm Tuyệt Đối", guide_txt)
+
+        tpls = json.loads((ROOT / "rules" / "templates.json").read_text(encoding="utf-8"))
+        by_id = {t["id"]: t for t in tpls["templates"]}
+        self.assertEqual(len(by_id), 27)
+        self.assertIn("TPL-26", by_id)
+        self.assertIn("TPL-27", by_id)
+        self.assertEqual(by_id["TPL-26"]["domain"], "sales-offer-conversion")
+        self.assertEqual(by_id["TPL-27"]["domain"], "sales-offer-conversion")
+
 
 if __name__ == "__main__":
     unittest.main()

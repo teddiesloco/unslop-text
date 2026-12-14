@@ -35,7 +35,7 @@
 
 | Bộ công cụ thực chiến | Tài nguyên trong gói | Lệnh chạy ngay |
 |---|---|---|
-| **25 Template × 10 Mảng & 11 Concept Đa Độ Dài** | `rules/templates.json` · [market-viral-research-va-concept-matrix.md](references/market-viral-research-va-concept-matrix.md) | `unslop research "<chủ đề>"` · `unslop template compose --topic "..."` |
+| **27 Template × 10 Mảng & 11 Concept Đa Độ Dài** | `rules/templates.json` · [market-viral-research-va-concept-matrix.md](references/market-viral-research-va-concept-matrix.md) · [tam-ly-va-ban-dia-hoa-quoc-te.md](references/tam-ly-va-ban-dia-hoa-quoc-te.md) | `unslop research "<chủ đề>"` · `unslop template compose --topic "..."` |
 | **Living Persona & Phỏng Vấn Ngược + 3 Miền VN** | `rules/dialects_vn.json` · [phuong-ngu-3-mien-va-ban-sac.md](references/phuong-ngu-3-mien-va-ban-sac.md) | `unslop persona interview --mode quick` · `unslop dialect check post.md --dialect south` |
 | **Spy Đối Thủ & Clone Bất Kỳ Văn Phong Nào** | `scripts/unslop_persona.py` (`unslop spy` · `unslop persona clone`) | `unslop spy ./rival.jsonl --slug rival-voice --save-persona --out-report spy.md` |
 | **Hợp Đồng `ContentBundle v1` (Ảnh Visualize · Slides · Video)** | `scripts/unslop_research.py` (`unslop bundle`) | `unslop bundle post.md --dialect south --out bundle.json` |
@@ -186,7 +186,7 @@ unslop bundle post.md --genre social --dialect south --out bundle.json
 # Living Slop Tells: nạp dấu AI slop mới phát hiện cục bộ ngay lập tức
 unslop tell add --pattern "một bước chuyển dịch thầm lặng" --label "Khuôn AI mới"
 
-# 1 Chủ đề → Dàn ý đa góc (25 Template × 10 Mảng) & 5 Cổng Xuất Bản (AR-01..AR-14)
+# 1 Chủ đề → Dàn ý đa góc (27 Template × 10 Mảng) & 5 Cổng Xuất Bản (AR-01..AR-14)
 unslop template list
 unslop gate post.md --genre social --dialect south --archetype AR-14 --format markdown
 unslop compare draft-before.md draft-after.md --genre social
@@ -213,7 +213,7 @@ unslop star --yes
 | `unslop_export_bundle` | Xuất hợp đồng `ContentBundle v1` (`fb_background_card`, `visualize_image_brief`, `visual_slides`, `video_beats`) |
 | `unslop_tell_manage` | Nạp/xem/xóa Living Slop Tells cục bộ (ẩn trong `--public-safe`) |
 | `unslop_learn_corpus` / `unslop_extract_voice` | Học DNA ẩn danh 100% từ 10–500+ bài mẫu & trích xuất Style Fingerprint |
-| `unslop_list_templates` / `unslop_compose_brief` | Kho 25 Template × 10 Mảng (`TPL-01..TPL-25`) & dàn ý đa góc từ 1 chủ đề |
+| `unslop_list_templates` / `unslop_compose_brief` | Kho 27 Template × 10 Mảng (`TPL-01..TPL-27`, gồm Email 1-1 & Website 5s) & dàn ý đa góc từ 1 chủ đề |
 | `unslop_list_archetypes` / `unslop_match_archetype` | Tra cứu & đối chiếu 14 khuôn viết (`AR-01..AR-14`) |
 | `unslop_list_voices` / `unslop_list_rules` / `unslop_platform_hint` / `unslop_rewrite_plan` / `unslop_star_repo` | 82 giọng văn, 81+ luật, ước lượng N1–N10, prompt 2 lượt & nút Star repo |
 
@@ -224,7 +224,7 @@ unslop star --yes
 ## Minh bạch & Cam kết Zero-Leak
 
 - SlopScore và ước lượng `N1–N10` phản ánh mật độ khuôn mẫu ngôn ngữ để hỗ trợ biên tập rõ ràng hơn cho người đọc thật — **không phải** công cụ xác định tác giả và không dùng để buộc tội bất kỳ ai.
-- Toàn bộ Archetypes (`AR-01..AR-14`), Templates (`TPL-01..TPL-25`) và bài mẫu minh họa đều do **AgentSea** xây dựng và chưng cất định lượng ẩn danh — **0 tên cá nhân bên thứ ba, 0 link tài khoản ngoài, 0 trích dẫn sao chép nguyên văn** (được kiểm tự động bằng bộ 52 mã băm SHA-256 rút gọn 16 hex và bộ lọc đường dẫn/URL/ký tự trong `tests/test_sanitize_and_integrity.py`).
+- Toàn bộ Archetypes (`AR-01..AR-14`), Templates (`TPL-01..TPL-27`) và bài mẫu minh họa đều do **AgentSea** xây dựng và chưng cất định lượng ẩn danh — **0 tên cá nhân bên thứ ba, 0 link tài khoản ngoài, 0 trích dẫn sao chép nguyên văn** (được kiểm tự động bằng bộ 57 mã băm SHA-256 rút gọn 16 hex và bộ lọc đường dẫn/URL/ký tự trong `tests/test_sanitize_and_integrity.py`).
 - Lệnh `unslop learn` khử các thông tin liên hệ được hỗ trợ (URL, `@handle`, email, SĐT, đường dẫn) trước khi đo và không lưu nguyên văn bài gốc; lệnh `unslop compare` kiểm tra bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ (không thay thế kiểm chứng nguồn dữ kiện bên ngoài).
 
 ---
