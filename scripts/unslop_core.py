@@ -1346,6 +1346,7 @@ def analyze_text(
     voice_profile: dict[str, Any] | None = None,
     persona_profile: dict[str, Any] | None = None,
     dialect: str | None = None,
+    target_archetype: str | None = None,
     include_custom_tells: bool = True,
     raw_html: str | None = None,
     fail_above: int = 40,
@@ -1368,7 +1369,15 @@ def analyze_text(
         raise ValueError(f"Thể loại không hợp lệ: {genre!r}. Chọn một trong: {', '.join(rules['genres'])}")
 
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
-    genre_cfg = rules["genres"][genre]
+    genre_cfg = dict(rules["genres"][genre])
+    if genre == "social":
+        eff_arch = (target_archetype or "").strip().upper()
+        if eff_arch == "AR-14":
+            genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), 62)
+        if persona:
+            p_max_para = int(persona.get("voice_metrics", {}).get("max_para_words") or 0)
+            if 45 < p_max_para <= 68:
+                genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), p_max_para)
     lang = "en" if genre == "english" else detect_language(normalized)
     words = WORD_RE.findall(normalized)
     paragraphs = split_paragraphs(normalized)
@@ -1663,6 +1672,7 @@ def run_publish_gate(
         voice_profile=voice_profile,
         persona_profile=persona_profile,
         dialect=dialect,
+        target_archetype=target_archetype,
         include_custom_tells=include_custom_tells,
         raw_html=raw_html,
         fail_above=fail_threshold,

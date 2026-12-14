@@ -321,7 +321,13 @@ class TestV6Features(unittest.TestCase):
 
         gate = core.run_publish_gate(sample, genre="social", target_archetype="AR-14")
         self.assertTrue(gate["passed"], msg=f"TPL-25 sample không qua cổng: {gate}")
-        self.assertLessEqual(gate["slop_score"], 15)
+        self.assertLessEqual(gate["slop_score"], 10)
+        # Kiểm chứng trần đoạn AR-14 = 62 từ: đoạn 54 từ không bị phạt CAD_MOBILE_LONG_PARA ở AR-14, nhưng bị phạt ở social mặc định (45 từ)
+        para_54w = "Tháng rồi ngồi cà phê với một anh bạn mở xưởng được 4 năm, anh khoe doanh thu quý này tăng 45% nhưng tới ngày trả lương vẫn phải xoay thêm ngoài vì mấy khoản rò rỉ nhỏ như hàng làm lại và 3 tiếng chờ duyệt mẫu không nằm chung một dòng báo động."
+        rep_ar14 = core.analyze_text(para_54w, genre="social", target_archetype="AR-14")
+        rep_default = core.analyze_text(para_54w, genre="social")
+        self.assertNotIn("CAD_MOBILE_LONG_PARA", [f["rule_id"] for f in rep_ar14["findings"]])
+        self.assertIn("CAD_MOBILE_LONG_PARA", [f["rule_id"] for f in rep_default["findings"]])
 
         brief = research_mod.build_viral_research_brief("tự động hóa vận hành doanh nghiệp nhỏ", goal="authority")
         concept_ids = [c["id"] for c in brief["recommended_concepts"]]
