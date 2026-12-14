@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_full.py — Dựng tự động bộ phân phối của unslop-text v5.0.0:
+build_full.py — Dựng tự động bộ phân phối của unslop-text v5.1.0 (Teddy100x / AgentSea Labs):
   1. UNSLOP-TEXT-full.md           (bản gộp đầy đủ 1 tệp cho công cụ đọc một file)
   2. dist/unslop-text-compact.md   (bản rút gọn tối ưu token cho hộp thoại ngắn)
   3. dist/unslop-text-skill.zip    (gói ZIP sạch đặt SKILL.md, rules, references, scripts)
@@ -43,8 +43,8 @@ def collect_full() -> list[pathlib.Path]:
 
 def build_full_doc() -> str:
     parts = [
-        "# UNSLOP-TEXT v5.0.0 — bản gộp một tệp\n",
-        "Bản gộp tự sinh từ cây gói. Sửa nội dung ở tệp gốc rồi chạy lại "
+        "# UNSLOP-TEXT v5.1.0 — bản gộp một tệp (Teddy100x / AgentSea Labs · MIT)\n",
+        "Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text). Sửa nội dung ở tệp gốc rồi chạy lại "
         "`python3 scripts/build_full.py`; không sửa trực tiếp tệp này.\n",
     ]
     for path in collect_full():
@@ -66,9 +66,10 @@ def build_compact_doc() -> str:
         ROOT / "references" / "anti-slop.md",
         ROOT / "references" / "cong-xuat-ban.md",
         ROOT / "references" / "khuon-viet-va-spacing.md",
+        ROOT / "references" / "kich-ban-va-chu-tren-anh.md",
         ROOT / "references" / "chuyen-doi-va-ke-chuyen.md",
     ]
-    parts = ["# UNSLOP-TEXT v5.0.0 — bản rút gọn\n"]
+    parts = ["# UNSLOP-TEXT v5.1.0 — bản rút gọn (Teddy100x / AgentSea Labs · MIT)\n"]
     for p in core_files:
         if p.exists():
             rel = p.relative_to(ROOT).as_posix()
@@ -79,7 +80,7 @@ def build_compact_doc() -> str:
 def build_zip(out_path: pathlib.Path) -> int:
     count = 0
     include_globs = [
-        "SKILL.md", "README.md", "LICENSE",
+        "SKILL.md", "README.md", "LICENSE", "NOTICE", "CITATION.cff", "llms.txt",
         "rules/*.json", "references/*.md", "references/giong/*.md",
         "scripts/*.py", "bin/*", "evals/*.json",
     ]

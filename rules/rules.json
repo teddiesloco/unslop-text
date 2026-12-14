@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.0.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text: 7 chiều đo định lượng, 7 hồ sơ thể loại, miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
+  "schema_version": "5.1.0",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v5.1.0: 7 chiều đo định lượng, 9 hồ sơ thể loại (gồm script video & chữ trên ảnh), miễn phạt văn bản hành chính/kỹ thuật chuẩn và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -63,7 +63,7 @@
       "human_particle_bonus": true
     },
     "sales": {
-      "label": "Trang bán hàng, Copywriting, Offer, Email & Kịch bản video",
+      "label": "Trang bán hàng, Salepage, Copywriting, Offer & Email chuyển đổi",
       "max_words_per_paragraph": 45,
       "check_mobile_paragraphs": true,
       "check_hook_3s": true,
@@ -75,6 +75,41 @@
       "min_sd_cadence": 3.5,
       "max_emoji_total": 3,
       "max_emoji_bullet_lines": 1,
+      "human_particle_bonus": true
+    },
+    "script": {
+      "label": "Kịch bản Video, Reels, Shorts, TikTok, YouTube & Voiceover (văn nói)",
+      "max_words_per_paragraph": 45,
+      "max_words_per_sentence_spoken": 28,
+      "check_mobile_paragraphs": true,
+      "check_hook_3s": true,
+      "check_spoken_flow": true,
+      "check_admin_h7": false,
+      "check_red_zones": true,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": false,
+      "min_cv_cadence": 0.25,
+      "min_sd_cadence": 3.0,
+      "max_emoji_total": 1,
+      "max_emoji_bullet_lines": 0,
+      "human_particle_bonus": true
+    },
+    "visual_text": {
+      "label": "Chữ trên Ảnh, Carousel Slide, Static Card, Infographic & Thumbnail",
+      "max_words_per_paragraph": 38,
+      "max_words_per_visual_block": 38,
+      "max_headline_words": 14,
+      "check_mobile_paragraphs": false,
+      "check_hook_3s": false,
+      "check_visual_budget": true,
+      "check_admin_h7": false,
+      "check_red_zones": true,
+      "exempt_admin_formulas": false,
+      "exempt_short_steps": true,
+      "min_cv_cadence": 0.15,
+      "min_sd_cadence": 2.0,
+      "max_emoji_total": 1,
+      "max_emoji_bullet_lines": 0,
       "human_particle_bonus": true
     },
     "academic": {
@@ -728,7 +763,7 @@
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales"],
+      "genres_only": ["social", "sales", "visual_text"],
       "label": "Khung gạch chéo '/ ... /' kiểu poster template AI",
       "pattern": "(?:^|\\s)/[^/\\n]{8,60}/(?:\\s|$)",
       "suggestion": "Bỏ khung gạch chéo lặp khuôn; trình bày câu chữ tự nhiên."
@@ -740,19 +775,68 @@
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales"],
+      "genres_only": ["social", "sales", "visual_text"],
       "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
       "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
       "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
     },
     {
-      "id": "RED1_UNVERIFIED_MONEY_CLAIM",
-      "code": "RED1",
-      "dimension": "artifacts",
+      "id": "SCR_OPEN_CLICHE",
+      "code": "SCR1",
+      "dimension": "lexical",
+      "severity": "error",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["script"],
+      "label": "Mở đầu kịch bản video sáo rỗng làm rớt người xem trong 3 giây đầu",
+      "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|tất\\s+cả\\s+mọi\\s+người)(?:\\s+đã\\s+quay\\s+trở\\s+lại|\\s+đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này),?\\s*(?:mình|tôi|em)\\s+sẽ|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc)",
+      "suggestion": "Cắt bỏ lời chào và mở bài kiểu YouTube cũ; vào thẳng hình ảnh, con số hoặc cú bẻ ngay giây đầu tiên."
+    },
+    {
+      "id": "SCR_WRITTEN_CONNECTORS",
+      "code": "SCR2",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "genres_only": ["script"],
+      "label": "Liên từ văn viết lọt vào lời thoại video (đọc thành tiếng bị sượng)",
+      "pattern": "(?:^|[.!?,;\\n]\\s*)(?:bên cạnh đó|mặt khác|hơn nữa|ngoài ra|tuy nhiên|do đó|nhìn chung|tóm lại|qua đó)\\b",
+      "suggestion": "Thay bằng cách chuyển ý đời thường khi nói: 'nhưng mà', 'chưa hết', 'mà khoan', 'thành ra', 'nên là'."
+    },
+    {
+      "id": "SCR_OUTRO_CLICHE",
+      "code": "SCR3",
+      "dimension": "lexical",
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["sales"],
+      "genres_only": ["script"],
+      "label": "Lời kết kêu gọi like/share/subscribe khuôn mẫu",
+      "pattern": "đừng quên (?:nhấn |bấm )?(?:like|thích|chia sẻ|share|đăng ký|subscribe)|bật chuông thông báo|cảm ơn (?:các bạn|mọi người) đã (?:xem hết|theo dõi) video",
+      "suggestion": "Kết bằng 1 câu chốt găm vào đầu hoặc 1 lời mời hành động gắn trực tiếp với nội dung vừa xem."
+    },
+    {
+      "id": "VIS_ALL_CAPS_SCREAM",
+      "code": "VIS2",
+      "dimension": "formatting",
+      "severity": "warn",
+      "weight": 5,
+      "lang": "vi",
+      "case_sensitive": true,
+      "genres_only": ["visual_text", "social", "sales"],
+      "label": "Chuỗi chữ IN HOA quá dài trên ảnh/caption gây rối mắt",
+      "pattern": "(?:^|\\n)[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}(?:\\s+[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}){6,}",
+      "suggestion": "Chỉ viết hoa đúng 1–4 từ khóa nhấn mạnh; phần còn lại dùng chữ thường dễ đọc lướt."
+    },
+    {
+      "id": "RED1_UNVERIFIED_MONEY_CLAIM",
+      "code": "RED1",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 12,
+      "lang": "vi",
+      "genres_only": ["sales", "script", "visual_text", "social"],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
       "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
@@ -764,7 +848,7 @@
       "severity": "error",
       "weight": 15,
       "lang": "any",
-      "genres_only": ["technical", "sales"],
+      "genres_only": ["technical", "sales", "script", "visual_text", "social", "general"],
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
       "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
@@ -810,7 +894,7 @@
   },
   "human_signals": {
     "vi_final_particles": [
-      "nhỉ", "đấy", "nhé", "chứ", "nha", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận"
+      "nhỉ", "đấy", "nhé", "chứ", "nha", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận", "ha", "hen", "nghen", "á"
     ],
     "vi_reduplicatives": [
       "lấm tấm", "lục cục", "lơ mơ", "chênh vênh", "chông chênh", "lủng củng",

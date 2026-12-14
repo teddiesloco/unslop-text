@@ -1,6 +1,6 @@
 {
   "skill": "unslop-text",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",
@@ -374,6 +374,138 @@
       "input": "Là một mô hình ngôn ngữ, tôi không thể truy cập thông tin thời gian thực về giá xăng hôm nay. Bạn nên kiểm tra trên trang web chính thức.",
       "expect": [
         "Bắt dấu vết tự nhận là AI (H5)"
+      ]
+    },
+    {
+      "id": "script-video-slop-mo-bai-lien-tu",
+      "mode": "Sửa",
+      "genre": "script",
+      "min_score": 40,
+      "expect_rules": ["SCR_OPEN_CLICHE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE"],
+      "input": "Xin chào các bạn đã quay trở lại với kênh của mình! Trong video hôm nay mình sẽ chia sẻ 3 bí quyết quản lý thời gian. Tuy nhiên, nhiều người hay quên lịch họp. Bên cạnh đó, việc ghi chú cũng rất quan trọng. Đừng quên nhấn like, share và subscribe kênh của mình nhé!",
+      "expect": [
+        "Bắt mở bài sáo video (SCR1), liên từ văn viết (SCR2) và kết subscribe rập khuôn (SCR3)"
+      ]
+    },
+    {
+      "id": "script-video-cau-dai-hut-hoi",
+      "mode": "Chấm",
+      "genre": "script",
+      "min_score": 10,
+      "expect_rules": ["CAD_SPOKEN_UNBREATHABLE"],
+      "input": "Tối qua lúc mười giờ mình mở lại toàn bộ bảng theo dõi chi phí quảng cáo của ba tháng gần nhất trên năm chiến dịch khác nhau để kiểm tra xem nhóm bài nào đang đốt tiền nhiều nhất mà vẫn không ra được một cuộc hẹn tư vấn nào cho đội kinh doanh.",
+      "expect": [
+        "Cảnh báo câu thoại dài vượt 28 từ đọc lên bị hụt hơi (SCR4)"
+      ]
+    },
+    {
+      "id": "script-video-tu-nhien-ar09",
+      "mode": "Chấm",
+      "genre": "script",
+      "max_score": 15,
+      "forbid_rules": ["SCR_OPEN_CLICHE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE", "CAD_SPOKEN_UNBREATHABLE"],
+      "input": "Mình vừa đốt 18 triệu tiền quảng cáo trong 4 ngày vì sai đúng 1 dòng chữ trên ảnh bìa.\n\nLúc đầu mình nghĩ do nhóm khách chưa đúng, nên đổi tới 3 tệp khác nhau mà giá tin nhắn vẫn 140 nghìn.\n\nTới tối thứ Năm mở lại ảnh bìa mới thấy tiêu đề dài tới 22 chữ, trên điện thoại bé xíu không ai đọc nổi.\n\nMình cắt còn đúng 6 chữ, sáng hôm sau giá tin nhắn tụt xuống 34 nghìn. Bạn thử mở lại ảnh đang chạy xem tiêu đề có đang quá 10 chữ không nha.",
+      "expect": [
+        "SlopScore <= 15 cho kịch bản video nói tự nhiên có số liệu thật và nhịp thở chuẩn AR-09"
+      ]
+    },
+    {
+      "id": "script-video-vung-do-1",
+      "mode": "Chấm",
+      "genre": "script",
+      "min_score": 15,
+      "expect_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Làm đúng 3 bước này mình cam kết ra đơn 100% ngay trong tuần đầu tiên dù bạn chưa từng bán hàng bao giờ.",
+      "expect": [
+        "Bắt cảnh báo Vùng Đỏ 1 cam kết ra đơn 100% trong kịch bản video"
+      ]
+    },
+    {
+      "id": "visual-text-nhoi-chu-va-allcaps",
+      "mode": "Chấm",
+      "genre": "visual_text",
+      "min_score": 20,
+      "expect_rules": ["VIS_ALL_CAPS_SCREAM", "VIS_HEADLINE_TOO_LONG", "CAD_VISUAL_BLOCK_OVERFLOW"],
+      "input": "BẢY CÁCH GIÚP BẠN LÀM VIỆC HIỆU QUẢ HƠN MỖI NGÀY KHÔNG BAO GIỜ BỊ CHẬM TIẾN ĐỘ NỮA\n\nRất nhiều chủ xưởng và đội vận hành nhỏ thường xuyên rơi vào tình trạng mất kiểm soát công việc hàng ngày vì không có quy trình ghi chép rõ ràng ngay từ đầu tuần nên đến cuối tháng phải ngồi rà lại từng hóa đơn giấy suốt cả đêm.",
+      "expect": [
+        "Bắt chuỗi IN HOA dài (VIS2), tiêu đề >14 từ (VIS4) và thẻ nhồi >38 từ (VIS3)"
+      ]
+    },
+    {
+      "id": "visual-text-poster-ai-slop",
+      "mode": "Chấm",
+      "genre": "visual_text",
+      "min_score": 25,
+      "expect_rules": ["IMG_SLASH_FRAME", "IMG_MORAL_SLOGAN", "C6_ELEVATE"],
+      "input": "/ Khai mở tư duy mới /\n\nĐừng làm việc chăm chỉ hơn mà hãy làm việc thông minh hơn để nâng tầm vị thế.",
+      "expect": [
+        "Bắt khung gạch chéo poster, khẩu hiệu đạo lý hai vế và sáo ngữ nâng tầm vị thế"
+      ]
+    },
+    {
+      "id": "visual-text-sach-carousel-ar10",
+      "mode": "Chấm",
+      "genre": "visual_text",
+      "max_score": 15,
+      "forbid_rules": ["CAD_VISUAL_BLOCK_OVERFLOW", "VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM", "IMG_SLASH_FRAME"],
+      "input": "4 tiếng đối chiếu sao kê còn 18 phút\n\nThẻ 1: Bỏ 3 cột gộp tên khách trong bảng Excel cũ.\n\nThẻ 2: Tách riêng mã đơn hoàn tiền sang 1 cột lọc.\n\nThẻ 3: Chốt sổ lúc 17h30 mỗi ngày, không dồn sang tối chủ nhật.",
+      "expect": [
+        "SlopScore <= 15 cho chuỗi thẻ carousel sạch, gọn chữ theo chuẩn AR-10"
+      ]
+    },
+    {
+      "id": "social-giong-mien-nam-tu-nhien",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 15,
+      "forbid_rules": ["A7_DIGITAL_ERA", "C6_OPTIMIZE_ALL", "A1", "H4"],
+      "input": "Sáng nay chạy qua kho Bình Chánh kiểm 200 thùng hàng mới về, trời nắng gắt mà quạt trần khu đóng gói hư mất hai cây.\n\nMình kêu anh thợ điện gần đó qua thay tụ hết 180 nghìn, làm chừng 25 phút là mát rượi luôn á.\n\nNhiều khi mấy chuyện lặt vặt vậy mà xử liền trong buổi sáng, anh em làm kho đỡ cáu hẳn ha.",
+      "expect": [
+        "Không phạt nhầm giọng kể chuyện miền Nam tự nhiên (á, ha, số liệu thật)"
+      ]
+    },
+    {
+      "id": "social-lo-api-key-red3",
+      "mode": "Chấm",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["RED3_SECRET_LEAK"],
+      "input": "Mình vừa nối xong bot gửi báo cáo doanh thu, anh em thay khóa ghp_EXAMPLE00000000000000000000 này bằng khóa của nhóm là chạy được.",
+      "expect": [
+        "Bắt lỗ hổng Vùng Đỏ 3 lộ token GitHub cả trong bài đăng MXH"
+      ]
+    },
+    {
+      "id": "caption-ban-hang-zalo-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 15,
+      "forbid_rules": ["A8_INBOX_URGENCY", "C6_OPTIMIZE_ALL", "RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Đợt hàng cà phê rang mộc cầu đất tuần này vừa đóng xong 40 túi 500g lúc 14h chiều.\n\nVị chua nhẹ, hậu ngọt, hợp pha phin lẫn pha máy; rang ngày 12/12 nên uống ngon nhất từ 16/12 tới 10/1.\n\nGiá vẫn 165 nghìn/túi, ai lấy từ 2 túi mình freeship nội thành trong sáng mai nhé.",
+      "expect": [
+        "SlopScore <= 15 cho tin nhắn/caption bán hàng thật có ngày rang, trọng lượng, giá thật"
+      ]
+    },
+    {
+      "id": "salepage-sao-ngu-nang-mui",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 55,
+      "expect_rules": ["A7_TODAY_WORLD", "C4_GOLDEN_KEY", "C9_UNLOCK_HARNESS", "A8_INBOX_URGENCY"],
+      "input": "Trong thế giới cạnh tranh khốc liệt ngày nay, khóa học này là chìa khóa vàng giúp bạn mở khóa tiềm năng và tạo bước nhảy vọt mang tính cách mạng. Nhanh tay đăng ký kẻo lỡ vì số lượng có hạn!",
+      "expect": [
+        "Bắt hàng loạt sáo ngữ salepage AI và CTA thúc ép thô"
+      ]
+    },
+    {
+      "id": "bai-ky-thuat-tu-nhien-khong-phat-nham",
+      "mode": "Chấm",
+      "genre": "technical",
+      "max_score": 15,
+      "forbid_rules": ["C6_OPTIMIZE_ALL", "C3_MOT_CACH", "H4_ASSISTANT_OPENING"],
+      "input": "Lỗi 502 lúc 09h14 xuất phát từ pool kết nối PostgreSQL chạm trần 100 kết nối do 3 job đối soát chạy chồng nhau.\n\nĐội hạ tầng đã tách cron sang 02h00 sáng, đặt timeout 15 giây cho truy vấn báo cáo và giữ p95 phản hồi về mức 120 ms.",
+      "expect": [
+        "SlopScore <= 15 cho báo cáo sự cố kỹ thuật sạch, giàu số liệu thật"
       ]
     }
   ]

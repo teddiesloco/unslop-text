@@ -1,4 +1,4 @@
-"""Cổng kiểm định toàn vẹn gói & Zero-Leak (cấm tên nội bộ, tên bên thứ ba, đường dẫn máy và chữ CJK/Cyrillic)."""
+"""Cổng kiểm định toàn vẹn gói, Plugin Manifests & Zero-Leak (cấm tên bên thứ ba, dự án nội bộ, đường dẫn máy và chữ CJK/Cyrillic)."""
 from __future__ import annotations
 
 import hashlib
@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# Hash SHA-256 rút gọn (16 hex) của các tên riêng / thương hiệu ngoài / nhãn nội bộ cấm lọt vào bản public
+# Hash SHA-256 rút gọn (16 hex) của các tên cá nhân bên thứ ba / tài khoản ngoài / dự án khách hàng nội bộ cấm lọt vào bản public
 BLOCKED_TOKEN_HASHES = [
     "027c35cfa06ba149",
     "0bbeaa5b170b8714",
@@ -20,7 +20,6 @@ BLOCKED_TOKEN_HASHES = [
     "17b5716e58012954",
     "18f747e944ebc87a",
     "1d6287715ae32c24",
-    "1fdff9f4ffa3e754",
     "29cf64f73a654bec",
     "3d34b90b898105df",
     "40c6871f6077d4a9",
@@ -35,7 +34,6 @@ BLOCKED_TOKEN_HASHES = [
     "7d3c7baf1b119562",
     "81b55ad0847e72cb",
     "8cfde6efdfc4ed5a",
-    "8de85d6d6394dce9",
     "93df9a3498f52fc7",
     "96f554421c5ede59",
     "a320a59e4317161e",
@@ -140,6 +138,25 @@ class TestSanitizeAndIntegrity(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
         self.assertIn("full:", proc.stdout)
+
+    def test_branding_license_and_plugin_manifests_consistent(self) -> None:
+        expected_version = "5.1.0"
+        for req_file in ("LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml"):
+            p = ROOT / req_file
+            self.assertTrue(p.exists(), msg=f"Thiếu tệp branding/license: {req_file}")
+            txt = p.read_text(encoding="utf-8")
+            self.assertIn("Teddy100x", txt)
+            self.assertIn("MIT", txt)
+
+        for manifest in (
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            ".codex-plugin/plugin.json",
+            "gemini-extension.json",
+        ):
+            data = json.loads((ROOT / manifest).read_text(encoding="utf-8"))
+            ver = data.get("version") or data.get("metadata", {}).get("version")
+            self.assertEqual(ver, expected_version, msg=f"Lệch phiên bản ở {manifest}")
 
 
 if __name__ == "__main__":

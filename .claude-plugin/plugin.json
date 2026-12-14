@@ -1,8 +1,24 @@
 {
   "name": "unslop-text",
-  "version": "5.0.0",
-  "description": "Zero-dependency Vietnamese & English anti-slop prose engine, 7-dimension SlopScore linter, 82 voices, 8 writing/spacing archetypes, 5 publish gates, and 10-tool MCP stdio server.",
+  "version": "5.1.0",
+  "description": "Zero-dependency Vietnamese & English anti-slop engine for text, video scripts, captions, visual/carousel copy, fanpages & salepages: 7-dim SlopScore, 9 genres, 82 voices, 10 archetypes (AR-01..10), 5 publish gates, anonymous corpus learner & 13-tool MCP server.",
+  "author": {
+    "name": "Teddy100x / AgentSea Labs",
+    "url": "https://github.com/teddiesloco"
+  },
+  "homepage": "https://github.com/teddiesloco/unslop-text",
+  "repository": "https://github.com/teddiesloco/unslop-text",
   "license": "MIT",
+  "keywords": [
+    "unslop-text",
+    "anti-slop",
+    "vietnamese",
+    "copywriting",
+    "video-script",
+    "caption",
+    "salepage",
+    "mcp-server"
+  ],
   "skills": ["."],
   "mcpServers": "./.mcp.json"
 }

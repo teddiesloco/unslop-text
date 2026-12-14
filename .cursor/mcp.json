@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "unslop-text": {
+      "command": "python3",
+      "args": [
+        "./scripts/unslop_mcp.py"
+      ]
+    }
+  }
+}

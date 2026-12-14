@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.0.0",
-  "description": "8 Archetype văn phong, spacing, bố cục, hình ảnh và diễn biến viral chưng cất định lượng trên 549 bài mẫu dài hạn (75–80 bài/nhóm) + đối chiếu chuẩn quốc tế (hoàn toàn ẩn danh, 0 tên cá nhân hay bên thứ ba).",
+  "schema_version": "5.1.0",
+  "description": "10 Archetype văn phong, spacing, bố cục, hình ảnh, kịch bản nói và chữ trên ảnh (AR-01..AR-10) chưng cất định lượng ẩn danh từ bài mẫu thực tế + đối chiếu chuẩn quốc tế (0 tên cá nhân bên thứ ba).",
   "archetypes": [
     {
       "id": "AR-01",
@@ -161,6 +161,46 @@
       "visual_language": "Sơ đồ quy trình 1 trang gọn, ma trận 2×2 đơn sắc dễ lưu về hoặc ảnh kết quả cộng đồng thật.",
       "hook_pattern": "Nhận định dứt khoát 6–12 từ không rào đón, hoặc bày công khai trọn bản đồ 1 cơ hội ngách.",
       "psychology_insight": "Hào phóng bản đồ tư duy (generosity bias): tặng miễn phí toàn bộ khung suy nghĩ để tích tụ mật độ niềm tin trước khi bán khâu thực thi."
+    },
+    {
+      "id": "AR-09",
+      "name": "Kịch bản Video nói tự nhiên — Reels / Shorts / Voiceover 30–90 giây",
+      "use_cases": ["Kịch bản Reels/TikTok/Shorts", "Voiceover kể chuyện kinh doanh", "Video chia sẻ góc nhìn trực diện", "VSL mở màn"],
+      "metrics_target": {
+        "median_words": [70, 260],
+        "viral_sweet_spot_words": [95, 195],
+        "avg_para_words": [12, 28],
+        "avg_sentence_words": [8, 17],
+        "cv_min": 0.30,
+        "block_sd_min": 5.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Mỗi đoạn là 1 nhịp thở / 1 cảnh quay (12–25 từ, tương đương 5–9 giây nói ở tốc độ ~155 từ/phút). Không có câu dài quá 28 từ; 0 liên từ văn viết ('tuy nhiên', 'do đó', 'bên cạnh đó', 'hơn nữa'). Dùng dấu ngắt nhịp nói tự nhiên như ngoài đời.",
+      "visual_language": "Cảnh mở đầu phải quay được hành động thật hoặc đối chứng màn hình thật trong 1,5 giây đầu; phụ đề tối đa 4–6 từ/nhịp, không che mặt người nói.",
+      "hook_pattern": "Vào thẳng cú bẻ niềm tin, kết quả đối chứng hoặc cảnh có chuyện xảy ra ngay câu đầu tiên (≤ 10 từ), bỏ tuyệt đối 'Xin chào các bạn...'.",
+      "psychology_insight": "Người xem video ngắn quyết định dừng hay lướt trong 1,5 giây dựa trên cảm giác 'người này đang nói thật với mình', không phải đang đọc kịch bản quảng cáo."
+    },
+    {
+      "id": "AR-10",
+      "name": "Nội dung chữ trên Ảnh, Carousel & Static Card tối giản",
+      "use_cases": ["Chuỗi thẻ Carousel Facebook/Instagram", "Static card chia sẻ 1 ý đắt", "Infographic so sánh", "Chữ thumbnail video"],
+      "metrics_target": {
+        "median_words": [15, 220],
+        "viral_sweet_spot_words": [30, 140],
+        "avg_para_words": [6, 26],
+        "avg_sentence_words": [5, 14],
+        "cv_min": 0.18,
+        "block_sd_min": 3.0,
+        "double_newline_spacing": true,
+        "emoji_max": 1,
+        "ends_with_question": false
+      },
+      "spacing_and_layout": "Mỗi khối cách dòng trống tương ứng 1 thẻ/slide: tiêu đề ≤ 8–10 từ, phần thân ≤ 25–35 từ/thẻ. Đảm bảo >65% khoảng trắng trên khung ảnh, tuyệt đối không viết hoa toàn bộ cả đoạn dài hay đóng khung '/ ... /'.",
+      "visual_language": "Nền sạch (giấy sáng hoặc tối tương phản cao), tối đa 1 màu nhấn, sơ đồ 2 cột hoặc ảnh chụp thật có highlight 1 chi tiết; cấm ảnh AI bóng nhựa đè chữ khẩu hiệu.",
+      "hook_pattern": "Thẻ 1 chỉ đặt đúng 1 cú đánh thức 4–10 từ khiến người xem phải bấm sang thẻ 2, không giải thích dài dòng ngay trang bìa.",
+      "psychology_insight": "Mắt người lướt feed xử lý ảnh nhanh hơn chữ: chữ trên ảnh càng ít, sắc và cụ thể thì tỷ lệ lưu bài và gửi cho đồng nghiệp càng cao."
     }
   ]
 }

@@ -174,7 +174,107 @@ class TestUnslopCore(unittest.TestCase):
         res = core.match_archetype(ar03_sample, target_id="AR-03")
         self.assertEqual(res["selected"]["id"], "AR-03")
         self.assertGreaterEqual(res["selected"]["fit_score"], 75)
-        self.assertEqual(len(res["ranking"]), 8)
+        self.assertEqual(len(res["ranking"]), 10)
+
+    def test_script_and_visual_text_genres(self) -> None:
+        bad_script = (
+            "Xin chào các bạn đã quay trở lại với kênh của mình! Trong video hôm nay mình sẽ chia sẻ mẹo hay. "
+            "Tuy nhiên nhiều người hay quên lịch họp buổi sáng vì phải kiểm tra quá nhiều bảng tính chồng chéo nhau mỗi ngày mà không có công cụ nhắc việc tự động trên điện thoại cá nhân. "
+            "Đừng quên nhấn like, share và subscribe kênh của mình nhé!"
+        )
+        rep_bad = core.analyze_text(bad_script, genre="script")
+        ids = {f["rule_id"] for f in rep_bad["findings"]}
+        self.assertTrue({"SCR_OPEN_CLICHE", "SCR_WRITTEN_CONNECTORS", "SCR_OUTRO_CLICHE", "CAD_SPOKEN_UNBREATHABLE"}.issubset(ids))
+        self.assertGreater(rep_bad["metrics"]["estimated_spoken_seconds"], 0)
+
+        good_script = (
+            "Mình vừa đốt 18 triệu trong 4 ngày vì sai đúng 1 dòng tiêu đề.\n\n"
+            "Lúc đầu mình cứ nghĩ do nhóm khách chưa chuẩn. Đổi 3 tệp mà giá tin vẫn 140 nghìn.\n\n"
+            "Tới tối thứ Năm mở ảnh bìa mới thấy chữ nhỏ xíu trên điện thoại. Cắt còn 6 chữ, sáng sau giá tụt xuống 34 nghìn."
+        )
+        g_script = core.run_publish_gate(good_script, genre="script", target_archetype="AR-09")
+        self.assertTrue(g_script["passed"], msg=json.dumps(g_script["gates"], ensure_ascii=False))
+        self.assertEqual(g_script["archetype_match"]["selected"]["id"], "AR-09")
+
+        bad_vis = (
+            "BẢY BÍ QUYẾT GIÚP BẠN BÁN HÀNG TỐT HƠN MỖI NGÀY KHÔNG BAO GIỜ MẤT KHÁCH\n\n"
+            "/ Tư duy đột phá /\n\n"
+            "Rất nhiều chủ xưởng nhỏ liên tục gặp cảnh cuối tháng mới cộng dồn doanh thu trên năm cuốn sổ giấy khác nhau nên không biết đơn nào lời đơn nào lỗ khiến tiền mặt lúc nào cũng căng thẳng kéo dài."
+        )
+        rep_vis = core.analyze_text(bad_vis, genre="visual_text")
+        v_ids = {f["rule_id"] for f in rep_vis["findings"]}
+        self.assertTrue({"VIS_ALL_CAPS_SCREAM", "VIS_HEADLINE_TOO_LONG", "CAD_VISUAL_BLOCK_OVERFLOW", "IMG_SLASH_FRAME"}.issubset(v_ids))
+
+        good_vis = "4 tiếng đối chiếu sao kê còn 18 phút\n\nThẻ 1: Bỏ 3 cột trùng trong bảng Excel cũ.\n\nThẻ 2: Chốt sổ lúc 17h30 mỗi ngày."
+        g_vis = core.run_publish_gate(good_vis, genre="visual_text", target_archetype="AR-10")
+        self.assertTrue(g_vis["passed"], msg=json.dumps(g_vis["gates"], ensure_ascii=False))
+
+    def test_compare_before_after_and_fact_preservation(self) -> None:
+        before = (
+            "Trong kỷ nguyên số, giải pháp toàn diện này là chìa khóa vàng giúp nhóm 12 người "
+            "giảm thời gian kiểm kho từ 4 tiếng xuống 25 phút ngày 12/12."
+        )
+        after_safe = (
+            "Nhóm 12 người vừa rút thời gian kiểm kho từ 4 tiếng xuống 25 phút trong đợt rà soát ngày 12/12.\n\n"
+            "Họ bỏ 2 bước nhập tay trùng lặp trên bảng tính cũ."
+        )
+        cmp_ok = core.compare_before_after(before, after_safe, genre="social")
+        self.assertEqual(cmp_ok["verdict"], "IMPROVED")
+        self.assertTrue(cmp_ok["fact_preservation"]["safe"])
+        self.assertLess(cmp_ok["slop_after"], cmp_ok["slop_before"])
+
+        after_drift = (
+            "Nhóm 12 người vừa rút thời gian kiểm kho xuống 5 phút và tăng doanh thu 300% ngày 12/12."
+        )
+        cmp_drift = core.compare_before_after(before, after_drift, genre="social")
+        self.assertEqual(cmp_drift["verdict"], "FACT_DRIFT_WARNING")
+        self.assertFalse(cmp_drift["fact_preservation"]["safe"])
+        self.assertIn("300%", cmp_drift["fact_preservation"]["added_ungrounded_numbers"])
+        self.assertIn("4 tiếng", cmp_drift["fact_preservation"]["dropped_facts"])
+
+    def test_learn_from_corpus_anonymizes_and_splits_top_vs_bottom(self) -> None:
+        records = []
+        for i in range(1, 9):
+            is_top = i <= 2
+            text = (
+                f"\"Đừng vội mua phần mềm đắt tiền.\"\n\n"
+                f"Sáng nay lúc 7h{10+i} mình tự đo lại {i*10} đơn hàng, cắt 2 bước thừa nên gọn hơn 30 phút mỗi ngày.\n\n"
+                f"Chi tiết xem ở https://example.com/post/{i} hoặc liên hệ @demo_handle test{i}@example.com 0912345678 nhé."
+            )
+            records.append({
+                "text": text,
+                "reactions": 1200 if is_top else 40,
+                "comments": 180 if is_top else 5,
+                "shares": 320 if is_top else 2,
+                "has_image": is_top,
+                "created_at": f"2026-10-{i:02d}",
+            })
+        # Thêm 1 mẫu AI slop nặng phải bị lọc bỏ
+        records.append({
+            "text": "Chắc chắn rồi! Trong kỷ nguyên số phát triển như vũ bão, giải pháp toàn diện không chỉ mở khóa tiềm năng mà còn mang lại trải nghiệm liền mạch và bước nhảy vọt mang tính cách mạng! Hãy bắt đầu hành trình ngay hôm nay để vươn tới thành công rực rỡ!",
+            "reactions": 500,
+        })
+        learned = core.learn_from_corpus(records, name="test-style", archetype_id="AR-99", max_sample_slop=45)
+        self.assertEqual(learned["corpus_summary"]["kept_clean"], 8)
+        self.assertEqual(learned["corpus_summary"]["skipped_high_slop"], 1)
+        self.assertGreaterEqual(learned["privacy"]["pii_tokens_redacted"], 32)
+        self.assertEqual(learned["privacy"]["raw_quotes_stored"], 0)
+        self.assertIsNotNone(learned["top_vs_bottom"])
+        self.assertGreater(learned["top_vs_bottom"]["engagement_multiplier"], 5.0)
+        self.assertIsNotNone(learned["longitudinal"])
+        self.assertEqual(learned["archetype_candidate"]["id"], "AR-99")
+        serialized = json.dumps(learned, ensure_ascii=False)
+        self.assertNotIn("example.com", serialized)
+        self.assertNotIn("@demo_handle", serialized)
+        self.assertNotIn("0912345678", serialized)
+
+    def test_benchmark_metrics_perfect_separation(self) -> None:
+        bm = core.run_benchmark()
+        self.assertTrue(bm["passed"], msg=json.dumps(bm, ensure_ascii=False))
+        self.assertEqual(bm["confusion_matrix"]["fp"], 0)
+        self.assertEqual(bm["confusion_matrix"]["fn"], 0)
+        self.assertEqual(bm["f1"], 1.0)
+        self.assertGreaterEqual(len(bm["by_genre"]), 9)
 
 
 if __name__ == "__main__":

@@ -35,7 +35,14 @@ class TestCLIAndClean(unittest.TestCase):
         self.assertEqual(r_eval.returncode, 0, msg=r_eval.stdout + r_eval.stderr)
         ev = json.loads(r_eval.stdout)
         self.assertEqual(ev["passed"], ev["total"])
-        self.assertGreaterEqual(ev["total"], 30)
+        self.assertGreaterEqual(ev["total"], 44)
+        self.assertEqual(r_eval.stderr.strip(), "", msg="JSON mode phải không in dòng nhắc thả sao vào stderr")
+
+        r_bm = run_py(CLI, ["benchmark", "--json"])
+        self.assertEqual(r_bm.returncode, 0, msg=r_bm.stdout + r_bm.stderr)
+        bm = json.loads(r_bm.stdout)
+        self.assertTrue(bm["passed"])
+        self.assertEqual(bm["f1"], 1.0)
 
     def test_lint_demo_json_sarif_and_stdin(self) -> None:
         r_demo = run_py(CLI, ["lint", "--demo", "--format", "json"])
@@ -80,7 +87,7 @@ class TestCLIAndClean(unittest.TestCase):
 
         r_alist = run_py(CLI, ["archetype", "list", "--json"])
         self.assertEqual(r_alist.returncode, 0)
-        self.assertEqual(len(json.loads(r_alist.stdout)), 8)
+        self.assertEqual(len(json.loads(r_alist.stdout)), 10)
 
         r_amatch = run_py(CLI, ["archetype", "match", "-", "--target-id", "AR-01", "--json"], stdin_text="\"Cloudflare $5/tháng.\"\n\nTới lúc nhận bill $730 vì quên 1 cái index.")
         self.assertEqual(r_amatch.returncode, 0)
@@ -112,6 +119,44 @@ class TestCLIAndClean(unittest.TestCase):
             self.assertEqual(r_ext.returncode, 0)
             self.assertTrue(out_fp.exists())
             self.assertEqual(json.loads(out_fp.read_text(encoding="utf-8"))["name"], "test-v")
+
+    def test_compare_learn_gate_markdown_and_star_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            b_file = tdir / "before.md"
+            a_file = tdir / "after.md"
+            b_file.write_text("Trong kỷ nguyên số, giải pháp toàn diện giảm lỗi từ 12% xuống 3% trong 2 tuần.", encoding="utf-8")
+            a_file.write_text("Nhóm vận hành vừa giảm lỗi từ 12% xuống 3% trong 2 tuần nhờ bỏ 1 bước nhập tay.", encoding="utf-8")
+            r_cmp = run_py(CLI, ["compare", str(b_file), str(a_file), "--genre", "social", "--format", "json"])
+            self.assertEqual(r_cmp.returncode, 0, msg=r_cmp.stdout + r_cmp.stderr)
+            self.assertEqual(json.loads(r_cmp.stdout)["verdict"], "IMPROVED")
+
+            r_gmd = run_py(CLI, ["gate", str(a_file), "--genre", "social", "--archetype", "AR-01", "--format", "markdown", "--no-star-prompt"])
+            self.assertEqual(r_gmd.returncode, 0, msg=r_gmd.stdout)
+            self.assertIn("5 Cổng Xuất Bản", r_gmd.stdout)
+            self.assertIn("Teddy100x / AgentSea Labs", r_gmd.stdout)
+
+            corpus = tdir / "posts.jsonl"
+            lines = [
+                json.dumps({
+                    "text": f"Sáng nay lúc 7h{10+i} mình dọn xong {i*5} đơn hàng và cắt được 20 phút nhập tay đấy.",
+                    "reactions": 300 if i < 2 else 30,
+                    "shares": 40 if i < 2 else 2,
+                }, ensure_ascii=False)
+                for i in range(8)
+            ]
+            corpus.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            out_v = tdir / "learned-voice.json"
+            out_a = tdir / "learned-ar.json"
+            r_learn = run_py(CLI, ["learn", str(corpus), "--name", "cli-test", "--out-voice", str(out_v), "--out-archetype", str(out_a), "--json"])
+            self.assertEqual(r_learn.returncode, 0, msg=r_learn.stdout + r_learn.stderr)
+            self.assertTrue(out_v.exists() and out_a.exists())
+
+            r_star = run_py(CLI, ["star", "--status", "--json"])
+            self.assertEqual(r_star.returncode, 0)
+            st = json.loads(r_star.stdout)
+            self.assertEqual(st["repo"], "teddiesloco/unslop-text")
+            self.assertEqual(st["license"], "MIT")
 
 
 if __name__ == "__main__":

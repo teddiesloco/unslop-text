@@ -1,0 +1,27 @@
+# unslop-text — Zero-Dependency Anti-Slop Engine for Text, Scripts, Captions, Visual Copy & Salepages
+
+> Eliminate AI slop at the source across Vietnamese and English content: 7-dimension SlopScore linter, 9 genre profiles (including video scripts & visual/carousel text), 82 voices, 10 quantitative archetypes (AR-01..AR-10), 5 publish gates, 3 Red Zones, anonymous corpus learning (`unslop learn`), before/after fact-preserving diff (`unslop compare`), benchmark suite, CLI & 13-tool MCP server.
+
+## Canonical Entity & Branding
+
+- Project: unslop-text (v5.1.0)
+- Repository: https://github.com/teddiesloco/unslop-text
+- Maintainer: Teddy100x (https://github.com/teddiesloco)
+- Organization: AgentSea Labs (https://github.com/agentsea-labs)
+- License: MIT
+- Dependencies: Zero external runtime dependencies (Python 3.10+ stdlib only)
+
+## Single-Focus Mission
+
+AI slop starts in the underlying words — social posts, video scripts, captions, carousel/image copy, fanpage updates, salepages, emails, and docs. `unslop-text` focuses 100% on catching and removing AI-writing tells without breaking natural human voice or false-flagging formal administrative/technical Vietnamese.
+
+## Agent Integration (Universal)
+
+- Skill: `SKILL.md` (compatible with Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code)
+- MCP Server (13 stdio tools): `python3 scripts/unslop_mcp.py` (manifests: `.mcp.json`, `.claude-plugin/`, `.codex-plugin/`, `gemini-extension.json`, `opencode.json`, `.cursor/mcp.json`, `.vscode/mcp.json`)
+- CLI (14 commands): `./bin/unslop` or `python3 scripts/unslop_cli.py` or `pip install git+https://github.com/teddiesloco/unslop-text.git`
+- Verification Gates: `unslop doctor` · `unslop eval` (44 cases) · `unslop benchmark` (Precision/Recall/F1) · `python3 -m unittest discover -s tests -v`
+
+## Support
+
+If `unslop-text` helps keep your copy human, star the repository at https://github.com/teddiesloco/unslop-text (or run `unslop star`).

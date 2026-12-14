@@ -1,37 +1,47 @@
-# Hướng dẫn cài đặt `unslop-text` cho mọi công cụ AI & CI
+# Hướng dẫn cài đặt `unslop-text` cho mọi Agent Coding & CI (v5.1.0)
 
-`unslop-text` chạy **100% offline bằng thư viện chuẩn Python 3.10+** (không cần `pip install`, không cần API key).
+`unslop-text` (MIT · **Teddy100x / AgentSea Labs**) chạy **100% offline bằng thư viện chuẩn Python 3.10+** — không cần API key, không cần cài thư viện ngoài.
 
-## 1. Cài tự động 1 lệnh cho 6 AI Host
+## 1. Cài tự động 1 lệnh cho 7 AI Coding Agent + lệnh CLI toàn cục
 
 ```bash
 # Xem trước kế hoạch cài (không ghi đĩa)
-python3 scripts/install_hosts.py --host all --dry-run
+python3 scripts/install_hosts.py --host all --install-bin --dry-run
 
-# Cài từng host cụ thể
-python3 scripts/install_hosts.py --host claude
-python3 scripts/install_hosts.py --host antigravity
-python3 scripts/install_hosts.py --host codex
+# Cài từng nền tảng (Skill + MCP + ~/.local/bin/unslop)
+python3 scripts/install_hosts.py --host antigravity --install-bin
+python3 scripts/install_hosts.py --host claude --install-bin
+python3 scripts/install_hosts.py --host codex --install-bin
 python3 scripts/install_hosts.py --host cursor
 python3 scripts/install_hosts.py --host opencode
 python3 scripts/install_hosts.py --host vscode
+python3 scripts/install_hosts.py --host windsurf
+
+# Hoặc cài editable qua pip để có sẵn lệnh `unslop` và `unslop-mcp`
+pip install -e .
 ```
 
-## 2. Cấu hình thủ công theo từng nền tảng
+## 2. Manifest đóng gói sẵn theo từng nền tảng
 
-| Nền tảng | Cách dùng |
-|---|---|
-| **Claude Code** | Cài plugin từ gốc repo (`.claude-plugin/plugin.json` + `.mcp.json`) hoặc symlink thư mục repo vào `~/.claude/skills/unslop-text`. |
-| **Antigravity (`agy`)** | Dùng `gemini-extension.json` hoặc symlink thư mục repo vào `~/.gemini/skills/unslop-text` và `~/.agents/skills/unslop-text`. |
-| **Codex** | Symlink thư mục repo vào `~/.codex/skills/unslop-text`. |
-| **Cursor / VS Code / OpenCode** | Thêm máy chủ MCP `python3 <repo>/scripts/unslop_mcp.py` vào file cấu hình MCP tương ứng. |
-| **Chatbot một tệp (ChatGPT, Claude web, Gemini web, Perplexity)** | Tải lên `dist/unslop-text-skill.zip`, hoặc dán `UNSLOP-TEXT-full.md` (bản đầy đủ) / `dist/unslop-text-compact.md` (bản gọn). |
-| **GitHub Actions / Pre-commit CI** | Chạy `python3 scripts/unslop_cli.py lint ./docs --fail-above 35 --format sarif`. |
+| Nền tảng | Tệp cấu hình sẵn trong repo | Cách kích hoạt |
+|---|---|---|
+| **Claude Code** | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json` | Cài plugin từ gốc repo hoặc chạy `install_hosts.py --host claude` |
+| **Google Antigravity (`agy`)** | `gemini-extension.json`, `SKILL.md` | Chạy `install_hosts.py --host antigravity` (tự link skill + cấu hình MCP cho cả `antigravity` và `antigravity-cli`) |
+| **OpenAI Codex** | `.codex-plugin/plugin.json`, `SKILL.md` | Chạy `install_hosts.py --host codex` |
+| **Cursor** | `.cursor/mcp.json`, `.cursor/rules/unslop-text.mdc` | Chạy `install_hosts.py --host cursor` |
+| **OpenCode** | `opencode.json` | Chạy `install_hosts.py --host opencode` |
+| **VS Code / GitHub Copilot** | `.vscode/mcp.json` | Chạy `install_hosts.py --host vscode` |
+| **Windsurf** | `scripts/install_hosts.py --host windsurf` | Gắn MCP vào `~/.codeium/windsurf/mcp_config.json` |
+| **Chatbot một tệp (ChatGPT, Claude web, Gemini web)** | `dist/unslop-text-skill.zip`, `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md` | Tải ZIP hoặc dán bản gọn vào Project Knowledge |
+| **GitHub Actions / Pre-commit CI** | `.github/workflows/ci.yml` | Chạy `unslop lint ./docs --fail-above 30 --format sarif` |
 
-## 3. Tự kiểm tra sau khi cài
+## 3. Tự kiểm tra cổng chất lượng sau khi cài
 
 ```bash
-python3 scripts/unslop_cli.py doctor
-python3 scripts/unslop_cli.py eval
-python3 scripts/unslop_cli.py lint --demo
+unslop doctor
+unslop eval
+unslop benchmark
+unslop lint --demo
 ```
+
+> ⭐ Thấy hữu ích? Ủng hộ repo nguồn mở tại `https://github.com/teddiesloco/unslop-text` hoặc chạy `unslop star`.

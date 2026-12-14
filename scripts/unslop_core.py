@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, cổng xuất bản 5 bước,
-dọn rác kỹ thuật an toàn và trích xuất hồ sơ giọng cho unslop-text v5.0.0.
+unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 9 hồ sơ thể loại, cổng xuất bản 5 bước,
+dọn rác kỹ thuật an toàn, học corpus ẩn danh (50–100+ bài), đối chiếu trước/sau bảo toàn
+dữ kiện và benchmark cho unslop-text v5.1.0 (Teddy100x / AgentSea Labs).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
 from __future__ import annotations
 
+import csv
 import html as html_lib
 import json
 import math
@@ -20,7 +22,10 @@ import zlib
 from collections import Counter
 from typing import Any
 
-VERSION = "5.0.0"
+VERSION = "5.1.0"
+BRAND_NAME = "Teddy100x / AgentSea Labs"
+REPO_SLUG = "teddiesloco/unslop-text"
+REPO_URL = "https://github.com/teddiesloco/unslop-text"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RULES_PATH = ROOT / "rules" / "rules.json"
 ARCHETYPES_PATH = ROOT / "rules" / "archetypes.json"
@@ -350,7 +355,8 @@ def _match_regex_rules(
             # EN_SLOP_WORDS vẫn bắt trong văn Việt vì lang='any'
             continue
         try:
-            rx = re.compile(rule["pattern"], re.IGNORECASE | re.UNICODE)
+            flags = re.UNICODE if rule.get("case_sensitive") else (re.IGNORECASE | re.UNICODE)
+            rx = re.compile(rule["pattern"], flags)
         except re.error:
             continue
         for m in rx.finditer(text):
@@ -526,6 +532,66 @@ def _analyze_cadence(
                 "suggestion": f"Tách thành 2 đoạn ngắn ≤ {max_w} từ theo nhịp ngắt ý.",
             })
 
+    # 6. Kiểm tra nhịp thở văn nói cho kịch bản video (check_spoken_flow)
+    unbreathable_count = 0
+    if genre_cfg.get("check_spoken_flow"):
+        max_spoken = int(genre_cfg.get("max_words_per_sentence_spoken", 28))
+        long_spoken = [s for s in sentences if s["word_count"] > max_spoken]
+        unbreathable_count = len(long_spoken)
+        for ls in long_spoken[:4]:
+            findings.append({
+                "rule_id": "CAD_SPOKEN_UNBREATHABLE",
+                "code": "SCR4",
+                "dimension": "cadence",
+                "severity": "warn",
+                "weight": 6,
+                "label": f"Câu thoại dài {ls['word_count']} từ (> {max_spoken} từ, đọc thành tiếng dễ hụt hơi)",
+                "snippet": ls["text"][:90],
+                "line": ls["line"],
+                "col": 1,
+                "suggestion": f"Ngắt thành 2 nhịp nói ngắn ≤ {max_spoken} từ để đọc lên trôi tự nhiên như nói chuyện thật.",
+            })
+
+    # 7. Kiểm tra ngân sách chữ trên ảnh / carousel / static card (check_visual_budget)
+    visual_overflow_count = 0
+    if genre_cfg.get("check_visual_budget"):
+        max_vis_block = int(genre_cfg.get("max_words_per_visual_block", 38))
+        max_head = int(genre_cfg.get("max_headline_words", 14))
+        blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip() and not re.match(r"^[-=*_]{3,}$", b.strip())]
+        for bi, blk in enumerate(blocks, 1):
+            bw = len(WORD_RE.findall(blk))
+            if bw > max_vis_block:
+                visual_overflow_count += 1
+                pos = text.find(blk[:30])
+                ln = text.count("\n", 0, max(0, pos)) + 1
+                findings.append({
+                    "rule_id": "CAD_VISUAL_BLOCK_OVERFLOW",
+                    "code": "VIS3",
+                    "dimension": "cadence",
+                    "severity": "warn",
+                    "weight": 6,
+                    "label": f"Thẻ/slide {bi} nhồi {bw} từ (> {max_vis_block} từ, gây chật chữ trên ảnh)",
+                    "snippet": blk[:90].replace("\n", " "),
+                    "line": ln,
+                    "col": 1,
+                    "suggestion": f"Rút gọn thẻ xuống ≤ {max_vis_block} từ (tốt nhất 12–28 từ) hoặc tách sang thẻ kế tiếp.",
+                })
+        first_line = next((ln.strip().lstrip("#").strip() for ln in text.splitlines() if ln.strip()), "")
+        first_line_words = len(WORD_RE.findall(first_line))
+        if first_line_words > max_head:
+            findings.append({
+                "rule_id": "VIS_HEADLINE_TOO_LONG",
+                "code": "VIS4",
+                "dimension": "cadence",
+                "severity": "warn",
+                "weight": 5,
+                "label": f"Tiêu đề thẻ ảnh dài {first_line_words} từ (> {max_head} từ, mất lực dừng mắt)",
+                "snippet": first_line[:90],
+                "line": 1,
+                "col": 1,
+                "suggestion": f"Cắt tiêu đề ảnh xuống 4–10 từ (tối đa {max_head} từ) để đọc trọn trong 1 giây.",
+            })
+
     stats = {
         "sentence_count": len(lengths),
         "mean_sentence_words": round(mean_len, 2),
@@ -536,6 +602,8 @@ def _analyze_cadence(
         "max_min_ratio": round(ratio, 2),
         "paragraph_sd": round(para_sd, 2) if para_sd is not None else None,
         "long_paragraph_count": len(long_paras),
+        "unbreathable_sentence_count": unbreathable_count,
+        "visual_overflow_count": visual_overflow_count,
     }
     return findings, stats
 
@@ -929,9 +997,12 @@ def analyze_text(
     sev_order = {"error": 0, "warn": 1, "info": 2}
     findings.sort(key=lambda f: (sev_order.get(f["severity"], 9), f["line"], f["col"]))
 
+    wpm = 155.0 if lang == "vi" else 145.0
+    spoken_seconds = round((len(words) / wpm) * 60.0, 1) if words else 0.0
     metrics = {
         "total_words": len(words),
         "paragraph_count": len(paragraphs),
+        "estimated_spoken_seconds": spoken_seconds,
         **cad_stats,
         **red_stats,
         **fmt_stats,
@@ -968,11 +1039,12 @@ def run_publish_gate(
     rules_data: dict[str, Any] | None = None,
     user_config: dict[str, Any] | None = None,
     voice_profile: dict[str, Any] | None = None,
+    target_archetype: str | None = None,
 ) -> dict[str, Any]:
-    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ."""
+    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ (hỗ trợ đầy đủ social, sales, script, visual_text...)."""
     rules = rules_data or load_rules()
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
-    fail_threshold = 25 if genre in {"social", "sales"} else 35
+    fail_threshold = 25 if genre in {"social", "sales", "script", "visual_text"} else 35
     report = analyze_text(
         normalized,
         label=label,
@@ -989,7 +1061,8 @@ def run_publish_gate(
     # Cổng 1: Nguyên liệu thật (có số liệu/thời gian/trích dẫn và 0 placeholder H1)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     has_concrete = bool(NUMBER_UNIT_RE.search(normalized) or TIME_DATE_RE.search(normalized) or QUOTE_RE.search(normalized))
-    gate1_ok = (len(h1_hits) == 0) and (has_concrete or genre in {"administrative", "academic"})
+    short_visual_ok = (genre == "visual_text" and 4 <= report["metrics"].get("total_words", 0) <= 60)
+    gate1_ok = (len(h1_hits) == 0) and (has_concrete or short_visual_ok or genre in {"administrative", "academic"})
     gate1_reason = (
         "Đủ dữ kiện cụ thể và không còn chỗ trống [Tên...]."
         if gate1_ok
@@ -1005,12 +1078,25 @@ def run_publish_gate(
         else f"SlopScore {report['slop_score']}/100 (> {fail_threshold}) hoặc còn {len(slop_hard)} lỗi cứng."
     )
 
-    # Cổng 3: Mở bài 3 giây
-    hook_hits = [f for f in findings if f["rule_id"] == "GATE_WEAK_HOOK_3S"]
+    # Cổng 3: Mở bài 3 giây / Nhịp nói / Tiêu đề ảnh
+    hook_hits = [f for f in findings if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE"}]
+    vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
     first_line = paragraphs[0]["text"][:80] if paragraphs else ""
-    if genre in {"social", "sales"}:
+    if genre in {"social", "sales", "script"}:
         gate3_ok = bool(first_line) and not hook_hits and not HOOK_BAD_RE.search(first_line)
-        gate3_reason = f"Câu mở vào thẳng ý: {first_line!r}" if gate3_ok else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+        extra_spoken = f" (~{report['metrics'].get('estimated_spoken_seconds', 0)}s đọc)" if genre == "script" else ""
+        gate3_reason = (
+            f"Câu mở vào thẳng ý{extra_spoken}: {first_line!r}"
+            if gate3_ok
+            else f"Mở bài còn dọn họng/chào sáo: {first_line!r}"
+        )
+    elif genre == "visual_text":
+        gate3_ok = bool(first_line) and not vis_head_hits
+        gate3_reason = (
+            f"Tiêu đề thẻ ảnh gọn sắc: {first_line!r}"
+            if gate3_ok
+            else "; ".join(h["label"] for h in vis_head_hits)
+        )
     else:
         gate3_ok = True
         gate3_reason = f"Thể loại '{genre}' không áp hook 3 giây kiểu MXH."
@@ -1018,11 +1104,16 @@ def run_publish_gate(
     # Cổng 4: Kỹ thuật & Trình bày + Vùng Đỏ
     tech_issues = [
         f for f in findings
-        if f["rule_id"] in {"H6_THINK_TAG", "H6_FOREIGN_SCRIPT_LEAK", "H3_TOOL_CITATION", "H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "HTML_PURPLE_GRADIENT", "RED3_SECRET_LEAK", "RED1_UNVERIFIED_MONEY_CLAIM"}
+        if f["rule_id"] in {
+            "H6_THINK_TAG", "H6_FOREIGN_SCRIPT_LEAK", "H3_TOOL_CITATION",
+            "H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "HTML_PURPLE_GRADIENT",
+            "RED3_SECRET_LEAK", "RED1_UNVERIFIED_MONEY_CLAIM",
+            "CAD_VISUAL_BLOCK_OVERFLOW", "CAD_SPOKEN_UNBREATHABLE",
+        }
     ]
     gate4_ok = len(tech_issues) == 0
     gate4_reason = (
-        "Sạch rác kỹ thuật, sạch định dạng và không chạm cảnh báo Vùng Đỏ."
+        "Sạch rác kỹ thuật, đúng định dạng kênh và không chạm cảnh báo Vùng Đỏ."
         if gate4_ok
         else "; ".join(f"{t['code']}: {t['label']}" for t in tech_issues[:4])
     )
@@ -1032,22 +1123,26 @@ def run_publish_gate(
     gate5_ok = passed_count == 4
     verdict = "XUẤT BẢN (PASS 5/5)" if gate5_ok else f"SỬA TIẾP (ĐẠT {passed_count}/4 CỔNG TRƯỚC PHÁN QUYẾT)"
 
-    return {
+    out: dict[str, Any] = {
         "label": label,
         "genre": genre,
         "passed": gate5_ok,
         "verdict": verdict,
         "slop_score": report["slop_score"],
         "humanity_score": report["humanity_score"],
+        "estimated_spoken_seconds": report["metrics"].get("estimated_spoken_seconds", 0.0),
         "gates": [
             {"gate": 1, "name": "Nguyên liệu thật", "passed": gate1_ok, "detail": gate1_reason},
             {"gate": 2, "name": "Bộ lọc slop 7 chiều", "passed": gate2_ok, "detail": gate2_reason},
-            {"gate": 3, "name": "Mở bài 3 giây", "passed": gate3_ok, "detail": gate3_reason},
-            {"gate": 4, "name": "Kỹ thuật, thị giác & 3 Vùng Đỏ", "passed": gate4_ok, "detail": gate4_reason},
+            {"gate": 3, "name": "Mở bài 3 giây & Dừng mắt", "passed": gate3_ok, "detail": gate3_reason},
+            {"gate": 4, "name": "Kỹ thuật, định dạng kênh & 3 Vùng Đỏ", "passed": gate4_ok, "detail": gate4_reason},
             {"gate": 5, "name": "Phán quyết xuất bản", "passed": gate5_ok, "detail": verdict},
         ],
         "report": report,
     }
+    if target_archetype:
+        out["archetype_match"] = match_archetype(normalized, target_id=target_archetype)
+    return out
 
 
 def clean_safe_artifacts(text: str) -> tuple[str, list[str]]:
@@ -1272,6 +1367,33 @@ def format_report_markdown(report: dict[str, Any]) -> str:
             snip = f["snippet"].replace("|", "\\|")
             sug = f["suggestion"].replace("|", "\\|")
             lines.append(f"| L{f['line']}:{f['col']} | `{f['code']}` | `{f['severity']}` | {f['label']} (`{snip}`) | {sug} |")
+    lines.append("")
+    lines.append(f"_Kiểm định bởi [unslop-text v{VERSION}]({REPO_URL}) ({BRAND_NAME}) · ⭐ Thả sao nếu hữu ích._")
+    return "\n".join(lines)
+
+
+def format_gate_markdown(res: dict[str, Any]) -> str:
+    status = "PASS 5/5" if res["passed"] else "FAIL"
+    lines = [
+        f"## 5 Cổng Xuất Bản `unslop-text` — `{res['label']}` ({status})",
+        "",
+        f"- **Thể loại:** `{res['genre']}` · **SlopScore:** `{res['slop_score']}/100` · **HumanityScore:** `{res['humanity_score']}/100`",
+    ]
+    if res["genre"] == "script":
+        lines.append(f"- **Ước lượng thời lượng nói:** `~{res.get('estimated_spoken_seconds', 0)} giây`")
+    lines.extend(["", "| Cổng | Hạng mục | Kết quả | Chi tiết |", "|---:|---|---|---|"])
+    for g in res["gates"]:
+        mark = "✅ ĐẠT" if g["passed"] else "❌ TRƯỢT"
+        detail = str(g["detail"]).replace("|", "\\|")
+        lines.append(f"| {g['gate']} | {g['name']} | {mark} | {detail} |")
+    if "archetype_match" in res:
+        sel = res["archetype_match"]["selected"]
+        lines.append("")
+        lines.append(f"- **Khuôn đối chiếu (`{sel['id']}` — {sel['name']}):** độ khớp `{sel['fit_score']}/100`")
+        for gap in sel["gaps"]:
+            lines.append(f"  - {gap}")
+    lines.append("")
+    lines.append(f"_Kiểm định bởi [unslop-text v{VERSION}]({REPO_URL}) ({BRAND_NAME}) · ⭐ Thả sao nếu hữu ích._")
     return "\n".join(lines)
 
 
@@ -1312,9 +1434,543 @@ def format_reports_sarif(reports: list[dict[str, Any]]) -> dict[str, Any]:
                 "driver": {
                     "name": "unslop-text",
                     "version": VERSION,
+                    "informationUri": REPO_URL,
                     "rules": list(rules_seen.values()),
                 }
             },
             "results": results,
         }],
+    }
+
+
+PII_URL_RE = re.compile(r"https?://\S+|www\.\S+|(?:fb|facebook|instagram|tiktok|youtube|youtu|linkedin|x|t)\.(?:com|me|be)/\S+", re.IGNORECASE)
+PII_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+PII_PHONE_RE = re.compile(r"(?:\+?84|0)(?:[\s.\-]?\d){8,10}\b")
+PII_HANDLE_RE = re.compile(r"(?<!\w)@[A-Za-z0-9._-]{2,40}\b")
+PII_PATH_RE = re.compile(r"(?:/Users/[A-Za-z0-9._/-]+|/home/[A-Za-z0-9._/-]+|/root/[A-Za-z0-9._/-]+|/srv/[A-Za-z0-9._/-]+)")
+
+
+def sanitize_for_learning(text: str) -> tuple[str, int]:
+    """Ẩn danh hóa URL, handle, email, số điện thoại và đường dẫn cục bộ trước khi học corpus."""
+    cleaned = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    redactions = 0
+    for rx in (PII_URL_RE, PII_EMAIL_RE, PII_PHONE_RE, PII_HANDLE_RE, PII_PATH_RE):
+        cleaned, n = rx.subn(" ", cleaned)
+        redactions += n
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip(), redactions
+
+
+def _extract_engagement(row: dict[str, Any]) -> float:
+    for key in ("engagement", "score", "total_engagement"):
+        if key in row and row[key] not in (None, ""):
+            try:
+                return float(row[key])
+            except (TypeError, ValueError):
+                pass
+    likes = 0.0
+    comments = 0.0
+    shares = 0.0
+    for k in ("reactions", "likes", "like_count", "reactions_count"):
+        if k in row and row[k] not in (None, ""):
+            try:
+                likes = float(row[k])
+                break
+            except (TypeError, ValueError):
+                pass
+    for k in ("comments", "comment_count", "comments_count"):
+        if k in row and row[k] not in (None, ""):
+            try:
+                comments = float(row[k])
+                break
+            except (TypeError, ValueError):
+                pass
+    for k in ("shares", "share_count", "shares_count"):
+        if k in row and row[k] not in (None, ""):
+            try:
+                shares = float(row[k])
+                break
+            except (TypeError, ValueError):
+                pass
+    return likes + comments * 2.0 + shares * 4.0
+
+
+def _normalize_record(obj: Any) -> dict[str, Any] | None:
+    if isinstance(obj, str):
+        t = obj.strip()
+        return {"text": t, "engagement": 0.0, "has_image": False, "created_at": ""} if t else None
+    if not isinstance(obj, dict):
+        return None
+    text = ""
+    for k in ("text", "content", "body", "message", "post_text", "caption"):
+        if obj.get(k):
+            text = str(obj[k]).strip()
+            break
+    if not text:
+        return None
+    has_img = bool(obj.get("has_image") or obj.get("images") or obj.get("media") or obj.get("image_url"))
+    if isinstance(obj.get("has_image"), str):
+        has_img = obj["has_image"].strip().lower() in {"1", "true", "yes", "y"}
+    created = str(obj.get("created_at") or obj.get("timestamp") or obj.get("date") or "").strip()
+    return {
+        "text": text,
+        "engagement": _extract_engagement(obj),
+        "has_image": has_img,
+        "created_at": created,
+    }
+
+
+def load_corpus_records(source: pathlib.Path | str) -> list[dict[str, Any]]:
+    """Đọc tập 10–500+ bài mẫu từ tệp .jsonl / .json / .csv / .md / .txt hoặc cả thư mục."""
+    p = pathlib.Path(source)
+    if not p.exists():
+        raise FileNotFoundError(f"Không tìm thấy nguồn corpus: {source}")
+    records: list[dict[str, Any]] = []
+    if p.is_dir():
+        for f in sorted(p.rglob("*")):
+            if any(part in SKIP_DIRS for part in f.parts) or not f.is_file():
+                continue
+            ext = f.suffix.lower()
+            if ext in {".jsonl", ".json", ".csv"}:
+                records.extend(load_corpus_records(f))
+            elif ext in {".md", ".markdown", ".txt"}:
+                txt = f.read_text(encoding="utf-8", errors="replace").strip()
+                if txt:
+                    records.append({"text": txt, "engagement": 0.0, "has_image": False, "created_at": ""})
+        return records
+
+    ext = p.suffix.lower()
+    if ext == ".jsonl":
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if not s:
+                continue
+            try:
+                rec = _normalize_record(json.loads(s))
+                if rec:
+                    records.append(rec)
+            except json.JSONDecodeError:
+                continue
+    elif ext == ".json":
+        raw = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        items = raw if isinstance(raw, list) else raw.get("posts", raw.get("items", raw.get("records", [raw])))
+        for item in items:
+            rec = _normalize_record(item)
+            if rec:
+                records.append(rec)
+    elif ext == ".csv":
+        with p.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+            for row in csv.DictReader(fh):
+                rec = _normalize_record(row)
+                if rec:
+                    records.append(rec)
+    else:
+        raw_txt = p.read_text(encoding="utf-8", errors="replace")
+        # Cho phép 1 tệp Markdown gồm nhiều bài phân tách bởi đường kẻ '---'
+        chunks = [c.strip() for c in re.split(r"\n\s*---+\s*\n", raw_txt) if c.strip()]
+        for c in chunks:
+            records.append({"text": c, "engagement": 0.0, "has_image": False, "created_at": ""})
+    return records
+
+
+def _classify_hook(first_line: str) -> str:
+    fl = first_line.strip()
+    if not fl:
+        return "other"
+    if fl.startswith(('"', "“", "'")):
+        return "quote_reversal"
+    if fl.endswith("?"):
+        return "question"
+    if re.search(r"\d", fl):
+        return "number_anchor"
+    if len(WORD_RE.findall(fl)) <= 8:
+        return "short_punch"
+    return "direct_story"
+
+
+def _percentile(values: list[float], pct: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    idx = (len(ordered) - 1) * pct
+    lo = int(math.floor(idx))
+    hi = min(len(ordered) - 1, int(math.ceil(idx)))
+    if lo == hi:
+        return float(ordered[lo])
+    return float(ordered[lo] + (ordered[hi] - ordered[lo]) * (idx - lo))
+
+
+def learn_from_corpus(
+    records: list[dict[str, Any]],
+    *,
+    name: str = "custom-archetype",
+    archetype_id: str | None = None,
+    max_sample_slop: int = 45,
+    genre: str = "social",
+) -> dict[str, Any]:
+    """
+    Chưng cất ẩn danh 100% DNA văn phong, spacing, nhịp câu, phân tầng TOP vs BOTTOM
+    từ tập bài mẫu (10–500+ bài) thành Voice Profile + Archetype Candidate sạch Zero-Leak.
+    """
+    rules = load_rules()
+    total_input = len(records)
+    total_redactions = 0
+    skipped_short = 0
+    skipped_slop = 0
+    analyzed: list[dict[str, Any]] = []
+    clean_texts: list[str] = []
+
+    for rec in records:
+        norm = _normalize_record(rec)
+        if not norm:
+            continue
+        sanitized, red = sanitize_for_learning(norm["text"])
+        total_redactions += red
+        words = WORD_RE.findall(sanitized)
+        if len(words) < 12:
+            skipped_short += 1
+            continue
+        rep = analyze_text(sanitized, label="sample", genre=genre, rules_data=rules)
+        if rep["slop_score"] > max_sample_slop:
+            skipped_slop += 1
+            continue
+        has_dbl = bool(re.search(r"\n\s*\n", sanitized))
+        if has_dbl:
+            blocks = [b.strip() for b in re.split(r"\n\s*\n", sanitized) if b.strip()]
+        else:
+            blocks = [p["text"] for p in split_paragraphs(sanitized)]
+        b_lens = [len(WORD_RE.findall(b)) for b in blocks if b]
+        b_sd = statistics.pstdev(b_lens) if len(b_lens) >= 2 else 0.0
+        avg_pw = len(words) / max(1, len(blocks))
+        first_ln = blocks[0].splitlines()[0] if blocks else ""
+        ends_q = bool(blocks and blocks[-1].strip().endswith("?"))
+        clean_texts.append(sanitized)
+        analyzed.append({
+            "words": len(words),
+            "avg_para_words": avg_pw,
+            "block_sd": b_sd,
+            "avg_sentence_words": rep["metrics"].get("mean_sentence_words", 0.0),
+            "cv": rep["metrics"].get("cv_sentence_words", 0.0),
+            "double_nl": has_dbl,
+            "emoji": rep["metrics"].get("emoji_count", 0),
+            "ends_q": ends_q,
+            "slop": rep["slop_score"],
+            "hook_type": _classify_hook(first_ln),
+            "engagement": float(norm["engagement"]),
+            "has_image": bool(norm["has_image"]),
+            "created_at": norm["created_at"],
+        })
+
+    if not analyzed:
+        raise ValueError(
+            f"Không đủ bài mẫu hợp lệ để học (đầu vào={total_input}, quá ngắn={skipped_short}, bị lọc do slop>{max_sample_slop}={skipped_slop})."
+        )
+
+    def _summarize(group: list[dict[str, Any]]) -> dict[str, Any]:
+        ws = [x["words"] for x in group]
+        pws = [x["avg_para_words"] for x in group]
+        bsds = [x["block_sd"] for x in group]
+        sws = [x["avg_sentence_words"] for x in group if x["avg_sentence_words"] > 0]
+        cvs = [x["cv"] for x in group if x["cv"] > 0]
+        ems = [x["emoji"] for x in group]
+        return {
+            "count": len(group),
+            "median_words": round(statistics.median(ws), 1),
+            "p25_words": round(_percentile(ws, 0.25), 1),
+            "p75_words": round(_percentile(ws, 0.75), 1),
+            "avg_para_words": round(statistics.median(pws), 1),
+            "block_sd": round(statistics.median(bsds), 1),
+            "avg_sentence_words": round(statistics.median(sws), 1) if sws else 0.0,
+            "cv": round(statistics.median(cvs), 3) if cvs else 0.0,
+            "double_newline_ratio": round(sum(1 for x in group if x["double_nl"]) / len(group), 3),
+            "emoji_median": round(statistics.median(ems), 1),
+            "emoji_p90": round(_percentile(ems, 0.90), 1),
+            "ends_with_question_ratio": round(sum(1 for x in group if x["ends_q"]) / len(group), 3),
+            "image_ratio": round(sum(1 for x in group if x["has_image"]) / len(group), 3),
+            "avg_slop_score": round(statistics.mean([x["slop"] for x in group]), 1),
+        }
+
+    overall = _summarize(analyzed)
+    hook_counts = Counter(x["hook_type"] for x in analyzed)
+    hook_dist = {k: round(v / len(analyzed), 3) for k, v in hook_counts.most_common()}
+
+    # Phân tầng TOP 20% vs BOTTOM 50% nếu có dữ liệu tương tác
+    with_eng = [x for x in analyzed if x["engagement"] > 0]
+    top_vs_bottom: dict[str, Any] | None = None
+    if len(with_eng) >= 6:
+        ordered = sorted(with_eng, key=lambda x: -x["engagement"])
+        top_n = max(1, int(round(len(ordered) * 0.20)))
+        bot_n = max(1, len(ordered) // 2)
+        top_grp = ordered[:top_n]
+        bot_grp = ordered[-bot_n:]
+        top_med_eng = statistics.median([x["engagement"] for x in top_grp])
+        bot_med_eng = max(1.0, statistics.median([x["engagement"] for x in bot_grp]))
+        top_vs_bottom = {
+            "sample_with_engagement": len(with_eng),
+            "engagement_multiplier": round(top_med_eng / bot_med_eng, 2),
+            "top_20_pct": _summarize(top_grp),
+            "bottom_50_pct": _summarize(bot_grp),
+        }
+
+    # Xu hướng theo thời gian nếu có mốc created_at
+    with_ts = [x for x in analyzed if x["created_at"]]
+    longitudinal: dict[str, Any] | None = None
+    if len(with_ts) >= 6:
+        by_time = sorted(with_ts, key=lambda x: x["created_at"])
+        mid = len(by_time) // 2
+        longitudinal = {
+            "early_half": _summarize(by_time[:mid]),
+            "recent_half": _summarize(by_time[mid:]),
+        }
+
+    voice_fp = extract_voice_fingerprint(clean_texts, name=name)
+    voice_fp["privacy_note"] = "100% ẩn danh — đã tự động strip URL, handle, email, SĐT và đường dẫn trước khi đo."
+
+    # Dựng Archetype Candidate sạch Zero-Leak, đúng schema rules/archetypes.json
+    existing_ars = load_archetypes().get("archetypes", [])
+    next_num = len(existing_ars) + 1
+    ar_id = archetype_id or f"AR-{next_num:02d}"
+    target_src = top_vs_bottom["top_20_pct"] if top_vs_bottom else overall
+    w_lo = max(20, int(round(overall["p25_words"])))
+    w_hi = max(w_lo + 40, int(round(overall["p75_words"] * 1.4)))
+    v_lo = max(20, int(round(target_src["p25_words"])))
+    v_hi = max(v_lo + 30, int(round(target_src["p75_words"])))
+    p_lo = max(8, int(round(overall["avg_para_words"] * 0.7)))
+    p_hi = max(p_lo + 8, int(round(overall["avg_para_words"] * 1.35)))
+    s_lo = max(6, int(round(overall["avg_sentence_words"] * 0.75)))
+    s_hi = max(s_lo + 5, int(round(overall["avg_sentence_words"] * 1.3)))
+    top_hook = next(iter(hook_dist.keys()), "direct_story")
+    hook_label_map = {
+        "quote_reversal": "Mở bằng trích dẫn phổ biến trong ngoặc kép rồi lật ngược bằng trải nghiệm thật ở dòng 2.",
+        "question": "Mở bằng câu hỏi ngắn tự soi chiếu thật (không rào đón xã giao).",
+        "number_anchor": "Mở bằng con số hoặc mốc thời gian thật tạo neo tin cậy ngay dòng đầu.",
+        "short_punch": "Mở bằng 1 dòng cực ngắn (≤ 8 từ) dứt khoát rồi xuống dòng trống tạo lực dừng mắt.",
+        "direct_story": "Vào thẳng cảnh thật hoặc tình huống cụ thể ngay câu 1, bỏ hoàn toàn mở bài dọn họng.",
+    }
+
+    archetype_candidate = {
+        "id": ar_id,
+        "name": f"Khuôn học từ tập mẫu — {name}",
+        "use_cases": [f"Nội dung {genre} theo DNA chưng cất ẩn danh ({len(analyzed)} bài mẫu sạch)"],
+        "metrics_target": {
+            "median_words": [w_lo, w_hi],
+            "viral_sweet_spot_words": [v_lo, v_hi],
+            "avg_para_words": [p_lo, p_hi],
+            "avg_sentence_words": [s_lo, s_hi],
+            "cv_min": round(max(0.22, overall["cv"] * 0.85), 2),
+            "block_sd_min": round(max(4.0, overall["block_sd"] * 0.75), 1),
+            "double_newline_spacing": overall["double_newline_ratio"] >= 0.55,
+            "emoji_max": int(round(overall["emoji_p90"])),
+            "ends_with_question": overall["ends_with_question_ratio"] >= 0.50,
+        },
+        "spacing_and_layout": (
+            f"Trung vị {overall['median_words']} từ/bài, khối TB {overall['avg_para_words']} từ "
+            f"(bSD {overall['block_sd']}, CV {overall['cv']}), "
+            f"{int(round(overall['double_newline_ratio'] * 100))}% bài tách dòng trống, "
+            f"emoji trung vị {overall['emoji_median']}."
+        ),
+        "visual_language": (
+            f"Tỷ lệ bài kèm ảnh {int(round(overall['image_ratio'] * 100))}% — ưu tiên ảnh thật hoặc sơ đồ tối giản, tránh ảnh AI bóng lộn."
+        ),
+        "hook_pattern": hook_label_map.get(top_hook, hook_label_map["direct_story"]),
+        "psychology_insight": (
+            f"Chưng cất định lượng ẩn danh từ {len(analyzed)} bài mẫu đạt chuẩn sạch (SlopScore TB {overall['avg_slop_score']}/100"
+            + (f", nhóm Top 20% tương tác gấp {top_vs_bottom['engagement_multiplier']}x nhóm dưới)." if top_vs_bottom else ").")
+        ),
+    }
+
+    return {
+        "schema_version": VERSION,
+        "name": name,
+        "privacy": {
+            "anonymized": True,
+            "pii_tokens_redacted": total_redactions,
+            "raw_quotes_stored": 0,
+        },
+        "corpus_summary": {
+            "total_input": total_input,
+            "kept_clean": len(analyzed),
+            "skipped_short": skipped_short,
+            "skipped_high_slop": skipped_slop,
+            "max_sample_slop": max_sample_slop,
+        },
+        "overall_metrics": overall,
+        "hook_distribution": hook_dist,
+        "top_vs_bottom": top_vs_bottom,
+        "longitudinal": longitudinal,
+        "voice_profile": voice_fp,
+        "archetype_candidate": archetype_candidate,
+    }
+
+
+def _extract_fact_tokens(text: str) -> set[str]:
+    norm = unicodedata.normalize("NFC", text).lower()
+    tokens: set[str] = set()
+    for rx in (NUMBER_UNIT_RE, TIME_DATE_RE):
+        for m in rx.finditer(norm):
+            tok = re.sub(r"\s+", " ", m.group(0).strip())
+            if tok:
+                tokens.add(tok)
+    return tokens
+
+
+def compare_before_after(
+    before_text: str,
+    after_text: str,
+    *,
+    genre: str = "general",
+    voice_profile: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu/mốc thời gian thật."""
+    rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile)
+    rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile)
+
+    facts_before = _extract_fact_tokens(before_text)
+    facts_after = _extract_fact_tokens(after_text)
+    preserved = sorted(facts_before & facts_after)
+    dropped = sorted(facts_before - facts_after)
+    added = sorted(facts_after - facts_before)
+
+    delta_slop = rep_after["slop_score"] - rep_before["slop_score"]
+    delta_humanity = rep_after["humanity_score"] - rep_before["humanity_score"]
+    delta_hard = rep_after["hard_errors"] - rep_before["hard_errors"]
+    dim_deltas = {
+        k: rep_after["dimensions"][k] - rep_before["dimensions"][k]
+        for k in rep_before["dimensions"]
+    }
+
+    fact_drift = bool(dropped or added)
+    if fact_drift:
+        verdict = "FACT_DRIFT_WARNING"
+    elif delta_slop < 0 or (delta_hard < 0 and delta_slop <= 0):
+        verdict = "IMPROVED"
+    elif delta_slop == 0 and delta_hard == 0:
+        verdict = "UNCHANGED"
+    else:
+        verdict = "REGRESSED"
+
+    return {
+        "version": VERSION,
+        "genre": genre,
+        "verdict": verdict,
+        "slop_before": rep_before["slop_score"],
+        "slop_after": rep_after["slop_score"],
+        "delta_slop": delta_slop,
+        "humanity_before": rep_before["humanity_score"],
+        "humanity_after": rep_after["humanity_score"],
+        "delta_humanity": delta_humanity,
+        "hard_errors_before": rep_before["hard_errors"],
+        "hard_errors_after": rep_after["hard_errors"],
+        "delta_hard_errors": delta_hard,
+        "dimension_deltas": dim_deltas,
+        "cadence": {
+            "cv_before": rep_before["metrics"].get("cv_sentence_words", 0.0),
+            "cv_after": rep_after["metrics"].get("cv_sentence_words", 0.0),
+            "words_before": rep_before["metrics"].get("total_words", 0),
+            "words_after": rep_after["metrics"].get("total_words", 0),
+        },
+        "fact_preservation": {
+            "safe": not fact_drift,
+            "preserved_facts": preserved,
+            "dropped_facts": dropped,
+            "added_ungrounded_numbers": added,
+        },
+        "before_passed": rep_before["passed"],
+        "after_passed": rep_after["passed"],
+    }
+
+
+def format_compare_text(cmp_res: dict[str, Any]) -> str:
+    icon = {"IMPROVED": "✅", "UNCHANGED": "➖", "REGRESSED": "❌", "FACT_DRIFT_WARNING": "⚠️"}.get(cmp_res["verdict"], "•")
+    lines = [
+        f"{icon} ĐỐI CHIẾU TRƯỚC → SAU ({cmp_res['genre']}) | Phán quyết: {cmp_res['verdict']}",
+        f"   SlopScore: {cmp_res['slop_before']} → {cmp_res['slop_after']} ({cmp_res['delta_slop']:+d}) | Humanity: {cmp_res['humanity_before']} → {cmp_res['humanity_after']} ({cmp_res['delta_humanity']:+d})",
+        f"   Lỗi cứng: {cmp_res['hard_errors_before']} → {cmp_res['hard_errors_after']} ({cmp_res['delta_hard_errors']:+d}) | CV nhịp câu: {cmp_res['cadence']['cv_before']} → {cmp_res['cadence']['cv_after']}",
+    ]
+    fp = cmp_res["fact_preservation"]
+    if fp["safe"]:
+        lines.append(f"   Bảo toàn dữ kiện thật: ✅ AN TOÀN (giữ nguyên {len(fp['preserved_facts'])} mốc số/thời gian).")
+    else:
+        if fp["dropped_facts"]:
+            lines.append(f"   ⚠️ Rơi dữ kiện gốc: {', '.join(fp['dropped_facts'])}")
+        if fp["added_ungrounded_numbers"]:
+            lines.append(f"   ⚠️ Xuất hiện số liệu mới cần kiểm chứng: {', '.join(fp['added_ungrounded_numbers'])}")
+    return "\n".join(lines)
+
+
+def format_compare_markdown(cmp_res: dict[str, Any]) -> str:
+    fp = cmp_res["fact_preservation"]
+    lines = [
+        f"## Đối chiếu Trước → Sau `unslop-text` (`{cmp_res['verdict']}`)",
+        "",
+        "| Chỉ số | Trước | Sau | Thay đổi |",
+        "|---|---:|---:|---:|",
+        f"| SlopScore (thấp hơn là tốt) | {cmp_res['slop_before']} | {cmp_res['slop_after']} | {cmp_res['delta_slop']:+d} |",
+        f"| HumanityScore | {cmp_res['humanity_before']} | {cmp_res['humanity_after']} | {cmp_res['delta_humanity']:+d} |",
+        f"| Lỗi cứng | {cmp_res['hard_errors_before']} | {cmp_res['hard_errors_after']} | {cmp_res['delta_hard_errors']:+d} |",
+        f"| CV nhịp câu | {cmp_res['cadence']['cv_before']} | {cmp_res['cadence']['cv_after']} | {cmp_res['cadence']['cv_after'] - cmp_res['cadence']['cv_before']:+.3f} |",
+        "",
+        f"- **Bảo toàn dữ kiện gốc:** {'✅ An toàn' if fp['safe'] else '⚠️ Cảnh báo lệch số liệu'} "
+        f"(giữ `{len(fp['preserved_facts'])}`, rơi `{len(fp['dropped_facts'])}`, mới thêm `{len(fp['added_ungrounded_numbers'])}`)",
+        "",
+        f"_Kiểm định bởi [unslop-text v{VERSION}]({REPO_URL}) ({BRAND_NAME}) · ⭐ Thả sao nếu hữu ích._",
+    ]
+    return "\n".join(lines)
+
+
+def run_benchmark(eval_path: pathlib.Path | None = None) -> dict[str, Any]:
+    """Chạy benchmark Precision / Recall / F1 / False Positive Rate trên bộ evals/evals.json."""
+    ep = eval_path or (ROOT / "evals" / "evals.json")
+    data = json.loads(ep.read_text(encoding="utf-8"))
+    cases = data.get("cases", [])
+    rules = load_rules()
+
+    tp = fp = tn = fn = 0
+    per_genre: dict[str, dict[str, int]] = {}
+    slop_scores: list[int] = []
+    clean_scores: list[int] = []
+
+    for c in cases:
+        genre = c.get("genre", "general")
+        rep = analyze_text(c["input"], label=c["id"], genre=genre, rules_data=rules)
+        score = rep["slop_score"]
+        gstat = per_genre.setdefault(genre, {"cases": 0, "slop_cases": 0, "clean_cases": 0, "correct": 0})
+        gstat["cases"] += 1
+
+        if "min_score" in c:
+            gstat["slop_cases"] += 1
+            slop_scores.append(score)
+            predicted_slop = score >= c["min_score"]
+            if predicted_slop:
+                tp += 1
+                gstat["correct"] += 1
+            else:
+                fn += 1
+        elif "max_score" in c:
+            gstat["clean_cases"] += 1
+            clean_scores.append(score)
+            predicted_clean = score <= c["max_score"]
+            if predicted_clean:
+                tn += 1
+                gstat["correct"] += 1
+            else:
+                fp += 1
+
+    precision = tp / max(1, tp + fp)
+    recall = tp / max(1, tp + fn)
+    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+    fpr = fp / max(1, fp + tn)
+    return {
+        "version": VERSION,
+        "total_cases": len(cases),
+        "confusion_matrix": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "false_positive_rate": round(fpr, 4),
+        "avg_slop_case_score": round(statistics.mean(slop_scores), 1) if slop_scores else 0.0,
+        "avg_clean_case_score": round(statistics.mean(clean_scores), 1) if clean_scores else 0.0,
+        "separation_gap": round((statistics.mean(slop_scores) if slop_scores else 0.0) - (statistics.mean(clean_scores) if clean_scores else 0.0), 1),
+        "by_genre": per_genre,
+        "passed": (fp == 0 and fn == 0 and len(cases) >= 40),
     }

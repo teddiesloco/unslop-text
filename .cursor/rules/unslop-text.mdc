@@ -1,0 +1,13 @@
+---
+description: Enforce unslop-text v5.1.0 anti-slop checks on all Vietnamese & English copy, video scripts, captions, visual/carousel copy, fanpages and salepages.
+globs: ["**/*.md", "**/*.txt", "**/*.html", "**/*.tsx", "**/*.jsx"]
+alwaysApply: false
+---
+
+# unslop-text Cursor Rule (Teddy100x / AgentSea Labs · MIT)
+
+Whenever you draft or edit human-facing prose (posts, captions, video scripts, carousel/image copy, fanpage updates, salepages, emails, UX copy):
+1. Follow `SKILL.md` two-pass editing discipline (Pass 1: strip AI tells & filler; Pass 2: restore human cadence & concrete details).
+2. Run MCP tools `unslop_lint` + `unslop_gate` (or CLI `python3 scripts/unslop_cli.py gate <file> --genre <social|sales|script|visual_text|general|technical|administrative|academic|english>`).
+3. Require `0 hard errors`, `SlopScore <= 20` (for social/sales/script/visual_text), and `5/5 Publish Gates PASS`.
+4. Never fabricate stats, testimonials, prices, or guarantees; mark missing facts with `[cần bổ sung: ...]`.

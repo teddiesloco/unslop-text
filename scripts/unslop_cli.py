@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.0.0.
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v5.1.0 (Teddy100x / AgentSea Labs).
 
-Các lệnh chính (10 lệnh):
-  lint       Chấm SlopScore 0–100 trên 7 chiều (tệp, thư mục, HTML, DOCX, stdin)
-  gate       Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ
+14 lệnh chính:
+  lint       Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại (tệp, thư mục, HTML, DOCX, stdin)
+  gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype (text/json/markdown)
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
+  compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/mốc thời gian thật)
+  learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   voice      Trích xuất hồ sơ giọng (--out) hoặc tra cứu 82 mã giọng (list/show)
-  archetype  Tra cứu & đối chiếu 8 khuôn viết, spacing và hình ảnh (AR-01..AR-08)
+  archetype  Tra cứu & đối chiếu 10 khuôn viết, spacing, script & chữ trên ảnh (AR-01..AR-10)
   platform   Ước lượng xu hướng nền tảng N1–N10 (kèm cảnh báo bắt buộc)
   prompt     Sinh prompt biên tập 2 lượt (Two-Pass Rewrite) có bằng chứng từng dòng
   rules      Liệt kê toàn bộ luật từ rules/rules.json
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
-  doctor     Tự kiểm toàn vẹn gói, rules, giọng văn, khuôn viết và ký tự ngoài Latin/Việt
+  benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
+  doctor     Tự kiểm toàn vẹn gói, rules, giọng văn, khuôn viết, plugin manifest & Zero-CJK
+  star       Thả 1 sao ủng hộ repo GitHub teddiesloco/unslop-text (qua gh CLI hoặc trình duyệt)
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
+import webbrowser
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -28,6 +36,8 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+
+STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
 
 DEMO_TEXT = """Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:
 
@@ -38,6 +48,45 @@ Trong kỷ nguyên số phát triển như vũ bão, việc tối ưu hóa toàn
 
 Nếu bạn muốn, mình có thể viết thêm phiên bản ngắn hơn!
 """
+
+
+def _load_cli_state() -> dict[str, Any]:
+    if not STATE_PATH.exists():
+        return {}
+    try:
+        data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_cli_state(data: dict[str, Any]) -> None:
+    try:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        STATE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
+    """In đúng 1 dòng mời thả sao gọn vào stderr cho chế độ text (tuyệt đối không làm hỏng JSON/SARIF/CI)."""
+    if getattr(args, "no_star_prompt", False):
+        return
+    if os.environ.get("UNSLOP_NO_STAR_PROMPT") in {"1", "true", "yes"}:
+        return
+    if os.environ.get("CI") in {"1", "true", "TRUE"}:
+        return
+    if getattr(args, "json", False) or getattr(args, "format", "text") in {"json", "sarif"}:
+        return
+    if getattr(args, "command", "") in {"star", "clean"}:
+        return
+    state = _load_cli_state()
+    if state.get("starred") or state.get("star_prompt_dismissed"):
+        return
+    print(
+        f"\n★ Thấy hữu ích? Tặng 1 sao cho unslop-text ({core.BRAND_NAME}): {core.REPO_URL}  |  chạy: unslop star",
+        file=sys.stderr,
+    )
 
 
 def _read_target(target: str) -> tuple[str, str | None, str]:
@@ -115,6 +164,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
     else:
         for rep in reports:
             print(core.format_report_text(rep))
+            if rep["genre"] == "script" and rep["metrics"].get("total_words"):
+                print(f"   Thời lượng nói ước tính: ~{rep['metrics'].get('estimated_spoken_seconds', 0)} giây")
         if len(reports) > 1:
             failed = sum(1 for r in reports if not r["passed"])
             avg_score = sum(r["slop_score"] for r in reports) / len(reports)
@@ -136,15 +187,24 @@ def cmd_gate(args: argparse.Namespace) -> int:
     res = core.run_publish_gate(
         plain, label=label, genre=args.genre, raw_html=raw_html,
         rules_data=rules, user_config=cfg, voice_profile=vp,
+        target_archetype=args.archetype,
     )
     if args.format == "json":
         print(json.dumps(res, ensure_ascii=False, indent=2))
+    elif args.format == "markdown":
+        print(core.format_gate_markdown(res))
     else:
         print(f"=== 5 CỔNG XUẤT BẢN: {res['label']} (thể loại: {res['genre']}) ===")
         for g in res["gates"]:
             mark = "✅ ĐẠT " if g["passed"] else "❌ TRƯỢT"
             print(f"CỔNG {g['gate']} [{g['name']}]: {mark} — {g['detail']}")
-        print(f"SlopScore: {res['slop_score']}/100 | Humanity: {res['humanity_score']}/100")
+        extra = f" | Thời lượng nói: ~{res['estimated_spoken_seconds']}s" if res["genre"] == "script" else ""
+        print(f"SlopScore: {res['slop_score']}/100 | Humanity: {res['humanity_score']}/100{extra}")
+        if "archetype_match" in res:
+            sel = res["archetype_match"]["selected"]
+            print(f"Khuôn {sel['id']} ({sel['name']}): độ khớp {sel['fit_score']}/100")
+            for gap in sel["gaps"]:
+                print(f"  - {gap}")
     return 0 if res["passed"] else 1
 
 
@@ -181,6 +241,88 @@ def cmd_clean(args: argparse.Namespace) -> int:
         print(f"Đã cập nhật tại chỗ {p} ({len(changes)} thay đổi).")
     else:
         sys.stdout.write(cleaned)
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    vp = core.load_voice_profile(args.voice) if args.voice else {}
+    before_plain, _, _ = _read_target(args.before)
+    after_plain, _, _ = _read_target(args.after)
+    res = core.compare_before_after(before_plain, after_plain, genre=args.genre, voice_profile=vp or None)
+    if args.format == "json":
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    elif args.format == "markdown":
+        print(core.format_compare_markdown(res))
+    else:
+        print(core.format_compare_text(res))
+    return 0 if res["verdict"] in {"IMPROVED", "UNCHANGED"} and res["fact_preservation"]["safe"] else 1
+
+
+def cmd_learn(args: argparse.Namespace) -> int:
+    records = core.load_corpus_records(args.source)
+    res = core.learn_from_corpus(
+        records,
+        name=args.name,
+        archetype_id=args.archetype_id,
+        max_sample_slop=args.max_sample_slop,
+        genre=args.genre,
+    )
+    if args.out_voice:
+        vp_path = pathlib.Path(args.out_voice)
+        vp_path.parent.mkdir(parents=True, exist_ok=True)
+        vp_path.write_text(json.dumps(res["voice_profile"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.out_archetype:
+        ar_path = pathlib.Path(args.out_archetype)
+        ar_path.parent.mkdir(parents=True, exist_ok=True)
+        ar_path.write_text(json.dumps(res["archetype_candidate"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.merge_archetype:
+        target_ar_file = pathlib.Path(args.merge_archetype) if args.merge_archetype != "default" else core.ARCHETYPES_PATH
+        ar_doc = json.loads(target_ar_file.read_text(encoding="utf-8"))
+        cand = res["archetype_candidate"]
+        existing = ar_doc.get("archetypes", [])
+        replaced = False
+        for i, item in enumerate(existing):
+            if item.get("id", "").lower() == cand["id"].lower():
+                existing[i] = cand
+                replaced = True
+                break
+        if not replaced:
+            existing.append(cand)
+        ar_doc["archetypes"] = existing
+        target_ar_file.write_text(json.dumps(ar_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    cs = res["corpus_summary"]
+    ov = res["overall_metrics"]
+    ar = res["archetype_candidate"]
+    print(f"=== HỌC CORPUS ẨN DANH: {res['name']} ===")
+    print(f"Đầu vào: {cs['total_input']} bài · Hợp lệ: {cs['kept_clean']} · Lọc ngắn: {cs['skipped_short']} · Lọc slop>{cs['max_sample_slop']}: {cs['skipped_high_slop']}")
+    print(f"Ẩn danh PII: đã gỡ {res['privacy']['pii_tokens_redacted']} URL/handle/email/SĐT · 0 câu nguyên văn lưu lại.")
+    print(
+        f"DNA tổng thể: trung vị {ov['median_words']} từ · đoạn TB {ov['avg_para_words']} từ (bSD {ov['block_sd']}) · "
+        f"câu TB {ov['avg_sentence_words']} từ (CV {ov['cv']}) · dòng trống {int(round(ov['double_newline_ratio']*100))}% · "
+        f"emoji TV {ov['emoji_median']} · SlopScore TB {ov['avg_slop_score']}/100"
+    )
+    if res["top_vs_bottom"]:
+        tvb = res["top_vs_bottom"]
+        t20 = tvb["top_20_pct"]
+        b50 = tvb["bottom_50_pct"]
+        print(
+            f"Phân tầng TOP 20% vs BOTTOM 50% (gấp {tvb['engagement_multiplier']}x tương tác): "
+            f"từ {t20['median_words']} vs {b50['median_words']} · CV {t20['cv']} vs {b50['cv']} · "
+            f"ảnh {int(round(t20['image_ratio']*100))}% vs {int(round(b50['image_ratio']*100))}%"
+        )
+    print(f"Đề xuất Archetype: {ar['id']} — {ar['name']}")
+    print(f"  Hook chủ đạo: {ar['hook_pattern']}")
+    if args.out_voice:
+        print(f"  Đã ghi Voice Profile → {args.out_voice}")
+    if args.out_archetype:
+        print(f"  Đã ghi Archetype JSON → {args.out_archetype}")
+    if args.merge_archetype:
+        print(f"  Đã nạp {ar['id']} vào tệp Archetypes.")
     return 0
 
 
@@ -261,7 +403,7 @@ def cmd_rules(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(rules, ensure_ascii=False, indent=2))
         return 0
-    print(f"Tổng số luật regex trong rules/rules.json: {len(rules)} (+ các bộ đo nhịp, lặp, định dạng và giọng người)")
+    print(f"Tổng số luật regex trong rules/rules.json: {len(rules)} (+ các bộ đo nhịp, nói, chữ ảnh, lặp, định dạng và giọng người)")
     for r in rules:
         print(f"  {r['id']:30s} | {r['code']:6s} | {r['dimension']:10s} | {r['severity']:5s} | w={r['weight']:2d} | {r['label']}")
     return 0
@@ -306,9 +448,29 @@ def cmd_eval(args: argparse.Namespace) -> int:
         for d in details:
             mark = "✅" if d["passed"] else "❌"
             extra = f" — {'; '.join(d['reasons'])}" if d["reasons"] else ""
-            print(f"{mark} {d['id']:32s} | genre={d['genre']:14s} | slop={d['slop_score']:3d}{extra}")
+            print(f"{mark} {d['id']:36s} | genre={d['genre']:14s} | slop={d['slop_score']:3d}{extra}")
         print(f"\nKET LUAN EVAL: {passed}/{len(cases)} ca đạt")
     return 0 if passed == len(cases) else 1
+
+
+def cmd_benchmark(args: argparse.Namespace) -> int:
+    bm = core.run_benchmark()
+    if args.json:
+        print(json.dumps(bm, ensure_ascii=False, indent=2))
+        return 0 if bm["passed"] else 1
+    cm = bm["confusion_matrix"]
+    print(f"=== BENCHMARK CHẤT LƯỢNG LINTER unslop-text v{bm['version']} ({bm['total_cases']} ca) ===")
+    print(f"Ma trận nhầm lẫn : TP={cm['tp']} | TN={cm['tn']} | FP={cm['fp']} | FN={cm['fn']}")
+    print(f"Precision        : {bm['precision']*100:.1f}%")
+    print(f"Recall           : {bm['recall']*100:.1f}%")
+    print(f"F1 Score         : {bm['f1']*100:.1f}%")
+    print(f"False Positive   : {bm['false_positive_rate']*100:.1f}%")
+    print(f"Tách biệt điểm   : Slop TB={bm['avg_slop_case_score']} vs Sạch TB={bm['avg_clean_case_score']} (khoảng cách +{bm['separation_gap']} điểm)")
+    print("Phân bố theo 9 thể loại:")
+    for g, st in sorted(bm["by_genre"].items()):
+        print(f"  - {g:14s}: {st['correct']}/{st['cases']} đạt (slop={st['slop_cases']}, sạch={st['clean_cases']})")
+    print(f"KET LUAN BENCHMARK: {'PASS' if bm['passed'] else 'FAIL'}")
+    return 0 if bm["passed"] else 1
 
 
 def cmd_archetype(args: argparse.Namespace) -> int:
@@ -363,19 +525,135 @@ def cmd_archetype(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_star(args: argparse.Namespace) -> int:
+    """Nút thả sao 1 chạm cho repo GitHub teddiesloco/unslop-text."""
+    state = _load_cli_state()
+    if args.dismiss:
+        state["star_prompt_dismissed"] = True
+        _save_cli_state(state)
+        if args.json:
+            print(json.dumps({"dismissed": True, "repo": core.REPO_URL}, ensure_ascii=False))
+        else:
+            print("Đã tắt dòng nhắc thả sao trên máy này. Cảm ơn bạn đã dùng unslop-text!")
+        return 0
+
+    if args.status:
+        info = {
+            "repo": core.REPO_SLUG,
+            "url": core.REPO_URL,
+            "author": core.BRAND_NAME,
+            "license": "MIT",
+            "gh_available": bool(shutil.which("gh")),
+            "local_state": state,
+            "star_command": f"gh api -X PUT user/starred/{core.REPO_SLUG}",
+        }
+        if args.json:
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+        else:
+            print(f"Repo    : {core.REPO_URL}")
+            print(f"Tác giả : {core.BRAND_NAME} (MIT License)")
+            print(f"Trạng thái máy: starred={bool(state.get('starred'))} · dismissed={bool(state.get('star_prompt_dismissed'))}")
+            print(f"Lệnh thả sao nhanh: gh api -X PUT user/starred/{core.REPO_SLUG}")
+        return 0
+
+    gh_bin = shutil.which("gh")
+    if args.yes and gh_bin:
+        proc = subprocess.run(
+            [gh_bin, "api", "-X", "PUT", f"user/starred/{core.REPO_SLUG}"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        ok = proc.returncode == 0
+        if ok:
+            state["starred"] = True
+            _save_cli_state(state)
+        payload = {
+            "starred": ok,
+            "method": "gh-cli",
+            "repo": core.REPO_URL,
+            "author": core.BRAND_NAME,
+            "error": "" if ok else (proc.stderr.strip() or proc.stdout.strip()),
+        }
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        elif ok:
+            print(f"⭐ Cảm ơn bạn đã thả sao cho {core.REPO_SLUG} ({core.BRAND_NAME})!")
+        else:
+            print(f"Chưa thả sao qua gh được ({payload['error']}). Mở trực tiếp: {core.REPO_URL}", file=sys.stderr)
+        return 0 if ok else 1
+
+    if args.open:
+        opened = webbrowser.open(core.REPO_URL)
+        if args.json:
+            print(json.dumps({"opened_browser": opened, "repo": core.REPO_URL}, ensure_ascii=False))
+        else:
+            print(f"⭐ Đã mở trang GitHub: {core.REPO_URL} — bấm nút Star ở góc trên phải nhé!")
+        return 0
+
+    # Mặc định: in nút/hướng dẫn rõ ràng, không tự ý thực thi hành động mạng khi chưa có --yes hoặc --open
+    if args.json:
+        print(json.dumps({
+            "repo": core.REPO_SLUG,
+            "url": core.REPO_URL,
+            "author": core.BRAND_NAME,
+            "license": "MIT",
+            "gh_available": bool(gh_bin),
+            "actions": {
+                "star_via_gh": "unslop star --yes",
+                "open_in_browser": "unslop star --open",
+                "dismiss_nudge": "unslop star --dismiss",
+            },
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"⭐ Ủng hộ dự án nguồn mở unslop-text ({core.BRAND_NAME} · MIT License)")
+        print(f"   Trang GitHub     : {core.REPO_URL}")
+        if gh_bin:
+            print("   Thả sao 1 lệnh   : unslop star --yes")
+        print("   Mở trình duyệt   : unslop star --open")
+        print("   Tắt dòng nhắc    : unslop star --dismiss")
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     checks: list[tuple[str, bool, str]] = []
     # 1. Core files exist
     required = [
-        "SKILL.md", "README.md", "LICENSE", "rules/rules.json", "rules/archetypes.json",
+        "SKILL.md", "README.md", "LICENSE", "NOTICE", "CITATION.cff", "llms.txt", "pyproject.toml",
+        "rules/rules.json", "rules/archetypes.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/build_full.py", "evals/evals.json",
+        "scripts/unslop_mcp.py", "scripts/build_full.py", "scripts/install_hosts.py",
+        "evals/evals.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
+        "references/kich-ban-va-chu-tren-anh.md",
     ]
     missing = [r for r in required if not (core.ROOT / r).exists()]
-    checks.append(("Tệp cốt lõi của gói", len(missing) == 0, "đủ" if not missing else f"thiếu: {', '.join(missing)}"))
+    checks.append(("Tệp cốt lõi & branding/license", len(missing) == 0, "đủ" if not missing else f"thiếu: {', '.join(missing)}"))
 
-    # 2. Rules JSON valid & regex compilable
+    # 2. Multi-agent plugin manifests valid JSON
+    plugin_files = [
+        ".mcp.json",
+        "gemini-extension.json",
+        "opencode.json",
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/marketplace.json",
+        ".codex-plugin/plugin.json",
+        ".cursor/mcp.json",
+        ".vscode/mcp.json",
+    ]
+    bad_plugins: list[str] = []
+    for pf in plugin_files:
+        fp = core.ROOT / pf
+        if not fp.exists():
+            bad_plugins.append(f"thiếu {pf}")
+            continue
+        try:
+            json.loads(fp.read_text(encoding="utf-8"))
+        except Exception as e:
+            bad_plugins.append(f"lỗi JSON {pf}: {e}")
+    checks.append(("Plugin manifest đa agent coding", len(bad_plugins) == 0, f"{len(plugin_files)}/8 manifest hợp lệ" if not bad_plugins else "; ".join(bad_plugins)))
+
+    # 3. Rules JSON valid & regex compilable
     try:
         rdata = core.load_rules()
         bad_rx = []
@@ -384,30 +662,30 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                 re.compile(rule["pattern"])
             except re.error as e:
                 bad_rx.append(f"{rule['id']}: {e}")
-        checks.append(("rules/rules.json hợp lệ", len(bad_rx) == 0, f"{len(rdata['rules'])} luật, {len(rdata['genres'])} thể loại" if not bad_rx else "; ".join(bad_rx)))
+        checks.append(("rules/rules.json hợp lệ", len(bad_rx) == 0 and len(rdata["genres"]) >= 9, f"{len(rdata['rules'])} luật, {len(rdata['genres'])} thể loại" if not bad_rx else "; ".join(bad_rx)))
     except Exception as e:
         checks.append(("rules/rules.json hợp lệ", False, str(e)))
 
-    # 3. Voices & archetypes catalog count
+    # 4. Voices & archetypes catalog count
     voices = core.list_voices()
     checks.append(("Danh mục giọng văn", len(voices) >= 80, f"{len(voices)} mã giọng"))
     ars = core.load_archetypes().get("archetypes", [])
-    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 8, f"{len(ars)} khuôn (AR-01..AR-08)"))
+    checks.append(("Danh mục khuôn viết & spacing", len(ars) >= 10, f"{len(ars)} khuôn (AR-01..AR-10)"))
 
-    # 4. Evals JSON valid
+    # 5. Evals JSON valid
     try:
         ev = json.loads((core.ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
-        checks.append(("Bộ eval kiểm định", len(ev.get("cases", [])) >= 25, f"{len(ev.get('cases', []))} ca kiểm thử"))
+        checks.append(("Bộ eval kiểm định", len(ev.get("cases", [])) >= 40, f"{len(ev.get('cases', []))} ca kiểm thử"))
     except Exception as e:
         checks.append(("Bộ eval kiểm định", False, str(e)))
 
-    # 5. Zero CJK / Cyrillic leak in repo text files
+    # 6. Zero CJK / Cyrillic leak in repo text files
     cjk_re = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\u0400-\u04ff]")
     leaks: list[str] = []
     for p in core.ROOT.rglob("*"):
         if any(part in {".git", "__pycache__", "dist"} for part in p.parts):
             continue
-        if p.is_file() and p.suffix.lower() in {".md", ".py", ".json", ".yml", ".yaml", ".txt"}:
+        if p.is_file() and p.suffix.lower() in {".md", ".py", ".json", ".yml", ".yaml", ".txt", ".toml", ".cff", ".mdc"}:
             if p.name == "test_sanitize_and_integrity.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
@@ -426,15 +704,23 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="unslop", description="UNSLOP-TEXT v5.0.0 — bộ công cụ kiểm định và làm sạch văn phong AI tiếng Việt & tiếng Anh.")
-    p.add_argument("--version", action="version", version=f"unslop-text {core.VERSION}")
+    genres = list(core.load_rules()["genres"].keys())
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--no-star-prompt", action="store_true", default=argparse.SUPPRESS, help="Ẩn dòng gợi ý thả sao GitHub ở cuối output text")
+
+    p = argparse.ArgumentParser(
+        prog="unslop",
+        parents=[common],
+        description=f"UNSLOP-TEXT v{core.VERSION} ({core.BRAND_NAME}) — triệt tận gốc AI slop cho mọi text, script, caption, chữ trên ảnh, fanpage & salepage.",
+    )
+    p.add_argument("--version", action="version", version=f"unslop-text {core.VERSION} ({core.BRAND_NAME}) — {core.REPO_URL}")
     sub = p.add_subparsers(dest="command")
 
     # lint
-    p_lint = sub.add_parser("lint", help="Chấm SlopScore 0–100 trên 7 chiều")
+    p_lint = sub.add_parser("lint", parents=[common], help="Chấm SlopScore 0–100 trên 7 chiều & 9 thể loại")
     p_lint.add_argument("targets", nargs="*", help="Tệp, thư mục hoặc '-' cho stdin")
     p_lint.add_argument("--demo", action="store_true", help="Chạy ví dụ mẫu")
-    p_lint.add_argument("--genre", default=None, choices=list(core.load_rules()["genres"].keys()), help="Hồ sơ thể loại")
+    p_lint.add_argument("--genre", default=None, choices=genres, help="Hồ sơ thể loại (gồm script & visual_text)")
     p_lint.add_argument("--voice", default=None, help="Đường dẫn tệp JSON hồ sơ giọng")
     p_lint.add_argument("--config", default=None, help="Đường dẫn .unsloprc.json")
     p_lint.add_argument("--format", default="text", choices=["text", "json", "markdown", "sarif"], help="Định dạng đầu ra")
@@ -444,81 +730,118 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint.set_defaults(func=cmd_lint)
 
     # gate
-    p_gate = sub.add_parser("gate", help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ")
+    p_gate = sub.add_parser("gate", parents=[common], help="Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + đối chiếu Archetype")
     p_gate.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
-    p_gate.add_argument("--genre", default="social", choices=list(core.load_rules()["genres"].keys()))
+    p_gate.add_argument("--genre", default="social", choices=genres)
+    p_gate.add_argument("--archetype", default=None, help="Đối chiếu thêm khuôn AR-01..AR-10")
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
-    p_gate.add_argument("--format", default="text", choices=["text", "json"])
+    p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
     p_gate.set_defaults(func=cmd_gate)
 
     # clean
-    p_clean = sub.add_parser("clean", help="Dọn rác kỹ thuật an toàn (H3/H4/H6)")
+    p_clean = sub.add_parser("clean", parents=[common], help="Dọn rác kỹ thuật an toàn (H3/H4/H6)")
     p_clean.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
     p_clean.add_argument("--out", default=None, help="Ghi kết quả ra tệp mới")
     p_clean.add_argument("--in-place", action="store_true", help="Ghi đè tệp gốc")
     p_clean.add_argument("--dry-run", action="store_true", help="Chỉ báo các chỗ sẽ dọn, không ghi")
     p_clean.set_defaults(func=cmd_clean)
 
+    # compare
+    p_cmp = sub.add_parser("compare", parents=[common], help="Đối chiếu Trước → Sau (SlopScore delta + bảo toàn dữ kiện thật)")
+    p_cmp.add_argument("before", help="Tệp bản gốc trước khi sửa")
+    p_cmp.add_argument("after", help="Tệp bản mới sau khi sửa")
+    p_cmp.add_argument("--genre", default="social", choices=genres)
+    p_cmp.add_argument("--voice", default=None)
+    p_cmp.add_argument("--format", default="text", choices=["text", "json", "markdown"])
+    p_cmp.set_defaults(func=cmd_compare)
+
+    # learn
+    p_learn = sub.add_parser("learn", parents=[common], help="Học DNA ẩn danh từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục)")
+    p_learn.add_argument("source", help="Đường dẫn thư mục hoặc tệp .jsonl / .json / .csv / .md")
+    p_learn.add_argument("--name", default="custom-style", help="Tên định danh ẩn danh cho bộ khuôn")
+    p_learn.add_argument("--archetype-id", default=None, help="Mã khuôn tùy chọn (VD: AR-11)")
+    p_learn.add_argument("--genre", default="social", choices=genres)
+    p_learn.add_argument("--max-sample-slop", type=int, default=45, help="Tự loại bài mẫu dính SlopScore vượt ngưỡng này")
+    p_learn.add_argument("--out-voice", default=None, help="Ghi Voice Profile JSON ra đường dẫn này")
+    p_learn.add_argument("--out-archetype", default=None, help="Ghi Archetype Candidate JSON ra đường dẫn này")
+    p_learn.add_argument("--merge-archetype", nargs="?", const="default", default=None, help="Nạp thẳng vào rules/archetypes.json (hoặc tệp JSON chỉ định)")
+    p_learn.add_argument("--json", action="store_true")
+    p_learn.set_defaults(func=cmd_learn)
+
     # voice
-    p_voice = sub.add_parser("voice", help="Quản lý danh mục giọng & trích xuất hồ sơ giọng")
+    p_voice = sub.add_parser("voice", parents=[common], help="Quản lý danh mục giọng & trích xuất hồ sơ giọng")
     vsub = p_voice.add_subparsers(dest="voice_cmd", required=True)
-    v_list = vsub.add_parser("list", help="Liệt kê toàn bộ mã giọng")
+    v_list = vsub.add_parser("list", parents=[common], help="Liệt kê toàn bộ mã giọng")
     v_list.add_argument("--json", action="store_true")
-    v_show = vsub.add_parser("show", help="Tìm giọng theo mã hoặc từ khóa")
+    v_show = vsub.add_parser("show", parents=[common], help="Tìm giọng theo mã hoặc từ khóa")
     v_show.add_argument("query")
     v_show.add_argument("--json", action="store_true")
-    v_ext = vsub.add_parser("extract", help="Trích xuất Style Fingerprint từ bài mẫu")
+    v_ext = vsub.add_parser("extract", parents=[common], help="Trích xuất Style Fingerprint từ bài mẫu")
     v_ext.add_argument("files", nargs="+")
     v_ext.add_argument("--name", default="custom-voice")
     v_ext.add_argument("--out", default=None)
     p_voice.set_defaults(func=cmd_voice)
 
     # platform
-    p_plat = sub.add_parser("platform", help="Ước lượng xu hướng nền tảng N1–N10")
+    p_plat = sub.add_parser("platform", parents=[common], help="Ước lượng xu hướng nền tảng N1–N10")
     p_plat.add_argument("target", nargs="?", default="-")
-    p_plat.add_argument("--genre", default="general", choices=list(core.load_rules()["genres"].keys()))
+    p_plat.add_argument("--genre", default="general", choices=genres)
     p_plat.add_argument("--json", action="store_true")
     p_plat.set_defaults(func=cmd_platform)
 
     # prompt
-    p_pr = sub.add_parser("prompt", help="Sinh prompt biên tập 2 lượt có dẫn chứng")
+    p_pr = sub.add_parser("prompt", parents=[common], help="Sinh prompt biên tập 2 lượt có dẫn chứng")
     p_pr.add_argument("target", nargs="?", default="-")
     p_pr.add_argument("--mode", default="sua")
-    p_pr.add_argument("--genre", default="general", choices=list(core.load_rules()["genres"].keys()))
+    p_pr.add_argument("--genre", default="general", choices=genres)
     p_pr.add_argument("--voice-code", default=None)
     p_pr.add_argument("--voice", default=None)
     p_pr.set_defaults(func=cmd_prompt)
 
     # rules
-    p_rules = sub.add_parser("rules", help="Liệt kê toàn bộ luật kiểm định")
+    p_rules = sub.add_parser("rules", parents=[common], help="Liệt kê toàn bộ luật kiểm định")
     p_rules.add_argument("--dimension", default=None)
     p_rules.add_argument("--json", action="store_true")
     p_rules.set_defaults(func=cmd_rules)
 
     # eval
-    p_eval = sub.add_parser("eval", help="Chạy bộ kiểm định tự động")
+    p_eval = sub.add_parser("eval", parents=[common], help="Chạy bộ kiểm định tự động (44+ ca)")
     p_eval.add_argument("--json", action="store_true")
     p_eval.set_defaults(func=cmd_eval)
 
+    # benchmark
+    p_bm = sub.add_parser("benchmark", parents=[common], help="Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định")
+    p_bm.add_argument("--json", action="store_true")
+    p_bm.set_defaults(func=cmd_benchmark)
+
     # archetype
-    p_ar = sub.add_parser("archetype", help="Tra cứu & đối chiếu 8 khuôn viết, spacing và hình ảnh (AR-01..AR-08)")
+    p_ar = sub.add_parser("archetype", parents=[common], help="Tra cứu & đối chiếu 10 khuôn viết, spacing, script và chữ trên ảnh (AR-01..AR-10)")
     asub = p_ar.add_subparsers(dest="ar_cmd", required=True)
-    a_list = asub.add_parser("list", help="Liệt kê 8 khuôn viết")
+    a_list = asub.add_parser("list", parents=[common], help="Liệt kê 10 khuôn viết")
     a_list.add_argument("--json", action="store_true")
-    a_show = asub.add_parser("show", help="Xem chi tiết 1 khuôn viết")
+    a_show = asub.add_parser("show", parents=[common], help="Xem chi tiết 1 khuôn viết")
     a_show.add_argument("query")
     a_show.add_argument("--json", action="store_true")
-    a_match = asub.add_parser("match", help="Đo độ khớp spacing/nhịp của văn bản với các khuôn viết")
+    a_match = asub.add_parser("match", parents=[common], help="Đo độ khớp spacing/nhịp của văn bản với các khuôn viết")
     a_match.add_argument("target", nargs="?", default="-")
-    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03)")
+    a_match.add_argument("--target-id", default=None, help="Đối chiếu với mã cụ thể (VD: AR-03, AR-09, AR-10)")
     a_match.add_argument("--json", action="store_true")
     p_ar.set_defaults(func=cmd_archetype)
 
     # doctor
-    p_doc = sub.add_parser("doctor", help="Tự kiểm tính toàn vẹn của gói")
+    p_doc = sub.add_parser("doctor", parents=[common], help="Tự kiểm tính toàn vẹn của gói & plugin manifests")
     p_doc.add_argument("--json", action="store_true")
     p_doc.set_defaults(func=cmd_doctor)
+
+    # star
+    p_star = sub.add_parser("star", parents=[common], help="⭐ Thả sao ủng hộ repo GitHub teddiesloco/unslop-text")
+    p_star.add_argument("--yes", action="store_true", help="Thực thi thả sao ngay qua GitHub CLI (gh)")
+    p_star.add_argument("--open", action="store_true", help="Mở trang GitHub trên trình duyệt để bấm Star")
+    p_star.add_argument("--dismiss", action="store_true", help="Tắt dòng gợi ý thả sao ở cuối lệnh CLI")
+    p_star.add_argument("--status", action="store_true", help="Xem thông tin repo & trạng thái thả sao")
+    p_star.add_argument("--json", action="store_true")
+    p_star.set_defaults(func=cmd_star)
 
     return p
 
@@ -530,7 +853,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
     try:
-        return int(args.func(args))
+        rc = int(args.func(args))
+        _maybe_print_star_nudge(args)
+        return rc
     except (FileNotFoundError, IsADirectoryError, ValueError) as exc:
         print(f"Lỗi: {exc}", file=sys.stderr)
         return 2

@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "unslop-text": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "${workspaceFolder}/scripts/unslop_mcp.py"
+      ]
+    }
+  }
+}

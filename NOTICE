@@ -1,0 +1,15 @@
+unslop-text
+Copyright (c) 2026 Teddy100x / AgentSea Labs
+Repository: https://github.com/teddiesloco/unslop-text
+License: MIT (see LICENSE)
+
+Project Identity & Disambiguation:
+- Maintained by Teddy100x (https://github.com/teddiesloco) under AgentSea Labs (https://github.com/agentsea-labs).
+- Independent open-source project focused exclusively on eliminating AI slop in human-facing content
+  (posts, captions, video scripts, visual/carousel text, fanpages, salepages, emails, and documents).
+
+Data & Privacy Commitment:
+- All style archetypes (AR-01..AR-10) in rules/archetypes.json are distilled exclusively as
+  anonymous quantitative metrics (word cadence, paragraph spacing, CV, emoji ceilings, and hook shapes).
+- Zero personal third-party handles, zero private account links, and zero raw copied quotes are shipped
+  in this repository (enforced by automated SHA-256 Zero-Leak verification in tests/).
