@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v6.3.0 — bản gộp một tệp (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v6.3.1 — bản gộp một tệp (AgentSea · Apache-2.0)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.3.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.3.1)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`
@@ -4036,7 +4036,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 ```json
 {
   "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.2.0 (AgentSea · Apache-2.0): 81 luật định lượng 7 chiều (gồm 8 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.3.1 (AgentSea · Apache-2.0): 87 luật định lượng 7 chiều (gồm 14 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -5128,6 +5128,78 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Soft-AI Gen-3 — Con số phần trăm ước lệ rỗng không phép tính gốc",
       "pattern": "(?:(?:giảm|tiết kiệm) (?:tới |đến )?80% (?:thời gian|công sức|công gõ)|tránh được 90% tình trạng)",
       "suggestion": "Thay số % ước lệ bằng số đo thật có đầu-cuối (vd: từ 45 phút xuống 10 phút, từ 5 bước chép tay còn 2 bước)."
+    },
+    {
+      "id": "G3_VAGUE_PLURAL_OPENER",
+      "code": "G3I",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu mở bài phiếm chỉ 'Có những (cái tên/người/thứ…)…'",
+      "pattern": "^\\s*có những (?:cái tên|con người|người|thứ|câu|điều|khoảnh khắc|cuộc|lần|buổi|đêm|chiều|tin nhắn|khách|câu chuyện|chuyện|mối|việc|nỗi|cảm giác|ký ức|kỷ niệm|giai đoạn|mùa|con số|quyết định|sai lầm|bài học|cái|nơi)\\b",
+      "suggestion": "Mở bằng một người/việc cụ thể đã xảy ra (tên khách, ngày, câu họ nói) thay vì 'Có những cái tên…'."
+    },
+    {
+      "id": "G3_IMAGINE_SCENE_CUE",
+      "code": "G3J",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Dựng cảnh giả định 'Hình dung một buổi chiều…'",
+      "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*(?:(?:hãy|thử|cứ|bạn|mình|bạn hãy|hãy thử|bạn cứ)\\s+)?(?:hình dung|tưởng tượng)\\s+(?:một|1)\\s",
+      "suggestion": "Kể cảnh đã thật sự xảy ra (hôm nào, ở đâu, ai nói gì) thay vì bảo người đọc hình dung."
+    },
+    {
+      "id": "G3_EXPLAINER_SIMILE_PAIR",
+      "code": "G3K",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — So sánh giải thích 'X giống như… Có thứ…, có thứ…'",
+      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì|như là)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
+      "suggestion": "Bỏ phép so sánh minh họa; nói thẳng mình đã bỏ gì, giữ gì và vì sao."
+    },
+    {
+      "id": "G3_SYMMETRIC_MORAL_CLOSE",
+      "code": "G3L",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chốt răn dạy đối xứng 'Còn …, hãy để … tự …'",
+      "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*còn\\s+[^.!?\\n,]{3,80},\\s*(?:hãy|cứ|thì cứ|xin|thì hãy)\\s+(?:để|cho|nhường)\\s+[^.!?\\n]{2,40}\\btự\\b[^.!?\\n]{0,40}[.!?…]*[ \\t]*(?=\\n[ \\t]*\\n|\\n?\\Z)",
+      "suggestion": "Kết bằng việc mình sẽ làm tiếp hoặc một chi tiết thật; bỏ câu khuyên hai vế cân đối."
+    },
+    {
+      "id": "G3_FAKE_SELF_CORRECTION",
+      "code": "G3M",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Tự sửa giả kịch tính 'Lúc đầu mình định… Nhưng…'",
+      "pattern": "\\b(?:lúc đầu|ban đầu|thoạt đầu|mới đầu),?\\s+(?:mình|tôi|tui|em)\\s+(?:định|tính|muốn|đã định|nghĩ là|nghĩ sẽ)\\b[^\\n]{5,220}?\\bnhưng\\b[^\\n]{0,150}?\\b(?:mình|tôi|tui|em)\\s+(?:thấy|nhận ra|hiểu ra|chợt thấy|mới thấy)\\b",
+      "suggestion": "Nếu thật sự đổi ý, kể chi tiết làm mình đổi ý (tin nhắn nào, khách nào); không thì bỏ cú lật dựng sẵn."
+    },
+    {
+      "id": "G3_IMAGE_NOTE_LEAK",
+      "code": "G3N",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales"],
+      "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
+      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
+      "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
     }
   ],
   "platform_signatures": {
@@ -6045,7 +6117,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -6232,7 +6304,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v6.3.0 (7-Dim + 10-Genre)
+    # 3. unslop-text v6.3.1 (7-Dim + 10-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -6655,7 +6727,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 23 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -7623,7 +7695,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.1"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -8250,7 +8322,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -8279,7 +8351,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.3.0"
+VERSION = "6.3.1"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -8304,7 +8376,7 @@ GENERIC_SECOND_PERSON_RE = re.compile(
     re.IGNORECASE,
 )
 OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
-G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
+G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER"})
 ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
@@ -8382,6 +8454,12 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "LEX_ENGAGEMENT_HOLLOW_PROMPT": ("thuộc nhóm nào", "số 1 nếu bạn", "tag ngay"),
     "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
+    "G3_VAGUE_PLURAL_OPENER": ("có những",),
+    "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
+    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì", "như là"),
+    "G3_SYMMETRIC_MORAL_CLOSE": ("hãy để", "hãy cho", "hãy nhường", "cứ để", "cứ cho", "cứ nhường", "xin để", "xin cho", "xin nhường"),
+    "G3_FAKE_SELF_CORRECTION": ("lúc đầu", "ban đầu", "thoạt đầu", "mới đầu"),
+    "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),
 }
 
 
@@ -10096,7 +10174,7 @@ def run_publish_gate(
         if f["rule_id"] in {
             "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK",
             "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL",
-            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER",
+            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER",
         }
         and f.get("line", 99) <= opening_max_line
     ]
@@ -10133,6 +10211,7 @@ def run_publish_gate(
             "H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "HTML_PURPLE_GRADIENT",
             "RED3_SECRET_LEAK", "RED1_UNVERIFIED_MONEY_CLAIM",
             "CAD_VISUAL_BLOCK_OVERFLOW", "CAD_SPOKEN_UNBREATHABLE", "CAD_MICRO_OVERFLOW",
+            "G3_IMAGE_NOTE_LEAK",
         }
     ]
     gate4_ok = len(tech_issues) == 0
@@ -11229,7 +11308,7 @@ def run_benchmark(eval_path: pathlib.Path | None = None) -> dict[str, Any]:
 ```python
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -11312,6 +11391,10 @@ PARALLEL_RE = re.compile(
     r"(?<![^\W_])(?:không phải|không chỉ|không nằm ở|chẳng phải)(?![^\W_])[^.!?\n]{1,80}?(?<![^\W_])mà(?![^\W_])"
 )
 THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
+# Văn "kể chuyện AI mềm": so sánh giải thích, dựng cảnh giả định, câu mở phiếm chỉ, kết hai vế "Còn …"
+SIMILE_RE = re.compile(r"(?<![^\W_])(?:giống như|giống hệt|chẳng khác gì|như thể|tựa như|y như)(?![^\W_])")
+IMAGINE_RE = re.compile(r"(?<![^\W_])(?:hình dung|tưởng tượng)(?![^\W_])")
+VAGUE_OPEN_RE = re.compile(r"(?:có những|có một|có lúc|có khi|đôi khi|hình dung|tưởng tượng)(?![^\W_])")
 
 PRON_TUI = frozenset({"tui"})
 PRON_TOI = frozenset({"tôi"})
@@ -11400,6 +11483,17 @@ FEATURE_LABELS: dict[str, str] = {
 }
 FEATURE_NAMES: tuple[str, ...] = tuple(FEATURE_LABELS)
 CLASSIFIER_FEATURES: tuple[str, ...] = FEATURE_NAMES + tuple(f"fw:{w}" for w in FUNCTION_WORDS)
+# Chỉ mô hình humanness dùng thêm nhóm này; hồ sơ corpus & mô hình calibrate giữ nguyên FEATURE_NAMES
+# (không bắt nạp lại kho cũ). Mô hình humanness cũ thiếu các tên này vẫn chấm được.
+STORY_FEATURE_LABELS: dict[str, str] = {
+    "multi_sent_para_ratio": "Tỷ lệ đoạn ≥ 3 câu",
+    "simile_p100": "So sánh 'giống như/như thể/chẳng khác gì' /100 chữ",
+    "imagine_p100": "Dựng cảnh 'hình dung/tưởng tượng' /100 chữ",
+    "vague_opener": "Câu mở phiếm chỉ (Có những/Có một/Đôi khi/Hình dung…)",
+    "two_sided_close": "Đoạn cuối 2–3 câu có vế 'Còn …' đối xứng",
+}
+STORY_FEATURE_NAMES: tuple[str, ...] = tuple(STORY_FEATURE_LABELS)
+HUMANNESS_FEATURES: tuple[str, ...] = FEATURE_NAMES + STORY_FEATURE_NAMES
 HUMANNESS_SCHEMA = "unslop.humanness_model.v1"
 
 
@@ -11419,7 +11513,7 @@ def _validate_linear_model(model: Any, feature_names: tuple[str, ...] | None, wh
     ok = (
         isinstance(names, list)
         and bool(names)
-        and (list(feature_names) == names if feature_names else set(names) <= set(FEATURE_NAMES))
+        and (list(feature_names) == names if feature_names else set(names) <= set(HUMANNESS_FEATURES))
         and all(
             isinstance(model.get(k), list) and len(model[k]) == len(names) and all(_is_number(v) for v in model[k])
             for k in ("mean", "std", "weights")
@@ -11543,8 +11637,11 @@ def _record_text(obj: dict[str, Any], text_field: str) -> str:
 
 # ---------------------------------------------------------------- đặc trưng văn phong
 
-def extract_features(text: str) -> dict[str, float]:
-    """Trích ~50 đặc trưng văn phong & cấu trúc tiếng Việt, tất định (cùng đầu vào → cùng đầu ra)."""
+def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
+    """Trích ~50 đặc trưng văn phong & cấu trúc tiếng Việt, tất định (cùng đầu vào → cùng đầu ra).
+
+    `story=True` trả thêm STORY_FEATURE_NAMES (văn kể chuyện AI mềm) cho mô hình humanness.
+    """
     norm = _nfc(text).strip()
     raw_lines = norm.split("\n") if norm else []
     lines = [ln for ln in raw_lines if ln.strip()]
@@ -11587,10 +11684,12 @@ def extract_features(text: str) -> dict[str, float]:
         bullet_runs.append(run)
     firsts = [s["words"][0].lower() for s in sents]
     para_cvs: list[float] = []
+    multi_sent_paras = 0
     for p in paras:
         p_lens = [float(s["word_count"]) for s in core.split_sentences(p)]
         if len(p_lens) >= 2:
             para_cvs.append(statistics.pstdev(p_lens) / statistics.fmean(p_lens))
+        multi_sent_paras += len(p_lens) >= 3
     eligible_nums = 0
     round_nums = 0
     for tok in NUMBER_RE.findall(norm):
@@ -11660,7 +11759,20 @@ def extract_features(text: str) -> dict[str, float]:
         "para_sent_cv": statistics.fmean(para_cvs) if para_cvs else 0.0,
         "round_number_ratio": round_nums / eligible_nums if eligible_nums else 0.0,
     }
-    return {name: round(float(feats[name]), 6) for name in FEATURE_NAMES}
+    names = FEATURE_NAMES
+    if story:
+        last_sents = core.split_sentences(paras[-1]) if paras else []
+        feats.update({
+            "multi_sent_para_ratio": multi_sent_paras / len(paras) if paras else 0.0,
+            "simile_p100": len(SIMILE_RE.findall(low)) * per100,
+            "imagine_p100": len(IMAGINE_RE.findall(low)) * per100,
+            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(sents[0]["text"].lower()) else 0.0,
+            "two_sided_close": 1.0 if 2 <= len(last_sents) <= 3 and any(
+                s["words"][0].lower() == "còn" for s in last_sents[1:]
+            ) else 0.0,
+        })
+        names = HUMANNESS_FEATURES
+    return {name: round(float(feats[name]), 6) for name in names}
 
 
 # ---------------------------------------------------------------- hồ sơ văn phong
@@ -12440,8 +12552,8 @@ def train_humanness(
     human_texts, dup_h, _ = _dedupe(_training_texts(human_paths, text_field), human_keys)
     ai_texts, dup_a, _ = _dedupe(_training_texts(ai_paths, text_field), ai_keys)
     both = human_keys & ai_keys
-    human = [extract_features(t) for t in human_texts if _text_key(t) not in both]
-    ai = [extract_features(t) for t in ai_texts if _text_key(t) not in both]
+    human = [extract_features(t, story=True) for t in human_texts if _text_key(t) not in both]
+    ai = [extract_features(t, story=True) for t in ai_texts if _text_key(t) not in both]
     if len(human) < 8 or len(ai) < 8:
         raise ValueError(f"Cần tối thiểu 8 bài mỗi lớp (đang có {len(human)} bài người thật, {len(ai)} bài AI).")
 
@@ -12450,7 +12562,7 @@ def train_humanness(
     val: dict[int, list[list[float]]] = {}
     test: dict[int, list[list[float]]] = {}
     for rows, y in ((human, 1), (ai, 0)):
-        vecs = [[r[f] for f in FEATURE_NAMES] for r in rows]
+        vecs = [[r[f] for f in HUMANNESS_FEATURES] for r in rows]
         tr_idx, va_idx, te_idx = _split_indices(len(vecs), rng, (val_ratio, test_ratio))
         train += [(vecs[i], y) for i in tr_idx]
         val[y] = [vecs[i] for i in va_idx]
@@ -12461,7 +12573,7 @@ def train_humanness(
     model: dict[str, Any] = {
         "schema": HUMANNESS_SCHEMA,
         "schema_version": core.VERSION,
-        "feature_names": list(FEATURE_NAMES),
+        "feature_names": list(HUMANNESS_FEATURES),
         **_fit_logistic(
             [x for x, _ in train], [y for _, y in train], [w_pos if y else w_neg for _, y in train],
             iterations=iterations, learning_rate=learning_rate, l2=l2,
@@ -12508,7 +12620,7 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
     _validate_linear_model(model, None, "Mô hình humanness")
     if model.get("schema") != HUMANNESS_SCHEMA or not (_is_number(model.get("threshold")) and 0.0 <= model["threshold"] <= 1.0):
         raise ValueError("Mô hình humanness không hợp lệ hoặc tạo bởi phiên bản khác; hãy huấn luyện lại.")
-    feats = extract_features(text)
+    feats = extract_features(text, story=not set(model["feature_names"]) <= set(FEATURE_NAMES))
     p = _predict(model, [feats[f] for f in model["feature_names"]])
     return {
         "p_human": round(p, 4),
@@ -12588,7 +12700,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -13589,7 +13701,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.3.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.3.1.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -13810,7 +13922,7 @@ def _as_list(val: Any) -> list[str]:
 
 
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
-    """Chuẩn hóa đối tượng Persona v6.3.0 với các giá trị mặc định sạch và an toàn."""
+    """Chuẩn hóa đối tượng Persona v6.3.1 với các giá trị mặc định sạch và an toàn."""
     resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
@@ -13866,7 +13978,7 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "slug": resolved_slug,
         "display_name": str(data.get("display_name") or resolved_slug).strip(),
         "role": str(data.get("role") or "").strip(),
@@ -13994,7 +14106,7 @@ def get_interview_step(
         selected = []
 
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "mode": m,
         "total_questions": len(eligible),
         "total_steps": total_steps,
@@ -14110,7 +14222,7 @@ def calibrate_persona_from_edit(
         saved_path = str(p)
 
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "slug": updated["slug"],
         "similarity_ratio": round(seq.ratio(), 3),
         "learned": {
@@ -14258,7 +14370,7 @@ def add_custom_tell(
     path = get_custom_tells_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"schema_version": "6.3.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"schema_version": "6.3.1", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
@@ -14273,7 +14385,7 @@ def remove_custom_tell(tell_id: str) -> dict[str, Any]:
     if removed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"schema_version": "6.3.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"schema_version": "6.3.1", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
@@ -14578,7 +14690,7 @@ def clone_persona_from_records(
         saved_path = str(fp)
 
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
@@ -14615,7 +14727,7 @@ def fetch_public_apify_facebook(
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.3.0"},
+        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.3.1"},
         method="POST",
     )
     try:
@@ -14743,7 +14855,7 @@ def spy_analyze_records(
 
     return {
         "schema": "unslop.spy_report.v1",
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "slug": cloned["slug"],
         "privacy": cloned["privacy"],
         "stylometry_blueprint": bp,
@@ -14805,7 +14917,7 @@ def format_spy_report_markdown(res: dict[str, Any]) -> str:
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.3.0 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
@@ -15033,7 +15145,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -15156,7 +15268,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -15397,7 +15509,7 @@ def build_content_bundle(
     return {
         "schema": "unslop.content_bundle.v1",
         "bundle_minor": "1.1",
-        "schema_version": "6.3.0",
+        "schema_version": "6.3.1",
         "bundle_id": bundle_id,
         "export_ready": bool(gate_result["passed"]) and (not has_red3),
         "topic": topic or headline,
@@ -16277,6 +16389,39 @@ def build_content_bundle(
       "input": "Có những ngày tui ngồi quán cà phê ở quận 7 tới khuya với bạn tui.",
       "expect": [
         "'quận 7' là địa điểm cụ thể và 'bạn tui' là danh từ nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-story-mo-phiem-chi-dung-canh-tu-sua",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_VAGUE_PLURAL_OPENER", "G3_IMAGINE_SCENE_CUE", "G3_FAKE_SELF_CORRECTION"],
+      "input": "Có những người nằm im trong danh bạ nhà cung cấp lâu tới mức mình quên mất.\n\nHình dung một buổi sáng, mình mở lại danh bạ cũ.\n\nLúc đầu, mình định xóa hết cho nhanh. Nhưng đọc lại vài tin nhắn, mình thấy mỗi mối có lý do riêng.",
+      "expect": [
+        "Bắt mở bài 'Có những người…', dựng cảnh 'Hình dung một buổi…' và tự sửa giả kịch tính 'Lúc đầu mình định… Nhưng… mình thấy'"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-story-so-sanh-ket-doi-xung-goi-y-anh",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_EXPLAINER_SIMILE_PAIR", "G3_SYMMETRIC_MORAL_CLOSE", "G3_IMAGE_NOTE_LEAK"],
+      "input": "Dọn danh bạ cũ giống như sắp lại một kệ hàng. Có thứ cần bỏ đi, có thứ cần đặt đúng chỗ.\n\nMột danh bạ gọn giúp mình làm việc nhẹ hơn. Còn mối nào quay lại hay không, hãy để họ tự quyết.\n\nGợi ý ảnh: một cuốn danh bạ mở trên bàn.",
+      "expect": [
+        "Bắt so sánh giải thích kèm cặp 'Có thứ…, có thứ…', kết răn dạy đối xứng và dòng 'Gợi ý ảnh:' lẫn vào bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-khach-co-so-lieu",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_VAGUE_PLURAL_OPENER", "G3_EXPLAINER_SIMILE_PAIR", "G3_FAKE_SELF_CORRECTION", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những khách 3 năm chưa quay lại tiệm, tối qua tui gọi lại 12 người thì 4 người hẹn ghé. Ban đầu tui định nhắn chung một tin, nhưng rồi gọi từng người cho chắc.",
+      "expect": [
+        "Mở 'Có những khách' có số liệu thật và đổi ý có hành động cụ thể thì không phạt"
       ]
     }
   ]

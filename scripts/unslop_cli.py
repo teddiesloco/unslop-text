@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 23 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -968,7 +968,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.1"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)

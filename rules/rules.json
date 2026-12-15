@@ -1,6 +1,6 @@
 {
   "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.2.0 (AgentSea · Apache-2.0): 81 luật định lượng 7 chiều (gồm 8 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.3.1 (AgentSea · Apache-2.0): 87 luật định lượng 7 chiều (gồm 14 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -1092,6 +1092,78 @@
       "label": "Soft-AI Gen-3 — Con số phần trăm ước lệ rỗng không phép tính gốc",
       "pattern": "(?:(?:giảm|tiết kiệm) (?:tới |đến )?80% (?:thời gian|công sức|công gõ)|tránh được 90% tình trạng)",
       "suggestion": "Thay số % ước lệ bằng số đo thật có đầu-cuối (vd: từ 45 phút xuống 10 phút, từ 5 bước chép tay còn 2 bước)."
+    },
+    {
+      "id": "G3_VAGUE_PLURAL_OPENER",
+      "code": "G3I",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 8,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu mở bài phiếm chỉ 'Có những (cái tên/người/thứ…)…'",
+      "pattern": "^\\s*có những (?:cái tên|con người|người|thứ|câu|điều|khoảnh khắc|cuộc|lần|buổi|đêm|chiều|tin nhắn|khách|câu chuyện|chuyện|mối|việc|nỗi|cảm giác|ký ức|kỷ niệm|giai đoạn|mùa|con số|quyết định|sai lầm|bài học|cái|nơi)\\b",
+      "suggestion": "Mở bằng một người/việc cụ thể đã xảy ra (tên khách, ngày, câu họ nói) thay vì 'Có những cái tên…'."
+    },
+    {
+      "id": "G3_IMAGINE_SCENE_CUE",
+      "code": "G3J",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Dựng cảnh giả định 'Hình dung một buổi chiều…'",
+      "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*(?:(?:hãy|thử|cứ|bạn|mình|bạn hãy|hãy thử|bạn cứ)\\s+)?(?:hình dung|tưởng tượng)\\s+(?:một|1)\\s",
+      "suggestion": "Kể cảnh đã thật sự xảy ra (hôm nào, ở đâu, ai nói gì) thay vì bảo người đọc hình dung."
+    },
+    {
+      "id": "G3_EXPLAINER_SIMILE_PAIR",
+      "code": "G3K",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — So sánh giải thích 'X giống như… Có thứ…, có thứ…'",
+      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì|như là)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
+      "suggestion": "Bỏ phép so sánh minh họa; nói thẳng mình đã bỏ gì, giữ gì và vì sao."
+    },
+    {
+      "id": "G3_SYMMETRIC_MORAL_CLOSE",
+      "code": "G3L",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Câu chốt răn dạy đối xứng 'Còn …, hãy để … tự …'",
+      "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*còn\\s+[^.!?\\n,]{3,80},\\s*(?:hãy|cứ|thì cứ|xin|thì hãy)\\s+(?:để|cho|nhường)\\s+[^.!?\\n]{2,40}\\btự\\b[^.!?\\n]{0,40}[.!?…]*[ \\t]*(?=\\n[ \\t]*\\n|\\n?\\Z)",
+      "suggestion": "Kết bằng việc mình sẽ làm tiếp hoặc một chi tiết thật; bỏ câu khuyên hai vế cân đối."
+    },
+    {
+      "id": "G3_FAKE_SELF_CORRECTION",
+      "code": "G3M",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales", "script"],
+      "label": "Soft-AI Gen-3 — Tự sửa giả kịch tính 'Lúc đầu mình định… Nhưng…'",
+      "pattern": "\\b(?:lúc đầu|ban đầu|thoạt đầu|mới đầu),?\\s+(?:mình|tôi|tui|em)\\s+(?:định|tính|muốn|đã định|nghĩ là|nghĩ sẽ)\\b[^\\n]{5,220}?\\bnhưng\\b[^\\n]{0,150}?\\b(?:mình|tôi|tui|em)\\s+(?:thấy|nhận ra|hiểu ra|chợt thấy|mới thấy)\\b",
+      "suggestion": "Nếu thật sự đổi ý, kể chi tiết làm mình đổi ý (tin nhắn nào, khách nào); không thì bỏ cú lật dựng sẵn."
+    },
+    {
+      "id": "G3_IMAGE_NOTE_LEAK",
+      "code": "G3N",
+      "dimension": "artifacts",
+      "severity": "error",
+      "weight": 10,
+      "lang": "vi",
+      "genres_only": ["social", "micro_social", "sales"],
+      "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
+      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
+      "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
     }
   ],
   "platform_signatures": {

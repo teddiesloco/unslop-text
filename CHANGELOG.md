@@ -1,5 +1,11 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [6.3.1] — 2026-12-15
+### Lá chắn văn "kể chuyện AI mềm" (6 luật `G3I`..`G3N`) & đặc trưng humanness mới
+- **6 luật G3 mới (`social`/`micro_social`/`sales`, phần lớn cả `script`):** `G3_VAGUE_PLURAL_OPENER` (câu đầu bài "Có những cái tên/người/thứ…", được miễn khi 2 câu đầu có mốc cụ thể; tính vào Cổng 3), `G3_IMAGINE_SCENE_CUE` ("Hình dung một buổi…" ở đầu câu), `G3_EXPLAINER_SIMILE_PAIR` ("X giống như … . Có thứ …, có thứ …"), `G3_SYMMETRIC_MORAL_CLOSE` (câu chốt đoạn "Còn …, hãy để … tự …"), `G3_FAKE_SELF_CORRECTION` ("Lúc đầu mình định … Nhưng … mình thấy"), `G3_IMAGE_NOTE_LEAK` (dòng "Gợi ý ảnh:" lẫn trong bài — lỗi cứng, trượt Cổng 2 và Cổng 4; `script` không bị bắt vì kịch bản được ghi chú hình).
+- **Tỷ lệ bắt nhầm đo trên 3.205 bài người thật (13 nguồn, gồm 2.501 bài tiếng Việt):** mỗi luật ≤ 0,28% số bài tiếng Việt, cao nhất 0,58% ở một nguồn (`G3_VAGUE_PLURAL_OPENER`); chỉ 0,04% bài tiếng Việt đổi từ đạt sang trượt Cổng 2 và 0,28% ở Cổng 3.
+- **Humanness: 5 đặc trưng "văn vẻ" mới** (tỷ lệ đoạn ≥ 3 câu, so sánh "giống như/như thể", "hình dung/tưởng tượng", câu mở phiếm chỉ, đoạn kết hai vế "Còn …"). Chỉ `train-humanness`/`score-humanness` dùng; hồ sơ corpus và mô hình `calibrate` giữ nguyên bộ đặc trưng nên không phải nạp lại kho. Mô hình humanness huấn luyện ở 6.3.0 vẫn chấm được.
+
 ## [6.3.0] — 2026-12-15
 ### Corpus Style Engine: học văn phong người thật từ kho bài riêng (`unslop corpus` · Cổng 6)
 - **`scripts/unslop_corpus.py` (zero-dependency):** nạp kho bài JSONL (`text` + `likes`/`comments`/`shares`) vào `$UNSLOP_HOME/corpora/<label>/` (nhãn `[a-z0-9_-]{1,40}`); `profile.json` chỉ chứa phân vị p10..p90 của ~50 đặc trưng văn phong tiếng Việt (toàn kho & top 20% tương tác) + Burrows mean/std hư từ, văn bản gốc nằm riêng ở `docs.jsonl` (quyền `0600`) và băm 8-gram ở `shingles.bin`.
