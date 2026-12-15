@@ -601,3 +601,44 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def build_turing_blind_pack(items: list[dict[str, str]], *, seed: int = 77) -> tuple[str, dict[str, dict[str, str]]]:
+    """Tạo gói đề chấm mù Blind Turing Benchmark (5 trục × 20 = 100 điểm) trộn ẩn danh Người Thật vs AI."""
+    import random as _rnd
+    rng = _rnd.Random(seed)
+    shuffled = list(items)
+    rng.shuffle(shuffled)
+    codes = [chr(ord("A") + i) for i in range(len(shuffled))]
+    mapping = {codes[i]: shuffled[i] for i in range(len(shuffled))}
+    parts = [
+        "Bạn là Giám Khảo Độc Lập Blind Turing Test (tiếng Việt). KHÔNG biết bài nào là Người Thật hay AI.",
+        "Chấm MÙ cực kỳ nghiêm khắc (thấy mùi AI/giáo trình/rào đón 2 chiều/truyện bịa/chữ thừa là trừ điểm thẳng tay) theo 5 trục (mỗi trục 0..20, tổng 0..100):",
+        "- human_feel (0..20), zero_bloat (0..20), no_ai_tropes (0..20), cadence_breath (0..20), engage_power (0..20).",
+        'Ghi rõ guess ("NGUOI_THAT" hoặc "AI") và reason <= 22 chữ. Chỉ trả 1 khối JSON {"scores": [...]}.\n',
+    ]
+    for code in codes:
+        parts.append(f"=== BÀI {code} ===\n{mapping[code]['text']}\n")
+    return "\n".join(parts), mapping
+
+
+def summarize_turing_scores(scores: list[dict[str, Any]], mapping: dict[str, dict[str, str]]) -> dict[str, Any]:
+    """Giải mù bảng điểm Blind Turing Benchmark theo từng nhóm."""
+    by_group: dict[str, list[tuple[int, bool]]] = {}
+    rows: list[dict[str, Any]] = []
+    for row in scores:
+        code = row["code"]
+        orig = mapping[code]
+        tot = int(row["human_feel"]) + int(row["zero_bloat"]) + int(row["no_ai_tropes"]) + int(row["cadence_breath"]) + int(row["engage_power"])
+        rec = {**row, "total": tot, "origin_id": orig.get("id", code), "group": orig.get("group", "UNKNOWN"), "style": orig.get("style", "")}
+        rows.append(rec)
+        by_group.setdefault(rec["group"], []).append((tot, row.get("guess") == "NGUOI_THAT"))
+    summary = {
+        g: {
+            "avg_score": round(sum(x[0] for x in vs) / max(1, len(vs)), 1),
+            "turing_human_guess": f"{sum(1 for x in vs if x[1])}/{len(vs)}",
+            "n": len(vs),
+        }
+        for g, vs in by_group.items()
+    }
+    return {"rows": rows, "summary": summary}

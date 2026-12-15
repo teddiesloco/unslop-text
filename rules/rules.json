@@ -1433,6 +1433,24 @@
         "sales",
         "newsletter"
       ]
+    },
+    {
+      "id": "G4_TWO_SIDED_SAFETY_HEDGING",
+      "code": "G4F",
+      "dimension": "syntax",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 11,
+      "label": "Rào đón an toàn 2 chiều kiểu AI ('Tôi không phản đối...', '...vẫn cần thiết. Nhưng trước khi...', 'cũng không đồng nghĩa với...')",
+      "fix": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
+      "pattern": "(?:(?:^|\\n)\\s*(?:tôi|mình)\\s+không\\s+phản\\s+đối\\s+(?:việc\\s+)?[^.\\n]{4,50}|(?:vẫn\\s+cần\\s+thiết|vẫn\\s+quan\\s+trọng)\\.\\s*(?:nhưng|tuy\\s+nhiên)\\s+(?:trước\\s+khi|đừng|song\\s+song)|cũng\\s+không\\s+đồng\\s+nghĩa\\s+với\\s+(?:việc\\s+)?[^.\\n]{4,50}|có\\s+thể\\s+[^.\\n;]{5,45};\\s*cũng\\s+có\\s+thể\\s+[^.\\n]{5,45}|(?:^|\\n)\\s*đừng\\s+đo\\s+tất\\s+cả\\s+bằng\\s+một\\s+thước\\b)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
     }
   ],
   "platform_signatures": {

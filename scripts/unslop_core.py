@@ -148,6 +148,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_SENTIMENTAL_PROP_CLOSURE": ("giấy", "cuốn sổ", "điện thoại", "màn hình"),
     "G4_BALANCED_TWO_CLAUSE_MORAL": ("còn ",),
     "G4_TEXTBOOK_COACHING_FILLER": ("bắt đầu", "trước khi", "khó chịu", "từ đó"),
+    "G4_TWO_SIDED_SAFETY_HEDGING": ("phản đối", "vẫn cần thiết", "vẫn quan trọng", "đồng nghĩa", "có thể", "một thước"),
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
 }

@@ -1676,3 +1676,39 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
         "passed": p >= model["threshold"],
         "model_path": str(path),
     }
+
+
+def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict[str, Any]:
+    """Ghép khuôn Format + Nhịp xuống dòng/câu của corpus vào Brand Voice Identity Persona của thương hiệu (0 tên nguồn ngoài)."""
+    card = style_card(label)
+    bp = dict(card.get("writing_blueprint") or {})
+    persona_info = None
+    if persona_slug:
+        pdir = _unslop_home() / "personas"
+        pfile = pdir / f"{persona_slug}.json"
+        if pfile.is_file():
+            pd = json.loads(pfile.read_text(encoding="utf-8"))
+            persona_info = {
+                "slug": pd.get("slug", persona_slug),
+                "name": pd.get("display_name") or pd.get("name") or persona_slug,
+                "role": pd.get("role"),
+                "pronouns": pd.get("pronouns"),
+                "dialect": pd.get("dialect"),
+                "audience_icp": pd.get("audience_icp"),
+                "common_enemy": pd.get("common_enemy"),
+                "tone_energy": pd.get("tone_energy"),
+                "primary_goal": pd.get("primary_goal"),
+                "voice_traits": pd.get("voice_traits") or pd.get("tone") or pd.get("signature_traits"),
+                "forbidden_phrases": (pd.get("forbidden_phrases") or pd.get("never_use") or [])[:12],
+                "signature_phrases": (pd.get("signature_phrases") or pd.get("anchors") or [])[:12],
+            }
+    return {
+        "corpus_label": card["label"],
+        "format_blueprint": bp,
+        "brand_persona": persona_info,
+        "graft_rule": (
+            "GIỮ 100% khung format, số đoạn, nhịp câu/đoạn, cách xuống dòng và hơi thở tự nhiên của `format_blueprint`; "
+            "THAY 100% góc nhìn, trải nghiệm, xưng hô, chất liệu thực tế và cá tính bằng `brand_persona` của chúng ta; "
+            "CẤM rào đón an toàn 2 chiều, CẤM bịa nhân vật ngôi 3, CẤM chép câu gốc."
+        ),
+    }

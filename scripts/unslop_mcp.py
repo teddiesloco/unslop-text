@@ -852,6 +852,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
                 it["style_card"] = None
                 it["stale"] = True
+        pslug = arguments.get("persona_slug")
+        if pslug and len(items) == 1:
+            items[0]["brand_graft"] = corpus_mod.graft_persona_blueprint(items[0]["label"], str(pslug))
         return {"count": len(items), "corpora": items}
     if name == "unslop_corpus_fit":
         label = _corpus_label_arg(arguments, public_safe=public_safe)

@@ -5469,6 +5469,24 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "sales",
         "newsletter"
       ]
+    },
+    {
+      "id": "G4_TWO_SIDED_SAFETY_HEDGING",
+      "code": "G4F",
+      "dimension": "syntax",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 11,
+      "label": "Rào đón an toàn 2 chiều kiểu AI ('Tôi không phản đối...', '...vẫn cần thiết. Nhưng trước khi...', 'cũng không đồng nghĩa với...')",
+      "fix": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
+      "pattern": "(?:(?:^|\\n)\\s*(?:tôi|mình)\\s+không\\s+phản\\s+đối\\s+(?:việc\\s+)?[^.\\n]{4,50}|(?:vẫn\\s+cần\\s+thiết|vẫn\\s+quan\\s+trọng)\\.\\s*(?:nhưng|tuy\\s+nhiên)\\s+(?:trước\\s+khi|đừng|song\\s+song)|cũng\\s+không\\s+đồng\\s+nghĩa\\s+với\\s+(?:việc\\s+)?[^.\\n]{4,50}|có\\s+thể\\s+[^.\\n;]{5,45};\\s*cũng\\s+có\\s+thể\\s+[^.\\n]{5,45}|(?:^|\\n)\\s*đừng\\s+đo\\s+tất\\s+cả\\s+bằng\\s+một\\s+thước\\b)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
     }
   ],
   "platform_signatures": {
@@ -7068,6 +7086,47 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def build_turing_blind_pack(items: list[dict[str, str]], *, seed: int = 77) -> tuple[str, dict[str, dict[str, str]]]:
+    """Tạo gói đề chấm mù Blind Turing Benchmark (5 trục × 20 = 100 điểm) trộn ẩn danh Người Thật vs AI."""
+    import random as _rnd
+    rng = _rnd.Random(seed)
+    shuffled = list(items)
+    rng.shuffle(shuffled)
+    codes = [chr(ord("A") + i) for i in range(len(shuffled))]
+    mapping = {codes[i]: shuffled[i] for i in range(len(shuffled))}
+    parts = [
+        "Bạn là Giám Khảo Độc Lập Blind Turing Test (tiếng Việt). KHÔNG biết bài nào là Người Thật hay AI.",
+        "Chấm MÙ cực kỳ nghiêm khắc (thấy mùi AI/giáo trình/rào đón 2 chiều/truyện bịa/chữ thừa là trừ điểm thẳng tay) theo 5 trục (mỗi trục 0..20, tổng 0..100):",
+        "- human_feel (0..20), zero_bloat (0..20), no_ai_tropes (0..20), cadence_breath (0..20), engage_power (0..20).",
+        'Ghi rõ guess ("NGUOI_THAT" hoặc "AI") và reason <= 22 chữ. Chỉ trả 1 khối JSON {"scores": [...]}.\n',
+    ]
+    for code in codes:
+        parts.append(f"=== BÀI {code} ===\n{mapping[code]['text']}\n")
+    return "\n".join(parts), mapping
+
+
+def summarize_turing_scores(scores: list[dict[str, Any]], mapping: dict[str, dict[str, str]]) -> dict[str, Any]:
+    """Giải mù bảng điểm Blind Turing Benchmark theo từng nhóm."""
+    by_group: dict[str, list[tuple[int, bool]]] = {}
+    rows: list[dict[str, Any]] = []
+    for row in scores:
+        code = row["code"]
+        orig = mapping[code]
+        tot = int(row["human_feel"]) + int(row["zero_bloat"]) + int(row["no_ai_tropes"]) + int(row["cadence_breath"]) + int(row["engage_power"])
+        rec = {**row, "total": tot, "origin_id": orig.get("id", code), "group": orig.get("group", "UNKNOWN"), "style": orig.get("style", "")}
+        rows.append(rec)
+        by_group.setdefault(rec["group"], []).append((tot, row.get("guess") == "NGUOI_THAT"))
+    summary = {
+        g: {
+            "avg_score": round(sum(x[0] for x in vs) / max(1, len(vs)), 1),
+            "turing_human_guess": f"{sum(1 for x in vs if x[1])}/{len(vs)}",
+            "n": len(vs),
+        }
+        for g, vs in by_group.items()
+    }
+    return {"rows": rows, "summary": summary}
 ```
 
 
@@ -8817,6 +8876,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G4_SENTIMENTAL_PROP_CLOSURE": ("giấy", "cuốn sổ", "điện thoại", "màn hình"),
     "G4_BALANCED_TWO_CLAUSE_MORAL": ("còn ",),
     "G4_TEXTBOOK_COACHING_FILLER": ("bắt đầu", "trước khi", "khó chịu", "từ đó"),
+    "G4_TWO_SIDED_SAFETY_HEDGING": ("phản đối", "vẫn cần thiết", "vẫn quan trọng", "đồng nghĩa", "có thể", "một thước"),
     "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
 }
@@ -13428,6 +13488,42 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
         "passed": p >= model["threshold"],
         "model_path": str(path),
     }
+
+
+def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict[str, Any]:
+    """Ghép khuôn Format + Nhịp xuống dòng/câu của corpus vào Brand Voice Identity Persona của thương hiệu (0 tên nguồn ngoài)."""
+    card = style_card(label)
+    bp = dict(card.get("writing_blueprint") or {})
+    persona_info = None
+    if persona_slug:
+        pdir = _unslop_home() / "personas"
+        pfile = pdir / f"{persona_slug}.json"
+        if pfile.is_file():
+            pd = json.loads(pfile.read_text(encoding="utf-8"))
+            persona_info = {
+                "slug": pd.get("slug", persona_slug),
+                "name": pd.get("display_name") or pd.get("name") or persona_slug,
+                "role": pd.get("role"),
+                "pronouns": pd.get("pronouns"),
+                "dialect": pd.get("dialect"),
+                "audience_icp": pd.get("audience_icp"),
+                "common_enemy": pd.get("common_enemy"),
+                "tone_energy": pd.get("tone_energy"),
+                "primary_goal": pd.get("primary_goal"),
+                "voice_traits": pd.get("voice_traits") or pd.get("tone") or pd.get("signature_traits"),
+                "forbidden_phrases": (pd.get("forbidden_phrases") or pd.get("never_use") or [])[:12],
+                "signature_phrases": (pd.get("signature_phrases") or pd.get("anchors") or [])[:12],
+            }
+    return {
+        "corpus_label": card["label"],
+        "format_blueprint": bp,
+        "brand_persona": persona_info,
+        "graft_rule": (
+            "GIỮ 100% khung format, số đoạn, nhịp câu/đoạn, cách xuống dòng và hơi thở tự nhiên của `format_blueprint`; "
+            "THAY 100% góc nhìn, trải nghiệm, xưng hô, chất liệu thực tế và cá tính bằng `brand_persona` của chúng ta; "
+            "CẤM rào đón an toàn 2 chiều, CẤM bịa nhân vật ngôi 3, CẤM chép câu gốc."
+        ),
+    }
 ```
 
 
@@ -14352,6 +14448,9 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
                 it["style_card"] = None
                 it["stale"] = True
+        pslug = arguments.get("persona_slug")
+        if pslug and len(items) == 1:
+            items[0]["brand_graft"] = corpus_mod.graft_persona_blueprint(items[0]["label"], str(pslug))
         return {"count": len(items), "corpora": items}
     if name == "unslop_corpus_fit":
         label = _corpus_label_arg(arguments, public_safe=public_safe)
