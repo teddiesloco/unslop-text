@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import pathlib
@@ -360,7 +361,7 @@ class TestV6Features(unittest.TestCase):
         self.assertIn("G3_FAKE_NOSTALGIA_OPENER", [f["rule_id"] for f in bad_open["report"]["findings"]])
 
         bad_meta = core.run_publish_gate(
-            "Bạn cứ hình dung một căn bếp bật gas lửa lớn. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở bó rau tươi.",
+            "Bạn cứ hình dung một căn bếp bật gas lửa lớn. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở cách chọn từng bó rau.",
             genre="social",
             dialect="south",
         )
@@ -408,7 +409,25 @@ class TestV6Features(unittest.TestCase):
             public_safe=True,
         )
         self.assertFalse(r_pub["result"]["isError"])
-        self.assertNotIn("INTERNAL_ONLY_TELL", r_pub["result"]["content"][0]["text"])
+        r_priv = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 22,
+                "method": "tools/call",
+                "params": {"name": "unslop_rewrite_plan", "arguments": {"text": "Bài viết có mật khẩu riêng nội bộ xyz này.", "genre": "social"}},
+            },
+            public_safe=False,
+        )
+        self.assertFalse(r_priv["result"]["isError"])
+        # Chế độ riêng tư thấy tell tùy biến (id TELL_*), chế độ public-safe thì không
+        self.assertIn("TELL_", r_priv["result"]["content"][0]["text"])
+        self.assertNotIn("TELL_", r_pub["result"]["content"][0]["text"])
+
+        # compare / learn_corpus ở public-safe cũng không được nạp tell riêng
+        probe = "Bài viết có mật khẩu riêng nội bộ xyz này."
+        cmp_priv = core.compare_before_after(probe, "Bài viết ngắn.", genre="social", include_custom_tells=True)
+        cmp_pub = core.compare_before_after(probe, "Bài viết ngắn.", genre="social", include_custom_tells=False)
+        self.assertGreater(cmp_priv["slop_before"], cmp_pub["slop_before"])
 
         # 4. ContentBundle v1.1 phải che RED3 secret khỏi image_prompt_en & source_text và đặt export_ready=False
         b_sec = core.export_content_bundle(
@@ -420,6 +439,72 @@ class TestV6Features(unittest.TestCase):
         self.assertFalse(b_sec["export_ready"])
         self.assertNotIn("sk-1234567890", b_sec["source_text"])
         self.assertNotIn("sk-1234567890", b_sec["visualize_image_brief"]["image_prompt_en"])
+
+    def test_16_pr1_review_g3_false_positives_and_robustness(self) -> None:
+        human_sentences = [
+            "Có những ngày tui chạy 3 đơn giao tận Thủ Đức, về tới nhà là 11 giờ đêm…",
+            "Mấy tuần nay bạn hỏi về thuế khoán 2026, nên tui ghi lại 3 mốc: 1 tỷ, 500 triệu và 100 triệu.",
+            "Lỗi không nằm ở phần mềm mà nằm ở chỗ nhân viên nhập sai mã kho",
+            "Tôi nghỉ việc không hẳn vì lương thấp mà vì sếp hay chửi…",
+            "Làm bánh mì không cần lò xịn, chỉ cần bột ngon…",
+            "Mẹ tôi ngồi nhâm nhi ly cà phê sữa ở hiên nhà",
+            "Thử so cái hóa đơn tháng 3 với tháng 4…",
+            "Nói một cách đơn giản thì hóa đơn này sai mã số thuế",
+            "giảm 80% thời gian kiểm hàng, từ 5 tiếng còn 1 tiếng",
+        ]
+        for s in human_sentences:
+            for genre in ("social", "micro_social"):
+                res = core.run_publish_gate(s, genre=genre)
+                g3 = [f["rule_id"] for f in res["report"]["findings"] if f["rule_id"].startswith("G3_")]
+                self.assertEqual(g3, [], msg=f"{genre}: {s!r}")
+                self.assertTrue(res["gates"][2]["passed"], msg=f"{genre}: {s!r} -> {res['gates'][2]}")
+
+        # Vẫn bắt đúng bản máy: không mốc cụ thể trong 2 câu đầu
+        for s in ("Có những ngày mình chỉ muốn dừng lại và lắng nghe bản thân.", "Mấy tuần nay bạn hỏi mình mãi về chuyện này."):
+            res = core.run_publish_gate(s, genre="social")
+            self.assertFalse(res["gates"][2]["passed"], msg=s)
+
+        # Khuôn đóng khung chỉ bắt khi chốt đoạn bằng vế trừu tượng
+        clichee = core.analyze_text("Bí quyết chưa bao giờ nằm ở công cụ, mà nằm ở tư duy.", genre="social")
+        self.assertIn("G3_FRAMED_CLOSING_CLICHE", [f["rule_id"] for f in clichee["findings"]])
+
+    def test_17_nested_quantifier_guard_corpus_long_samples_and_mcp_drain(self) -> None:
+        self.assertTrue(core._has_unbounded_nested_quant(r"(a+)+$"))
+        self.assertTrue(core._has_unbounded_nested_quant(r"((?:\w+ )+x)*"))
+        self.assertTrue(core._has_unbounded_nested_quant(r"(\w{2,})*"))
+        self.assertFalse(core._has_unbounded_nested_quant(r"(?:\w+ ){2,3}ngủ"))
+        self.assertFalse(core._has_unbounded_nested_quant(r"[+*]+(?:abc|def)"))
+        self.assertFalse(core._has_unbounded_nested_quant(r"\(\w+\)+"))
+
+        bounded = {"id": "CUSTOM_BOUNDED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "bounded", "pattern": r"(?:\w+ ){2,3}ngủ"}
+        nested = {"id": "CUSTOM_NESTED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "nested", "pattern": r"(\w+ )+ngủ"}
+        rep = core.analyze_text(
+            "Hôm qua tui đi ngủ rất sớm vì mệt quá.",
+            genre="social",
+            user_config={"custom_rules": [bounded, nested]},
+        )
+        self.assertIn("CUSTOM_BOUNDED", [f["rule_id"] for f in rep["findings"]])
+        self.assertEqual(rep["skipped_rules"], [{"rule_id": "CUSTOM_NESTED", "reason": "nested_unbounded_quantifier"}])
+
+        # learn_from_corpus bỏ qua bài quá dài thay vì làm hỏng cả lượt
+        good = "Sáng nay tui mở quán lúc 5h30, đếm 14 khay sườn rồi xếp lên kệ cho khách ghé mua."
+        too_long = "tui " * (core.MAX_TEXT_CHARS // 4 + 10)
+        res = core.learn_from_corpus([good, too_long, good + " Chiều xuống thì hết sạch."], name="long-skip")
+        self.assertEqual(res["corpus_summary"]["skipped_long"], 1)
+        self.assertEqual(res["corpus_summary"]["kept_clean"], 2)
+
+        # Dòng MCP quá dài: bỏ nốt phần còn lại của dòng rồi mới báo lỗi, tin nhắn kế tiếp đọc sạch
+        old_max = mcp.MAX_CONTENT_LENGTH_BYTES
+        mcp.MAX_CONTENT_LENGTH_BYTES = 100
+        try:
+            payload = b'{"jsonrpc":"2.0","id":1,"method":"ping","pad":"' + b"x" * 20000 + b'"}\n'
+            stream = io.BytesIO(payload + b'{"jsonrpc":"2.0","id":2,"method":"ping"}\n')
+            with self.assertRaises(ValueError):
+                mcp._read_message(stream)
+            msg, _ = mcp._read_message(stream)
+            self.assertEqual(msg["id"], 2)
+        finally:
+            mcp.MAX_CONTENT_LENGTH_BYTES = old_max
 
     def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
         guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"

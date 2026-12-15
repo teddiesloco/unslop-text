@@ -521,6 +521,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             str(arguments["after_text"]),
             genre=str(arguments.get("genre", "social")),
             voice_profile=arguments.get("voice_profile") or None,
+            include_custom_tells=(not public_safe),
         )
         if res["verdict"] == "IMPROVED" and not public_safe:
             res["support_project"] = _star_card()
@@ -533,6 +534,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             archetype_id=arguments.get("archetype_id"),
             genre=str(arguments.get("genre", "social")),
             max_sample_slop=int(arguments.get("max_sample_slop", 45)),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_extract_voice":
         samples = [str(s) for s in arguments.get("samples", [])]
@@ -813,6 +815,10 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
         if not first:
             return None, False
         if len(first) >= max_line and not first.endswith(b"\n"):
+            while True:
+                chunk = stream.readline(max_line)
+                if not chunk or chunk.endswith(b"\n"):
+                    break
             raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
         stripped = first.strip()
         if not stripped:

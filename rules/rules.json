@@ -1018,7 +1018,7 @@
       "lang": "vi",
       "genres_only": ["social", "micro_social", "sales", "script"],
       "label": "Soft-AI Gen-3 — Ẩn dụ đạo cụ gượng ép kiểu GPT",
-      "pattern": "(?:bạn cứ hình dung một\\b|cứ tưởng tượng (?:bạn|một)\\b|hãy thử tưởng tượng một\\b|nó giống hệt cái\\b|thử so cái [^.\\n]{2,30} với |căn bếp bật (?:gas )?lửa|ngồi nhâm nhi ly cà phê)",
+      "pattern": "(?:bạn cứ hình dung một\\b|cứ tưởng tượng (?:bạn|một)\\b|hãy thử tưởng tượng một\\b|nó giống hệt cái\\b|căn bếp bật (?:gas )?lửa)",
       "suggestion": "Bỏ đạo cụ ẩn dụ kịch bản (căn bếp, cái cân, chùm chìa khóa, ly cà phê...); mô tả thẳng cơ chế vận hành ngoài đời thật."
     },
     {
@@ -1042,7 +1042,7 @@
       "lang": "vi",
       "genres_only": ["social", "micro_social", "sales", "script"],
       "label": "Soft-AI Gen-3 — Câu chốt triết lý đóng khung đối lập kiểu GPT",
-      "pattern": "(?:(?:chưa bao giờ|không) nằm ở [^.\\n]{3,55} mà nằm ở|không (?:còn )?thắng ở chỗ [^.\\n]{3,55} mà thắng ở chỗ|không hẳn vì [^.\\n]{3,55} mà vì|làm [^.\\n]{2,25} không cần [^.\\n]{3,50} chỉ cần|đó là cách giữ cho [^.\\n]{3,40} còn nóng)",
+      "pattern": "(?:(?:chưa bao giờ|không) nằm ở [^.\\n]{3,55} mà nằm ở (?:chỗ )?(?:cách|tư duy|thái độ|tâm thế|sự|lòng|tấm lòng|con người|niềm tin|chữ tín|giá trị|trải nghiệm)\\b[^.\\n\\d]{0,40}[.!?…]*[ \\t]*(?:\\n[ \\t]*\\n|\\n?\\Z)|không (?:còn )?thắng ở chỗ [^.\\n]{3,55} mà thắng ở chỗ|đó là cách giữ cho [^.\\n]{3,40} còn nóng)",
       "suggestion": "Nói thẳng nguyên nhân hoặc hành động cụ thể; bỏ khuôn triết lý đối lập hai vế kiểu máy."
     },
     {
@@ -1078,7 +1078,7 @@
       "lang": "vi",
       "genres_only": ["social", "micro_social", "sales", "script"],
       "label": "Soft-AI Gen-3 — Cụm dịch máy xa khẩu ngữ nghề Việt Nam",
-      "pattern": "(?:cái sự rối đó|chèn đủ loại biểu tượng|đứng chung một dòng báo động|nói một cách đơn giản thì|hãy luôn nhớ một điều rằng)",
+      "pattern": "(?:cái sự rối đó|chèn đủ loại biểu tượng|đứng chung một dòng báo động|hãy luôn nhớ một điều rằng)",
       "suggestion": "Dùng đúng tiếng nghề đời thường (nhét icon, quy trình rối nùi, chung cột báo lỗ) và bỏ giọng chỉ bảo bề trên."
     },
     {

@@ -52,7 +52,10 @@ DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
-NESTED_QUANT_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*{]")
+UNBOUNDED_BRACE_RE = re.compile(r"\{\d+,\}")
+OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
+G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
+ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
 BENTO_QUOTE_LINE_RE = re.compile(r"^\s*>\s*[•\-*]", re.MULTILINE)
@@ -177,7 +180,7 @@ VI_CONCRETE_RE = re.compile(
 TIME_DATE_RE = re.compile(r"\b(?:\d{1,2}h(?:\d{2})?|\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}:\d{2})\b")
 QUOTE_RE = re.compile(r'["“][^"”\n]{6,120}["”]')
 HOOK_BAD_RE = re.compile(
-    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về|trải lòng)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới)|có những ngày\b|có những lúc\b)",
+    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về|trải lòng)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới))",
     re.IGNORECASE,
 )
 
@@ -189,6 +192,69 @@ def _has_concrete_anchor(text: str) -> bool:
         or QUOTE_RE.search(text)
         or VI_CONCRETE_RE.search(text)
     )
+
+
+def _opening_window(text: str, start: int) -> str:
+    """Hai câu đầu kể từ vị trí `start` (tối đa 400 ký tự) — vùng xét mốc cụ thể cho câu mở bài."""
+    pos = start
+    while pos < len(text) and text[pos].isspace():
+        pos += 1
+    end = pos
+    for _ in range(2):
+        m = OPENING_SENT_END_RE.search(text, end)
+        if not m:
+            end = len(text)
+            break
+        end = m.end()
+    return text[pos:min(end, pos + 400)]
+
+
+def _has_unbounded_nested_quant(pattern: str) -> bool:
+    """True nếu nhóm chứa lượng từ không cận trên (`+`, `*`, `{n,}`) lại bị lượng từ không cận trên bọc ngoài (nguy cơ ReDoS).
+    Lượng từ có cận trên như `(?:\\w+ ){2,3}` được phép."""
+    n = len(pattern)
+
+    def unbounded_at(j: int) -> bool:
+        if j >= n:
+            return False
+        c = pattern[j]
+        return c in "+*" or (c == "{" and UNBOUNDED_BRACE_RE.match(pattern, j) is not None)
+
+    stack: list[bool] = []
+    in_class = False
+    i = 0
+    while i < n:
+        c = pattern[i]
+        if c == "\\":
+            i += 2
+            continue
+        if in_class:
+            if c == "]":
+                in_class = False
+            i += 1
+            continue
+        if c == "[":
+            in_class = True
+            i += 1
+            if i < n and pattern[i] == "^":
+                i += 1
+            if i < n and pattern[i] == "]":
+                i += 1
+            continue
+        if c == "(":
+            stack.append(False)
+        elif c == ")":
+            if stack:
+                inner = stack.pop()
+                outer = unbounded_at(i + 1)
+                if inner and outer:
+                    return True
+                if stack and (inner or outer):
+                    stack[-1] = True
+        elif stack and unbounded_at(i):
+            stack[-1] = True
+        i += 1
+    return False
 
 SUPPORTED_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".docx",
@@ -598,6 +664,7 @@ def _match_regex_rules(
     allowlist: set[str],
     disabled: set[str],
     extra_rules: list[dict[str, Any]],
+    skipped_rules: list[dict[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     genre_cfg = rules_data["genres"][genre]
     plan = _get_rule_plan(rules_data, genre, lang)
@@ -624,6 +691,15 @@ def _match_regex_rules(
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
+        # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng
+        if rid in G3_ANCHOR_EXEMPT_RULES and _has_concrete_anchor(_opening_window(text, m.start())):
+            return
+        # Con số % tròn nhưng có phép tính đầu-cuối ("từ 5 tiếng còn 1 tiếng") là số đo thật
+        if rid == "G3_EMPTY_ROUND_PCT":
+            ctx = text[max(0, m.start() - 80): m.end() + 80]
+            for fm in ROUND_PCT_FROM_TO_RE.finditer(ctx):
+                if _has_concrete_anchor(fm.group(1)) and _has_concrete_anchor(fm.group(2)):
+                    return
         line, col = line_col_from_offset(text, m.start())
         # Miễn phạt lời thoại trích dẫn trực tiếp trong thân bài storytelling cho LEX_IMAGINE_OPENER
         if rid == "LEX_IMAGINE_OPENER" and line > 2:
@@ -678,11 +754,15 @@ def _match_regex_rules(
             if rlang != "any" and rlang != lang:
                 continue
             flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
-            if NESTED_QUANT_RE.search(str(rule.get("pattern", ""))):
+            if _has_unbounded_nested_quant(str(rule.get("pattern", ""))):
+                if skipped_rules is not None:
+                    skipped_rules.append({"rule_id": rid, "reason": "nested_unbounded_quantifier"})
                 continue
             try:
                 rx = _compile_cached(rule["pattern"], flags)
             except re.error:
+                if skipped_rules is not None:
+                    skipped_rules.append({"rule_id": rid, "reason": "invalid_regex"})
                 continue
             for m in rx.finditer(text):
                 _record(rule, m)
@@ -1397,6 +1477,8 @@ def analyze_text(
     if len(text) > MAX_TEXT_CHARS:
         raise ValueError(f"Văn bản vượt giới hạn an toàn {MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi kiểm định.")
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    # Có chủ đích: `analysis_text` (đã bóc thẻ màu Zalo) chỉ dùng cho thống kê từ/đoạn/câu/ngôn ngữ;
+    # các luật regex, cadence, redundancy và formatting chạy trên `normalized` để line/col khớp văn bản gốc người dùng.
     analysis_text = ZALO_COLOR_TAG_RE.sub("", normalized)
     genre_cfg = dict(rules["genres"][genre])
     if genre == "social":
@@ -1455,13 +1537,15 @@ def analyze_text(
             "total_findings": 0,
             "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "human_counterweight")},
             "findings": [],
+            "skipped_rules": [],
             "human_signals": [],
             "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0},
             "platform_hint": _infer_platform([], rules),
         }
 
     findings: list[dict[str, Any]] = []
-    findings.extend(_match_regex_rules(normalized, rules, genre, lang, allowlist, disabled, extra_rules))
+    skipped_rules: list[dict[str, str]] = []
+    findings.extend(_match_regex_rules(normalized, rules, genre, lang, allowlist, disabled, extra_rules, skipped_rules))
 
     dialect_stats: dict[str, Any] = {"dialect": eff_dialect, "clash_count": 0, "caricature_flags": 0}
     if eff_dialect and lang == "vi":
@@ -1598,6 +1682,7 @@ def analyze_text(
         "dimensions": dimensions,
         "score_breakdown": score_breakdown,
         "findings": findings,
+        "skipped_rules": skipped_rules,
         "human_signals": human_signals,
         "metrics": metrics,
         "platform_hint": _infer_platform(findings, rules),
@@ -2383,6 +2468,7 @@ def learn_from_corpus(
     archetype_id: str | None = None,
     max_sample_slop: int = 45,
     genre: str = "social",
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """
     Chưng cất ẩn danh 100% DNA văn phong, spacing, nhịp câu, phân tầng TOP vs BOTTOM
@@ -2393,6 +2479,7 @@ def learn_from_corpus(
     total_redactions = 0
     skipped_short = 0
     skipped_slop = 0
+    skipped_long = 0
     analyzed: list[dict[str, Any]] = []
     clean_texts: list[str] = []
 
@@ -2402,11 +2489,14 @@ def learn_from_corpus(
             continue
         sanitized, red = sanitize_for_learning(norm["text"])
         total_redactions += red
+        if len(sanitized) > MAX_TEXT_CHARS:
+            skipped_long += 1
+            continue
         words = WORD_RE.findall(sanitized)
         if len(words) < 12:
             skipped_short += 1
             continue
-        rep = analyze_text(sanitized, label="sample", genre=genre, rules_data=rules)
+        rep = analyze_text(sanitized, label="sample", genre=genre, rules_data=rules, include_custom_tells=include_custom_tells)
         if rep["slop_score"] > max_sample_slop:
             skipped_slop += 1
             continue
@@ -2439,7 +2529,7 @@ def learn_from_corpus(
 
     if not analyzed:
         raise ValueError(
-            f"Không đủ bài mẫu hợp lệ để học (đầu vào={total_input}, quá ngắn={skipped_short}, bị lọc do slop>{max_sample_slop}={skipped_slop})."
+            f"Không đủ bài mẫu hợp lệ để học (đầu vào={total_input}, quá ngắn={skipped_short}, quá dài>{MAX_TEXT_CHARS:,} ký tự={skipped_long}, bị lọc do slop>{max_sample_slop}={skipped_slop})."
         )
 
     def _summarize(group: list[dict[str, Any]]) -> dict[str, Any]:
@@ -2571,6 +2661,7 @@ def learn_from_corpus(
             "kept_clean": len(analyzed),
             "skipped_short": skipped_short,
             "skipped_high_slop": skipped_slop,
+            "skipped_long": skipped_long,
             "max_sample_slop": max_sample_slop,
         },
         "overall_metrics": overall,
@@ -2681,10 +2772,11 @@ def compare_before_after(
     voice_profile: dict[str, Any] | None = None,
     persona_profile: dict[str, Any] | None = None,
     dialect: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ."""
-    rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect)
-    rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect)
+    rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect, include_custom_tells=include_custom_tells)
+    rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect, include_custom_tells=include_custom_tells)
 
     occ_before = _extract_fact_occurrences(before_text)
     occ_after = _extract_fact_occurrences(after_text)
