@@ -166,10 +166,10 @@ unslop corpus fit my-voice draft.md                      # điểm khớp 0–10
 unslop corpus exemplars my-voice "chốt đơn cuối tuần" -k 3  # bài mẫu thật gần chủ đề (BM25 + tương tác)
 unslop corpus copy-risk my-voice draft.md                # tỷ lệ chép nguyên văn 8-gram
 unslop corpus train-humanness --human human.jsonl --ai ai.jsonl   # hồi quy logistic, FPR held-out ≤ 5%
-unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn phong người thật"
+unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn phong người thật" (mô hình khác: --humanness-model PATH)
 ```
 
-- ~43 đặc trưng văn phong tiếng Việt (nhịp câu, dòng/đoạn, dấu câu, emoji/hashtag, đại từ, trợ từ, viết tắt đời thường, từ nối văn AI) + Burrows Delta hư từ. Sau `calibrate`, điểm là xác suất "đúng giọng" so với bài AI và tác giả khác (60 ≈ mức của 10% bài out-of-fold kém nhất của chính bạn); chưa calibrate thì điểm theo khoảng cách phân vị.
+- ~50 đặc trưng văn phong & cấu trúc tiếng Việt (nhịp câu, dòng/đoạn, dấu câu, emoji/hashtag, đại từ, trợ từ, viết tắt đời thường, từ nối văn AI, kết răn dạy, câu hỏi mời tương tác, bộ ba, câu đối xứng, số tròn) + Burrows Delta hư từ. Sau `calibrate`, điểm là xác suất "đúng giọng" so với bài AI và tác giả khác (60 ≈ mức của 10% bài out-of-fold kém nhất của chính bạn); chưa calibrate thì điểm theo khoảng cách phân vị.
 - MCP `--public-safe`: corpus chỉ mở khi nhãn có trong `UNSLOP_PUBLIC_CORPORA`, `persona_slug` chỉ nạp khi có trong `UNSLOP_PUBLIC_PERSONAS` (mặc định khóa cả hai).
 
 ---

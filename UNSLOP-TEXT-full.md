@@ -6862,7 +6862,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
-        corpus_label=args.corpus, humanness_model=args.humanness,
+        corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -6938,13 +6938,17 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             f"đoạn chép dài nhất {res['longest_copied_words']} chữ) → {'⚠️ QUÁ NGƯỠNG' if res['flagged'] else 'an toàn'}"
         )
     elif c == "calibrate":
-        res = corpus_mod.calibrate(args.label, args.negatives, args.others, text_field=args.text_field)
+        res = corpus_mod.calibrate(
+            args.label, args.negatives, args.others, text_field=args.text_field,
+            progress=lambda line: print(line, file=sys.stderr, flush=True),
+        )
         rc = 0
         m = res["metrics"]
         msg = "\n".join(
             [
-                f"✅ Đã calibrate corpus '{res['label']}': AUC held-out {m['auc']} · bài của nhãn đạt ≥60: "
-                f"{m['self']['share_fit_ge_60']:.0%} (trung vị {m['self']['median_fit']})"
+                f"✅ Đã calibrate corpus '{res['label']}': AUC out-of-fold {m['auc']} · bài của nhãn ở fold giữ ngoài đạt ≥60: "
+                f"{m['self']['share_fit_ge_60']:.0%} (mục tiêu ~90%, trung vị {m['self']['median_fit']}) · "
+                f"bỏ {m['dropped_duplicates']} bài trùng, {m['dropped_overlap_with_label']} bài đối chứng trùng nhãn"
             ]
             + [
                 f"   {name}: AUC {s['auc']} · trung vị fit {s['median_fit']} · đạt ≥60 {s['share_fit_ge_60']:.0%} (n={s['n_test']})"
@@ -7904,8 +7908,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
     p_gate.add_argument("--corpus", default=None, metavar="LABEL", help="Thêm Cổng 6: đối chiếu văn phong với corpus riêng đã nạp")
-    p_gate.add_argument("--humanness", nargs="?", const=True, default=None, metavar="MODEL_PATH",
-                        help="Thêm Cổng 6: chấm p_human (mặc định $UNSLOP_HOME/models/humanness.json); đặt sau tệp đích")
+    p_gate.add_argument("--humanness", action="store_true",
+                        help="Thêm Cổng 6: chấm p_human bằng mô hình mặc định $UNSLOP_HOME/models/humanness.json")
+    p_gate.add_argument("--humanness-model", default=None, metavar="MODEL_PATH",
+                        help="Thêm Cổng 6: chấm p_human bằng tệp mô hình chỉ định")
     p_gate.set_defaults(func=cmd_gate)
 
     # clean
@@ -10178,6 +10184,8 @@ def run_publish_gate(
         gate6, style = _corpus_style_gate(normalized, corpus_label, humanness_model)
         out["gates"].append(gate6)
         out["corpus_style"] = style
+        if gate5_ok:
+            out["gates"][4]["detail"] = "ĐẠT 5 CỔNG NỀN — phán quyết cuối theo Cổng 6"
         if not gate6["passed"]:
             out["passed"] = False
             if gate5_ok:
@@ -10185,6 +10193,14 @@ def run_publish_gate(
         elif gate5_ok:
             out["verdict"] = "XUẤT BẢN (PASS 6/6)"
     return out
+
+
+# Chỗ giữ chỗ do người/AI để lại ("[cần bổ sung: …]", "[...]", "[Tên…]"): cấm xuất bản ở chế độ Cổng 6
+PLACEHOLDER_SLOT_RE = re.compile(
+    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\]"
+    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\]",
+    re.IGNORECASE,
+)
 
 
 def _corpus_style_gate(
@@ -10195,12 +10211,16 @@ def _corpus_style_gate(
 
     style: dict[str, Any] = {}
     parts: list[str] = []
-    ok = True
+    slots = [m.group(0)[:60] for m in PLACEHOLDER_SLOT_RE.finditer(text)]
+    ok = not slots
+    if slots:
+        style["placeholders"] = slots
+        parts.append(f"còn {len(slots)} chỗ giữ chỗ chưa điền (VD: {slots[0]}) — điền dữ kiện thật hoặc bỏ câu")
     if corpus_label:
         fit = corpus_mod.corpus_fit(text, corpus_label)
         risk = corpus_mod.copy_risk(text, corpus_label)
         style.update({"corpus_label": fit["label"], "fit": fit, "copy_risk": risk})
-        ok = fit["passed"] and not risk["flagged"]
+        ok = ok and fit["passed"] and not risk["flagged"]
         parts.append(f"Khớp corpus '{fit['label']}' {fit['fit_score']}/100 (≥ {fit['threshold']})")
         parts.append(f"trùng nguyên văn {risk['share']:.0%}" + (" — QUÁ NGƯỠNG" if risk["flagged"] else ""))
     if humanness_model:
@@ -11230,7 +11250,7 @@ import sys
 import unicodedata
 from collections import Counter
 from operator import mul
-from typing import Any, Iterable, Iterator
+from typing import Any, Callable, Iterable, Iterator
 
 import unslop_core as core
 from unslop_persona import get_unslop_home as unslop_home
@@ -11264,6 +11284,20 @@ HASHTAG_RE = re.compile(r"#[^\W_]\w*")
 MARKDOWN_RE = re.compile(r"\*\*[^*\n]+\*\*|^\s*#{1,6}\s", re.MULTILINE)
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
 LAUGH_RE = re.compile(r"(?:ha){2,}|(?:hi){2,}|(?:he){2,}|k{2,}|hix|huhu|kaka|keke")
+# Đặc trưng cấu trúc hay gặp ở văn AI "đã gọt": kết răn dạy, câu hỏi mời tương tác, bộ ba, đối xứng
+MORAL_RE = re.compile(
+    r"(?<![^\W_])(?:hãy|đừng|điều quan trọng|quan trọng nhất|nên nhớ|bài học|suy cho cùng|rốt cuộc|"
+    r"chúng ta cần|chúng ta nên|ai cũng nên|mỗi người|hành trình)(?![^\W_])"
+)
+CTA_RE = re.compile(
+    r"(?<![^\W_])(?:bạn thì sao|bạn nghĩ sao|còn bạn|bạn đã từng|mọi người thấy sao|mọi người nghĩ sao|"
+    r"bình luận|comment|để lại|kể cho mình|kể cho tui|chia sẻ cùng)(?![^\W_])"
+)
+TRIAD_RE = re.compile(r"[^\W\d_][^,;:.!?\n]{0,30}, [^,;:.!?\n]{1,30},? (?:và|hoặc|hay|lẫn|cùng) [^,;:.!?\n]{1,30}")
+PARALLEL_RE = re.compile(
+    r"(?<![^\W_])(?:không phải|không chỉ|không nằm ở|chẳng phải)(?![^\W_])[^.!?\n]{1,80}?(?<![^\W_])mà(?![^\W_])"
+)
+THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
 
 PRON_TUI = frozenset({"tui"})
 PRON_TOI = frozenset({"tôi"})
@@ -11342,8 +11376,45 @@ FEATURE_LABELS: dict[str, str] = {
     "laugh_p100": "Tiếng cười hihi/haha /100 chữ",
     "ttr": "Độ đa dạng từ (MATTR-50)",
     "ai_connector_p100": "Từ nối văn AI /100 chữ",
+    "moral_ending": "Kết bài răn dạy/khuyên đời (hãy/đừng/bài học…)",
+    "cta_ending": "Kết bằng câu hỏi/lời mời tương tác",
+    "triad_p100": "Liệt kê bộ ba (A, B và C / 3 gạch đầu dòng) /100 chữ",
+    "parallel_p100": "Câu đối xứng 'không phải X mà Y' /100 chữ",
+    "anaphora_ratio": "Tỷ lệ câu liền nhau mở cùng một chữ",
+    "para_sent_cv": "Độ so le độ dài câu trong đoạn (CV)",
+    "round_number_ratio": "Tỷ lệ số tròn (chia hết cho 5)",
 }
 FEATURE_NAMES: tuple[str, ...] = tuple(FEATURE_LABELS)
+CLASSIFIER_FEATURES: tuple[str, ...] = FEATURE_NAMES + tuple(f"fw:{w}" for w in FUNCTION_WORDS)
+HUMANNESS_SCHEMA = "unslop.humanness_model.v1"
+
+
+def _engagement(row: dict[str, Any]) -> float:
+    """Điểm tương tác hữu hạn, không âm (NaN/Infinity/âm → 0) để JSON xuất ra luôn hợp lệ."""
+    eng = core._extract_engagement(row)
+    return max(0.0, eng) if math.isfinite(eng) else 0.0
+
+
+def _is_number(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _validate_linear_model(model: Any, feature_names: tuple[str, ...] | None, what: str) -> None:
+    """Kiểm schema mô hình logistic đã lưu; sai → ValueError (không lộ đường dẫn tệp)."""
+    names = model.get("feature_names") if isinstance(model, dict) else None
+    ok = (
+        isinstance(names, list)
+        and bool(names)
+        and (list(feature_names) == names if feature_names else set(names) <= set(FEATURE_NAMES))
+        and all(
+            isinstance(model.get(k), list) and len(model[k]) == len(names) and all(_is_number(v) for v in model[k])
+            for k in ("mean", "std", "weights")
+        )
+        and all(v != 0 for v in model["std"])
+        and _is_number(model.get("bias"))
+    )
+    if not ok:
+        raise ValueError(f"{what} không hợp lệ hoặc tạo bởi phiên bản khác; hãy huấn luyện lại.")
 
 
 # ---------------------------------------------------------------- tiện ích chung
@@ -11459,7 +11530,7 @@ def _record_text(obj: dict[str, Any], text_field: str) -> str:
 # ---------------------------------------------------------------- đặc trưng văn phong
 
 def extract_features(text: str) -> dict[str, float]:
-    """Trích ~43 đặc trưng văn phong tiếng Việt, tất định (cùng đầu vào → cùng đầu ra)."""
+    """Trích ~50 đặc trưng văn phong & cấu trúc tiếng Việt, tất định (cùng đầu vào → cùng đầu ra)."""
     norm = _nfc(text).strip()
     raw_lines = norm.split("\n") if norm else []
     lines = [ln for ln in raw_lines if ln.strip()]
@@ -11486,6 +11557,35 @@ def extract_features(text: str) -> dict[str, float]:
             lower_starts += 1
         if s["text"].rstrip().endswith("?"):
             questions += 1
+
+    low = norm.lower()
+    last_para = paras[-1].lower() if paras else ""
+    bullet_runs: list[int] = []
+    run = 0
+    for ln in lines:
+        if BULLET_LINE_RE.match(ln) or NUMBERED_LINE_RE.match(ln):
+            run += 1
+            continue
+        if run:
+            bullet_runs.append(run)
+        run = 0
+    if run:
+        bullet_runs.append(run)
+    firsts = [s["words"][0].lower() for s in sents]
+    para_cvs: list[float] = []
+    for p in paras:
+        p_lens = [float(s["word_count"]) for s in core.split_sentences(p)]
+        if len(p_lens) >= 2:
+            para_cvs.append(statistics.pstdev(p_lens) / statistics.fmean(p_lens))
+    eligible_nums = 0
+    round_nums = 0
+    for tok in NUMBER_RE.findall(norm):
+        if "," in tok or ("." in tok and not THOUSANDS_RE.fullmatch(tok)):
+            continue
+        value = int(tok.replace(".", ""))
+        if value >= 10:
+            eligible_nums += 1
+            round_nums += value % 5 == 0
 
     counts = Counter(toks)
     bigrams = Counter(f"{a} {b}" for a, b in zip(toks, toks[1:]))
@@ -11536,7 +11636,14 @@ def extract_features(text: str) -> dict[str, float]:
         "casual_spelling_p100": count_in(CASUAL_SPELLINGS) * per100,
         "laugh_p100": sum(c for w, c in counts.items() if LAUGH_RE.fullmatch(w)) * per100,
         "ttr": _mattr(toks),
-        "ai_connector_p100": len(AI_CONNECTOR_RE.findall(norm.lower())) * per100,
+        "ai_connector_p100": len(AI_CONNECTOR_RE.findall(low)) * per100,
+        "moral_ending": 1.0 if MORAL_RE.search(last_para) else 0.0,
+        "cta_ending": 1.0 if (sents and sents[-1]["text"].rstrip().endswith("?")) or CTA_RE.search(last_para) else 0.0,
+        "triad_p100": (len(TRIAD_RE.findall(low)) + sum(1 for r in bullet_runs if r == 3)) * per100,
+        "parallel_p100": len(PARALLEL_RE.findall(low)) * per100,
+        "anaphora_ratio": sum(1 for a, b in zip(firsts, firsts[1:]) if a == b) / (n_sent - 1) if n_sent > 1 else 0.0,
+        "para_sent_cv": statistics.fmean(para_cvs) if para_cvs else 0.0,
+        "round_number_ratio": round_nums / eligible_nums if eligible_nums else 0.0,
     }
     return {name: round(float(feats[name]), 6) for name in FEATURE_NAMES}
 
@@ -11558,7 +11665,7 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
         text = _nfc(d.get("text", "")).strip()
         if not text:
             continue
-        rows.append((extract_features(text), _function_freqs(_tokens(text)), core._extract_engagement(d)))
+        rows.append((extract_features(text), _function_freqs(_tokens(text)), _engagement(d)))
     if not rows:
         raise ValueError("Corpus rỗng: cần ít nhất 1 bài có trường văn bản.")
     profile, top_idx = _profile_stats(rows, label)
@@ -11683,7 +11790,7 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
             duplicates += 1
             continue
         seen.add(key)
-        docs.append({"text": text, "engagement": core._extract_engagement(obj)})
+        docs.append({"text": text, "engagement": _engagement(obj)})
     if not docs:
         raise ValueError(f"Không có bài hợp lệ (trường '{text_field}') trong nguồn đã cho.")
 
@@ -11721,7 +11828,15 @@ def load_profile(label: str) -> dict[str, Any]:
     path = _corpus_dir(label) / "profile.json"
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có corpus '{label}'. Chạy: unslop corpus ingest {label} <tệp.jsonl>")
-    return json.loads(path.read_text(encoding="utf-8"))
+    profile = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(profile, dict) or profile.get("feature_names") != list(FEATURE_NAMES):
+        raise ValueError(f"Hồ sơ corpus '{label}' tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")
+    clf = profile.get("classifier")
+    if clf is not None:
+        _validate_linear_model(clf, CLASSIFIER_FEATURES, f"Mô hình calibrate của corpus '{label}'")
+        if not (_is_number(clf.get("p_ref")) and 0.0 < clf["p_ref"] < 1.0):
+            raise ValueError(f"Mô hình calibrate của corpus '{label}' không hợp lệ; chạy lại calibrate.")
+    return profile
 
 
 def _load_docs(label: str) -> list[dict[str, Any]]:
@@ -12014,6 +12129,37 @@ def _training_texts(paths: Iterable[str | os.PathLike[str]], text_field: str) ->
     return [t for t in (_record_text(obj, text_field) for obj in _read_jsonl(paths)) if t and core.WORD_RE.search(t)]
 
 
+def _text_key(text: str) -> str:
+    return hashlib.sha256(_nfc(text).strip().encode("utf-8")).hexdigest()
+
+
+def _dedupe(texts: list[str], seen: set[str], banned: frozenset[str] = frozenset()) -> tuple[list[str], int, int]:
+    """Giữ lần xuất hiện đầu (theo sha256 NFC); trả (bài giữ, số bài trùng bỏ, số bài thuộc `banned` bỏ)."""
+    kept: list[str] = []
+    dup = 0
+    overlap = 0
+    for t in texts:
+        key = _text_key(t)
+        if key in banned:
+            overlap += 1
+        elif key in seen:
+            dup += 1
+        else:
+            seen.add(key)
+            kept.append(t)
+    return kept, dup, overlap
+
+
+def _unique_name(name: str, used: set[str]) -> str:
+    out = name
+    i = 2
+    while out in used:
+        out = f"{name}#{i}"
+        i += 1
+    used.add(out)
+    return out
+
+
 def calibrate(
     label: str,
     negative_paths: Iterable[str | os.PathLike[str]],
@@ -12025,25 +12171,40 @@ def calibrate(
     iterations: int = 400,
     learning_rate: float = 0.5,
     l2: float = 1e-3,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Huấn luyện mô hình riêng cho `label`: bài của nhãn vs bài AI (negatives) + bài các corpus khác.
 
-    Đặc trưng = ~43 đặc trưng văn phong + tần suất hư từ (Burrows), chuẩn hóa theo mean/std gộp mọi tác giả
-    trong tập train. Kiểm định chéo K-fold phân tầng theo từng nguồn (seed cố định): dự đoán out-of-fold
-    (bài held-out của từng fold) dùng để báo AUC và chọn p_ref = phân vị 10% của bài đúng giọng; mô hình cuối
-    huấn luyện trên toàn bộ dữ liệu. Lưu trọng số + p_ref vào profile.json (không chứa văn bản gốc).
+    Đặc trưng = ~50 đặc trưng văn phong/cấu trúc + tần suất hư từ (Burrows), chuẩn hóa theo mean/std gộp mọi
+    tác giả trong tập train. Bài trùng (sha256 NFC) bị bỏ, bài có ở cả nhãn lẫn đối chứng bị loại khỏi đối chứng.
+    Kiểm định chéo K-fold phân tầng theo từng nguồn (seed cố định): dự đoán out-of-fold dùng để báo AUC;
+    p_ref = phân vị 10% điểm out-of-fold của bài đúng giọng thuộc fold 1..K-1, còn fold 0 giữ ngoài để báo
+    `self` khách quan. Mô hình cuối huấn luyện trên toàn bộ dữ liệu; lưu trọng số + p_ref vào profile.json.
     """
     label = validate_label(label)
     profile = load_profile(label)
-    groups: list[tuple[str, list[str]]] = [(label, [d["text"] for d in _load_docs(label)])]
-    for path in negative_paths:
-        groups.append((pathlib.Path(path).stem, _training_texts([path], text_field)))
+    label_seen: set[str] = set()
+    label_texts, dropped_dup, _ = _dedupe([d["text"] for d in _load_docs(label)], label_seen)
+    label_keys = frozenset(label_seen)
+    raw_groups: list[tuple[str, list[str]]] = [
+        (pathlib.Path(path).stem, _training_texts([path], text_field)) for path in negative_paths
+    ]
     for other in other_labels:
         other = validate_label(other)
         if other == label:
             raise ValueError(f"--others không được chứa chính nhãn '{label}'.")
-        groups.append((f"corpus:{other}", [d["text"] for d in _load_docs(other)]))
-    neg_groups = [(name, texts) for name, texts in groups[1:] if texts]
+        raw_groups.append((f"corpus:{other}", [d["text"] for d in _load_docs(other)]))
+    neg_seen: set[str] = set()
+    used_names: set[str] = {label}
+    dropped_overlap = 0
+    neg_groups: list[tuple[str, list[str]]] = []
+    for name, texts in raw_groups:
+        kept, dup, overlap = _dedupe(texts, neg_seen, label_keys)
+        dropped_dup += dup
+        dropped_overlap += overlap
+        if kept:
+            neg_groups.append((_unique_name(name, used_names), kept))
+    groups = [(label, label_texts), *neg_groups]
     if sum(len(texts) for _, texts in neg_groups) < 2:
         raise ValueError("Cần ít nhất 2 bài đối chứng (--negatives hoặc --others) có nội dung hợp lệ.")
     if len(groups[0][1]) < 8:
@@ -12051,9 +12212,11 @@ def calibrate(
 
     rng = random.Random(seed)
     # (vector, chỉ số nguồn, fold) — nguồn 0 là chính nhãn; chia fold xoay vòng sau khi xáo trộn trong từng nguồn
-    all_groups = [groups[0], *neg_groups]
+    all_groups = groups
     data: list[tuple[list[float], int, int]] = []
-    for gi, (_, texts) in enumerate(all_groups):
+    for gi, (name, texts) in enumerate(all_groups):
+        if progress:
+            progress(f"calibrate {label}: trích đặc trưng {name} ({len(texts)} bài)")
         vecs = [_style_vector(t) for t in texts]
         order = list(range(len(vecs)))
         rng.shuffle(order)
@@ -12071,15 +12234,24 @@ def calibrate(
         )
 
     oof: list[list[float]] = [[] for _ in all_groups]
+    self_calib: list[float] = []
+    self_holdout: list[float] = []
     for fold in range(folds):
+        if progress:
+            progress(f"calibrate {label}: fold {fold + 1}/{folds}")
         fold_model = fit_on([row for row in data if row[2] != fold])
         for vec, gi, f in data:
             if f == fold:
-                oof[gi].append(_predict(fold_model, vec))
+                p = _predict(fold_model, vec)
+                oof[gi].append(p)
+                if gi == 0:
+                    (self_holdout if fold == 0 else self_calib).append(p)
+    if progress:
+        progress(f"calibrate {label}: mô hình cuối trên toàn bộ {len(data)} bài")
     model = fit_on(data)
-    model["feature_names"] = list(FEATURE_NAMES) + [f"fw:{w}" for w in FUNCTION_WORDS]
+    model["feature_names"] = list(CLASSIFIER_FEATURES)
     p_pos = sorted(oof[0])
-    p_ref = _quantile(p_pos, 0.1)
+    p_ref = _quantile(sorted(self_calib), 0.1)
     model["p_ref"] = p_ref
 
     def fit_stats(ps: list[float]) -> dict[str, Any]:
@@ -12098,7 +12270,10 @@ def calibrate(
         "auc": round(_auc(p_pos, [p for ps in oof[1:] for p in ps]), 4),
         "folds": folds,
         "n_train": len(data),
-        "self": fit_stats(p_pos),
+        "dropped_duplicates": dropped_dup,
+        "dropped_overlap_with_label": dropped_overlap,
+        # Fold 0 không dùng để chọn p_ref → tỷ lệ ≥60 ở đây là số đo khách quan (mục tiêu ~0.9)
+        "self": {"basis": "fold 0 giữ ngoài (không dùng chọn p_ref)", "calibration_target": 0.9, **fit_stats(self_holdout)},
         "sources": sources,
     }
     model.update({
@@ -12128,11 +12303,17 @@ def train_humanness(
 ) -> dict[str, Any]:
     """Huấn luyện hồi quy logistic chuẩn hóa (thuần Python) phân biệt bài người thật / bài AI.
 
-    Tách phân tầng train / validation / test (seed cố định): ngưỡng p_human chọn trên validation sao cho
-    FPR (người thật bị gắn AI) ≤ max_fpr; AUC/FPR/TPR báo trên test riêng (khách quan, không dùng để chọn ngưỡng).
+    Bài trùng (sha256 NFC) chỉ giữ 1 bản; bài có ở cả 2 lớp bị bỏ khỏi cả 2. Tách phân tầng train / validation /
+    test (seed cố định): ngưỡng p_human chọn trên validation sao cho FPR (người thật bị gắn AI) ≤ max_fpr;
+    AUC/FPR/TPR báo trên test riêng (khách quan, không dùng để chọn ngưỡng).
     """
-    human = [extract_features(t) for t in _training_texts(human_paths, text_field)]
-    ai = [extract_features(t) for t in _training_texts(ai_paths, text_field)]
+    human_keys: set[str] = set()
+    ai_keys: set[str] = set()
+    human_texts, dup_h, _ = _dedupe(_training_texts(human_paths, text_field), human_keys)
+    ai_texts, dup_a, _ = _dedupe(_training_texts(ai_paths, text_field), ai_keys)
+    both = human_keys & ai_keys
+    human = [extract_features(t) for t in human_texts if _text_key(t) not in both]
+    ai = [extract_features(t) for t in ai_texts if _text_key(t) not in both]
     if len(human) < 8 or len(ai) < 8:
         raise ValueError(f"Cần tối thiểu 8 bài mỗi lớp (đang có {len(human)} bài người thật, {len(ai)} bài AI).")
 
@@ -12150,7 +12331,7 @@ def train_humanness(
     n_pos = sum(y for _, y in train)
     w_pos, w_neg = n / (2.0 * n_pos), n / (2.0 * (n - n_pos))
     model: dict[str, Any] = {
-        "schema": "unslop.humanness_model.v1",
+        "schema": HUMANNESS_SCHEMA,
         "schema_version": core.VERSION,
         "feature_names": list(FEATURE_NAMES),
         **_fit_logistic(
@@ -12169,6 +12350,8 @@ def train_humanness(
         "val_fpr": round(sum(1 for p in val_h if p < threshold) / len(val_h), 4),
         "n_human": len(human),
         "n_ai": len(ai),
+        "dropped_duplicates": dup_h + dup_a,
+        "dropped_cross_class": len(both),
         "n_train": n,
         "n_val_human": len(val[1]),
         "n_val_ai": len(val[0]),
@@ -12194,6 +12377,9 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có mô hình humanness tại {path}. Chạy: unslop corpus train-humanness --human … --ai …")
     model = json.loads(path.read_text(encoding="utf-8"))
+    _validate_linear_model(model, None, "Mô hình humanness")
+    if model.get("schema") != HUMANNESS_SCHEMA or not (_is_number(model.get("threshold")) and 0.0 <= model["threshold"] <= 1.0):
+        raise ValueError("Mô hình humanness không hợp lệ hoặc tạo bởi phiên bản khác; hãy huấn luyện lại.")
     feats = extract_features(text)
     p = _predict(model, [feats[f] for f in model["feature_names"]])
     return {
@@ -13071,9 +13257,16 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
     if name == "unslop_humanness_score":
         model_path = arguments.get("model_path")
-        if model_path and public_safe:
+        if not public_safe:
+            return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
+        if model_path:
             raise ValueError("model_path bị khóa trong --public-safe; chỉ dùng mô hình mặc định.")
-        return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
+        try:
+            res = corpus_mod.score_humanness(str(arguments["text"]))
+        except FileNotFoundError:
+            raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
+        res.pop("model_path")
+        return res
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

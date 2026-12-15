@@ -207,7 +207,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
-        corpus_label=args.corpus, humanness_model=args.humanness,
+        corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -283,13 +283,17 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             f"đoạn chép dài nhất {res['longest_copied_words']} chữ) → {'⚠️ QUÁ NGƯỠNG' if res['flagged'] else 'an toàn'}"
         )
     elif c == "calibrate":
-        res = corpus_mod.calibrate(args.label, args.negatives, args.others, text_field=args.text_field)
+        res = corpus_mod.calibrate(
+            args.label, args.negatives, args.others, text_field=args.text_field,
+            progress=lambda line: print(line, file=sys.stderr, flush=True),
+        )
         rc = 0
         m = res["metrics"]
         msg = "\n".join(
             [
-                f"✅ Đã calibrate corpus '{res['label']}': AUC held-out {m['auc']} · bài của nhãn đạt ≥60: "
-                f"{m['self']['share_fit_ge_60']:.0%} (trung vị {m['self']['median_fit']})"
+                f"✅ Đã calibrate corpus '{res['label']}': AUC out-of-fold {m['auc']} · bài của nhãn ở fold giữ ngoài đạt ≥60: "
+                f"{m['self']['share_fit_ge_60']:.0%} (mục tiêu ~90%, trung vị {m['self']['median_fit']}) · "
+                f"bỏ {m['dropped_duplicates']} bài trùng, {m['dropped_overlap_with_label']} bài đối chứng trùng nhãn"
             ]
             + [
                 f"   {name}: AUC {s['auc']} · trung vị fit {s['median_fit']} · đạt ≥60 {s['share_fit_ge_60']:.0%} (n={s['n_test']})"
@@ -1249,8 +1253,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
     p_gate.add_argument("--corpus", default=None, metavar="LABEL", help="Thêm Cổng 6: đối chiếu văn phong với corpus riêng đã nạp")
-    p_gate.add_argument("--humanness", nargs="?", const=True, default=None, metavar="MODEL_PATH",
-                        help="Thêm Cổng 6: chấm p_human (mặc định $UNSLOP_HOME/models/humanness.json); đặt sau tệp đích")
+    p_gate.add_argument("--humanness", action="store_true",
+                        help="Thêm Cổng 6: chấm p_human bằng mô hình mặc định $UNSLOP_HOME/models/humanness.json")
+    p_gate.add_argument("--humanness-model", default=None, metavar="MODEL_PATH",
+                        help="Thêm Cổng 6: chấm p_human bằng tệp mô hình chỉ định")
     p_gate.set_defaults(func=cmd_gate)
 
     # clean

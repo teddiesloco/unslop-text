@@ -797,9 +797,16 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
     if name == "unslop_humanness_score":
         model_path = arguments.get("model_path")
-        if model_path and public_safe:
+        if not public_safe:
+            return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
+        if model_path:
             raise ValueError("model_path bị khóa trong --public-safe; chỉ dùng mô hình mặc định.")
-        return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
+        try:
+            res = corpus_mod.score_humanness(str(arguments["text"]))
+        except FileNotFoundError:
+            raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
+        res.pop("model_path")
+        return res
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

@@ -5,6 +5,8 @@ import json
 import os
 import pathlib
 import random
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -210,6 +212,27 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertTrue(corpus.remove("ex")["removed"])
         self.assertFalse(corpus.remove("ex")["removed"])
 
+    def test_ingest_private_permissions_and_non_finite_engagement(self) -> None:
+        src = self.tmp / "nan.jsonl"
+        src.write_text(
+            '{"text": "cách pha cà phê muối tại nhà cho ngon", "likes": NaN}\n'
+            '{"text": "cách pha cà phê muối tại nhà cho thơm", "likes": Infinity}\n'
+            '{"text": "hôm nay dọn kho hàng tới tối mịt luôn", "likes": -5}\n',
+            encoding="utf-8",
+        )
+        res = corpus.ingest("nan", [src])
+        try:
+            cdir = pathlib.Path(res["path"])
+            self.assertEqual(stat.S_IMODE(cdir.stat().st_mode), 0o700)
+            for name in ("docs.jsonl", "profile.json", "shingles.bin"):
+                self.assertEqual(stat.S_IMODE((cdir / name).stat().st_mode), 0o600, msg=name)
+            ex = corpus.retrieve_exemplars("cà phê muối", "nan", k=3)
+            json.dumps(ex, allow_nan=False)
+            self.assertEqual([e["engagement"] for e in ex["exemplars"]], [0.0, 0.0])
+            json.dumps(corpus.load_profile("nan"), allow_nan=False)
+        finally:
+            corpus.remove("nan")
+
     def test_copy_risk_flags_copied_passage(self) -> None:
         copied = self.posts[0] + "\nhết rồi nha"
         risk = corpus.copy_risk(copied, "mau")
@@ -233,14 +256,54 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertFalse(ai["passed"])
         self.assertLess(ai["p_human"], ai["threshold"])
 
+    def test_humanness_drops_duplicates_and_cross_class_texts(self) -> None:
+        humans = _human_posts(31, 30)
+        ais = _ai_posts(32, 30)
+        shared = "bài này lỡ nằm ở cả hai tệp nên phải bị loại khỏi cả hai lớp"
+        h_file = _write_jsonl(self.tmp / "h_dup.jsonl", [{"text": t} for t in humans + [humans[0]] * 5 + [shared]])
+        a_file = _write_jsonl(self.tmp / "a_dup.jsonl", [{"text": t} for t in ais + [shared]])
+        m = corpus.train_humanness([h_file], [a_file], out=self.tmp / "dup_model.json")["metrics"]
+        own_dups = (len(humans) - len(set(humans))) + (len(ais) - len(set(ais)))
+        self.assertEqual((m["dropped_duplicates"], m["dropped_cross_class"]), (5 + own_dups, 1))
+        self.assertEqual((m["n_human"], m["n_ai"]), (len(set(humans)), len(set(ais))))
+
+    def test_broken_models_raise_value_error(self) -> None:
+        broken = self.tmp / "broken.json"
+        broken.write_text('{"schema": "khac", "weights": [1]}', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            corpus.score_humanness(IN_STYLE_DRAFT, model_path=broken)
+        r = subprocess.run(
+            [sys.executable, CLI, "corpus", "score-humanness", "--model", str(broken), "--no-star-prompt"],
+            input=IN_STYLE_DRAFT, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
+        corpus.ingest("hong", [self.corpus_file])
+        try:
+            prof_path = pathlib.Path(self.ingest_res["path"]).parent / "hong" / "profile.json"
+            prof = json.loads(prof_path.read_text(encoding="utf-8"))
+            prof["classifier"] = {"feature_names": ["x"], "weights": [1.0]}
+            prof_path.write_text(json.dumps(prof), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                corpus.corpus_fit(IN_STYLE_DRAFT, "hong")
+        finally:
+            corpus.remove("hong")
+
     def test_calibrate_separates_author_from_ai_and_other_authors(self) -> None:
         corpus.ingest("khac", [_write_jsonl(self.tmp / "khac.jsonl", [{"text": t} for t in _other_author_posts(21, 40)])])
         corpus.ingest("cal", [self.corpus_file])
+        (self.tmp / "sub").mkdir(exist_ok=True)
+        ai_same_stem = _write_jsonl(self.tmp / "sub" / "ai.jsonl", [{"text": t} for t in _ai_posts(14, 30)])
         try:
-            res = corpus.calibrate("cal", [self.ai_file], ["khac"])
-            self.assertGreaterEqual(res["metrics"]["auc"], 0.95)
-            self.assertGreaterEqual(res["metrics"]["self"]["share_fit_ge_60"], 0.85)
-            self.assertEqual(set(res["metrics"]["sources"]), {"ai", "corpus:khac"})
+            res = corpus.calibrate("cal", [self.ai_file, ai_same_stem, self.corpus_file], ["khac"])
+            m = res["metrics"]
+            self.assertGreaterEqual(m["auc"], 0.95)
+            self.assertGreaterEqual(m["self"]["share_fit_ge_60"], 0.75)
+            self.assertEqual(m["self"]["n_test"], 8)
+            self.assertEqual(set(m["sources"]), {"ai", "ai#2", "corpus:khac"})
+            self.assertEqual(m["dropped_overlap_with_label"], 40)
+            n_neg = sum(s["n_test"] for s in m["sources"].values())
+            self.assertEqual(n_neg, 200 + 30 + 40 - m["dropped_duplicates"])
             raw_profile = (pathlib.Path(self.ingest_res["path"]).parent / "cal" / "profile.json").read_text(encoding="utf-8")
             for frag in CASUAL_FRAGMENTS + AI_FRAGMENTS + OTHER_AUTHOR_FRAGMENTS:
                 self.assertNotIn(frag, raw_profile)
@@ -278,6 +341,12 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(g6["name"], "Văn phong người thật")
         self.assertTrue(g6["passed"], msg=g6["detail"])
         self.assertEqual(set(res["corpus_style"]), {"corpus_label", "fit", "copy_risk", "humanness"})
+        self.assertEqual(res["gates"][4]["detail"], "ĐẠT 5 CỔNG NỀN — phán quyết cuối theo Cổng 6")
+
+        slot = core.run_publish_gate(IN_STYLE_DRAFT + "\n\n[cần bổ sung: số đơn tháng này]", genre="social", corpus_label="mau")
+        self.assertFalse(slot["gates"][5]["passed"])
+        self.assertEqual(slot["corpus_style"]["placeholders"], ["[cần bổ sung: số đơn tháng này]"])
+        self.assertFalse(slot["passed"])
 
         copied = core.run_publish_gate(self.posts[0], genre="social", corpus_label="mau")
         self.assertFalse(copied["gates"][5]["passed"])
@@ -306,6 +375,16 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 pub_list = json.loads(self._call("unslop_corpus_list", {}, True)["content"][0]["text"])
                 self.assertEqual([c["label"] for c in pub_list["corpora"]], ["pub"])
                 self.assertTrue(self._call("unslop_humanness_score", {"text": "abc", "model_path": str(self.model_path)}, True)["isError"])
+                missing = self._call("unslop_humanness_score", {"text": "abc"}, True)
+                self.assertTrue(missing["isError"])
+                self.assertNotIn(str(self.tmp), missing["content"][0]["text"])
+                default_model = pathlib.Path(os.environ["UNSLOP_HOME"]) / "models" / "humanness.json"
+                default_model.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(self.model_path, default_model)
+                scored = self._call("unslop_humanness_score", {"text": AI_DRAFT}, True)
+                self.assertFalse(scored["isError"])
+                self.assertNotIn("model_path", json.loads(scored["content"][0]["text"]))
+                default_model.unlink()
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": ""}):
                 self.assertTrue(self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)["isError"])
             self.assertFalse(self._call("unslop_corpus_fit", fit_args, False)["isError"])
@@ -338,6 +417,12 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertGreaterEqual(json.loads(r_fit.stdout)["fit_score"], 60)
         r_gate = run("gate", str(draft), "--corpus", "cli-mau", "--format", "json")
         self.assertEqual(len(json.loads(r_gate.stdout)["gates"]), 6)
+        (self.tmp / "cli-home" / "models").mkdir(exist_ok=True)
+        shutil.copy(self.model_path, self.tmp / "cli-home" / "models" / "humanness.json")
+        r_hm = run("gate", "--humanness", str(draft), "--format", "json")
+        hm = json.loads(r_hm.stdout)
+        self.assertEqual(hm["label"], str(draft))
+        self.assertIn("humanness", hm["corpus_style"])
         r_bad = run("corpus", "fit", "../x", str(draft))
         self.assertEqual(r_bad.returncode, 2)
 

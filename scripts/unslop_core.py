@@ -1944,6 +1944,8 @@ def run_publish_gate(
         gate6, style = _corpus_style_gate(normalized, corpus_label, humanness_model)
         out["gates"].append(gate6)
         out["corpus_style"] = style
+        if gate5_ok:
+            out["gates"][4]["detail"] = "ĐẠT 5 CỔNG NỀN — phán quyết cuối theo Cổng 6"
         if not gate6["passed"]:
             out["passed"] = False
             if gate5_ok:
@@ -1951,6 +1953,14 @@ def run_publish_gate(
         elif gate5_ok:
             out["verdict"] = "XUẤT BẢN (PASS 6/6)"
     return out
+
+
+# Chỗ giữ chỗ do người/AI để lại ("[cần bổ sung: …]", "[...]", "[Tên…]"): cấm xuất bản ở chế độ Cổng 6
+PLACEHOLDER_SLOT_RE = re.compile(
+    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\]"
+    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\]",
+    re.IGNORECASE,
+)
 
 
 def _corpus_style_gate(
@@ -1961,12 +1971,16 @@ def _corpus_style_gate(
 
     style: dict[str, Any] = {}
     parts: list[str] = []
-    ok = True
+    slots = [m.group(0)[:60] for m in PLACEHOLDER_SLOT_RE.finditer(text)]
+    ok = not slots
+    if slots:
+        style["placeholders"] = slots
+        parts.append(f"còn {len(slots)} chỗ giữ chỗ chưa điền (VD: {slots[0]}) — điền dữ kiện thật hoặc bỏ câu")
     if corpus_label:
         fit = corpus_mod.corpus_fit(text, corpus_label)
         risk = corpus_mod.copy_risk(text, corpus_label)
         style.update({"corpus_label": fit["label"], "fit": fit, "copy_risk": risk})
-        ok = fit["passed"] and not risk["flagged"]
+        ok = ok and fit["passed"] and not risk["flagged"]
         parts.append(f"Khớp corpus '{fit['label']}' {fit['fit_score']}/100 (≥ {fit['threshold']})")
         parts.append(f"trùng nguyên văn {risk['share']:.0%}" + (" — QUÁ NGƯỠNG" if risk["flagged"] else ""))
     if humanness_model:
