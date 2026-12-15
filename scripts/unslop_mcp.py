@@ -513,6 +513,19 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_humanize_audit",
+        "description": "Phân tích từng dòng từng chữ thừa, văn giáo trình, truyện ngắn bịa ngôi 3 và fake khẩu ngữ để phẫu thuật Humanizer (Pha 2) trước khi giao bài.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Nội dung bản nháp cần rà từng dòng"},
+                "genre": {"type": "string", "default": "social"},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"}
+            },
+            "required": ["text"]
+        }
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -867,6 +880,14 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
         res.pop("model_path")
         return res
+    if name == "unslop_humanize_audit":
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return core.humanize_line_audit(
+            str(arguments["text"]),
+            genre=str(arguments.get("genre", "social")),
+            corpus_label=res_c,
+        )
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

@@ -1345,6 +1345,94 @@
       "label": "Soft-AI Gen-3 — Câu chốt tản văn răn dạy êm ái kiểu 'Một … gọn gàng giúp…'",
       "pattern": "(?:^|(?<=\\n))[ \\t]*(?:một\\s+[^\\W\\d_][^.\\n]{2,45}\\s+(?:gọn gàng|rõ ràng|tử tế|tươm tất|chỉn chu|đủ đầy)\\s+(?:giúp|sẽ giúp|không chỉ)\\b|đôi khi chỉ cần\\s+[^.\\n]{5,60}\\s+(?:là đủ|cũng đủ)\\b)",
       "suggestion": "Chốt bằng 1 kết quả cụ thể hoặc 1 câu ngắn dứt khoát; bỏ lời kết tản văn êm ái."
+    },
+    {
+      "id": "G4_FICTIONAL_THIRD_PERSON_SHOP",
+      "code": "G4A",
+      "dimension": "syntax",
+      "lang": "vi",
+      "severity": "error",
+      "weight": 14,
+      "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Anh chủ quán nhìn...')",
+      "fix": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
+      "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn)\\b",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_SENTIMENTAL_PROP_CLOSURE",
+      "code": "G4B",
+      "dimension": "cadence",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 12,
+      "label": "Tả đạo cụ cảm động giả tạo / đóng vòng kiểu truyện GPT ('mép giấy cong', 'trang giấy vẫn mở', 'đặt điện thoại xuống cạnh...')",
+      "fix": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
+      "pattern": "(?:mép\\s+giấy\\s+(?:đã\\s+)?cong|túi\\s+giấy\\s+[^.\\n]{0,30}đặt\\s+nghiêng|trang\\s+giấy\\s+vẫn\\s+mở|cuốn\\s+sổ\\s+(?:vẫn\\s+)?(?:còn|nằm|được\\s+cất)|đặt\\s+điện\\s+thoại\\s+xuống\\s+cạnh|nhìn\\s+màn\\s+hình\\s+một\\s+lúc)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_BALANCED_TWO_CLAUSE_MORAL",
+      "code": "G4C",
+      "dimension": "cadence",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 11,
+      "label": "Câu kết 2 vế đối xứng răn dạy ngầm ('A cứ chạy..., còn B thì... đi')",
+      "fix": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
+      "pattern": "(?:^|\\n)[^\\n]{2,55}\\bcứ\\s+(?:chạy|làm|giữ|đi|tiếp\\s+tục)[^\\n,]{0,40},\\s*còn\\s+[^\\n]{3,55}\\bthì\\s+[^\\n]{3,45}(?:đi|nhé|thôi|hãy)[.!…]*\\s*$",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter"
+      ]
+    },
+    {
+      "id": "G4_TEXTBOOK_COACHING_FILLER",
+      "code": "G4D",
+      "dimension": "lexical",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 10,
+      "label": "Câu giáo trình dạy học thừa chữ ('Sao mình không bắt đầu bằng việc...', 'Trước khi..., bạn thử...')",
+      "fix": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
+      "pattern": "(?:sao\\s+mình\\s+không\\s+bắt\\s+đầu\\s+bằng\\s+việc|trước\\s+khi\\s+(?:tăng|chi|trả\\s+tiền|bỏ\\s+tiền)[^.\\n,]{2,40},\\s*(?:bạn\\s+)?(?:hãy|thử)\\s+(?:kiểm\\s+tra|mở\\s+lại|lọc)|điều\\s+khó\\s+chịu\\s+nhất\\s+là\\s+nhiều\\s+lần|từ\\s+đó,\\s+bạn\\s+sẽ\\s+có\\s+việc\\s+cụ\\s+thể)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_BLOAT_NOMINALIZATION",
+      "code": "G4E",
+      "dimension": "redundancy",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 8,
+      "label": "Cụm danh từ hóa dài dòng thừa chữ ('bắt đầu bằng việc...', 'tạo thêm cơ hội bán hàng', 'đủ để cuộc trò chuyện bắt đầu lại')",
+      "fix": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
+      "pattern": "(?:bắt\\s+đầu\\s+bằng\\s+việc\\s+\\w+|tạo\\s+thêm\\s+cơ\\s+hội\\s+(?:bán\\s+hàng|kết\\s+nối)|đủ\\s+để\\s+cuộc\\s+trò\\s+chuyện\\s+bắt\\s+đầu\\s+lại|giúp\\s+(?:shop|bạn|doanh\\s+nghiệp)\\s+có\\s+thêm\\s+cơ\\s+hội)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter"
+      ]
     }
   ],
   "platform_signatures": {

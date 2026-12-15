@@ -5381,6 +5381,94 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "label": "Soft-AI Gen-3 — Câu chốt tản văn răn dạy êm ái kiểu 'Một … gọn gàng giúp…'",
       "pattern": "(?:^|(?<=\\n))[ \\t]*(?:một\\s+[^\\W\\d_][^.\\n]{2,45}\\s+(?:gọn gàng|rõ ràng|tử tế|tươm tất|chỉn chu|đủ đầy)\\s+(?:giúp|sẽ giúp|không chỉ)\\b|đôi khi chỉ cần\\s+[^.\\n]{5,60}\\s+(?:là đủ|cũng đủ)\\b)",
       "suggestion": "Chốt bằng 1 kết quả cụ thể hoặc 1 câu ngắn dứt khoát; bỏ lời kết tản văn êm ái."
+    },
+    {
+      "id": "G4_FICTIONAL_THIRD_PERSON_SHOP",
+      "code": "G4A",
+      "dimension": "syntax",
+      "lang": "vi",
+      "severity": "error",
+      "weight": 14,
+      "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Anh chủ quán nhìn...')",
+      "fix": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
+      "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn)\\b",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_SENTIMENTAL_PROP_CLOSURE",
+      "code": "G4B",
+      "dimension": "cadence",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 12,
+      "label": "Tả đạo cụ cảm động giả tạo / đóng vòng kiểu truyện GPT ('mép giấy cong', 'trang giấy vẫn mở', 'đặt điện thoại xuống cạnh...')",
+      "fix": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
+      "pattern": "(?:mép\\s+giấy\\s+(?:đã\\s+)?cong|túi\\s+giấy\\s+[^.\\n]{0,30}đặt\\s+nghiêng|trang\\s+giấy\\s+vẫn\\s+mở|cuốn\\s+sổ\\s+(?:vẫn\\s+)?(?:còn|nằm|được\\s+cất)|đặt\\s+điện\\s+thoại\\s+xuống\\s+cạnh|nhìn\\s+màn\\s+hình\\s+một\\s+lúc)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_BALANCED_TWO_CLAUSE_MORAL",
+      "code": "G4C",
+      "dimension": "cadence",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 11,
+      "label": "Câu kết 2 vế đối xứng răn dạy ngầm ('A cứ chạy..., còn B thì... đi')",
+      "fix": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
+      "pattern": "(?:^|\\n)[^\\n]{2,55}\\bcứ\\s+(?:chạy|làm|giữ|đi|tiếp\\s+tục)[^\\n,]{0,40},\\s*còn\\s+[^\\n]{3,55}\\bthì\\s+[^\\n]{3,45}(?:đi|nhé|thôi|hãy)[.!…]*\\s*$",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter"
+      ]
+    },
+    {
+      "id": "G4_TEXTBOOK_COACHING_FILLER",
+      "code": "G4D",
+      "dimension": "lexical",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 10,
+      "label": "Câu giáo trình dạy học thừa chữ ('Sao mình không bắt đầu bằng việc...', 'Trước khi..., bạn thử...')",
+      "fix": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
+      "pattern": "(?:sao\\s+mình\\s+không\\s+bắt\\s+đầu\\s+bằng\\s+việc|trước\\s+khi\\s+(?:tăng|chi|trả\\s+tiền|bỏ\\s+tiền)[^.\\n,]{2,40},\\s*(?:bạn\\s+)?(?:hãy|thử)\\s+(?:kiểm\\s+tra|mở\\s+lại|lọc)|điều\\s+khó\\s+chịu\\s+nhất\\s+là\\s+nhiều\\s+lần|từ\\s+đó,\\s+bạn\\s+sẽ\\s+có\\s+việc\\s+cụ\\s+thể)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter",
+        "blog"
+      ]
+    },
+    {
+      "id": "G4_BLOAT_NOMINALIZATION",
+      "code": "G4E",
+      "dimension": "redundancy",
+      "lang": "vi",
+      "severity": "warn",
+      "weight": 8,
+      "label": "Cụm danh từ hóa dài dòng thừa chữ ('bắt đầu bằng việc...', 'tạo thêm cơ hội bán hàng', 'đủ để cuộc trò chuyện bắt đầu lại')",
+      "fix": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
+      "pattern": "(?:bắt\\s+đầu\\s+bằng\\s+việc\\s+\\w+|tạo\\s+thêm\\s+cơ\\s+hội\\s+(?:bán\\s+hàng|kết\\s+nối)|đủ\\s+để\\s+cuộc\\s+trò\\s+chuyện\\s+bắt\\s+đầu\\s+lại|giúp\\s+(?:shop|bạn|doanh\\s+nghiệp)\\s+có\\s+thêm\\s+cơ\\s+hội)",
+      "genres": [
+        "social",
+        "micro_social",
+        "sales",
+        "newsletter"
+      ]
     }
   ],
   "platform_signatures": {
@@ -8725,6 +8813,11 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),
     "G3_SAFE_DIARY_OPENER": ("mở lại", "ngồi lại", "lục lại", "nhìn lại", "dọn lại", "lật lại", "đọc lại", "ngẫm lại"),
     "G3_VAGUE_PEOPLE_ANAPHORA": ("có người", "người thì", "có chị", "có anh", "có khách"),
+    "G4_FICTIONAL_THIRD_PERSON_SHOP": ("chủ ", "nhân viên"),
+    "G4_SENTIMENTAL_PROP_CLOSURE": ("giấy", "cuốn sổ", "điện thoại", "màn hình"),
+    "G4_BALANCED_TWO_CLAUSE_MORAL": ("còn ",),
+    "G4_TEXTBOOK_COACHING_FILLER": ("bắt đầu", "trước khi", "khó chịu", "từ đó"),
+    "G4_BLOAT_NOMINALIZATION": ("bằng việc", "cơ hội", "trò chuyện"),
     "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
 }
 
@@ -11564,6 +11657,91 @@ def run_benchmark(eval_path: pathlib.Path | None = None) -> dict[str, Any]:
         "by_genre": per_genre,
         "passed": (fp == 0 and fn == 0 and len(cases) >= 40),
     }
+
+
+_BLOAT_PHRASES_RE = re.compile(
+    r"(?:bắt\s+đầu\s+bằng\s+việc|có\s+thể\s+nói\s+(?:là|rằng)|thực\s+sự\s+là|một\s+cách\s+\w+|giúp\s+(?:cho\s+)?việc|tạo\s+thêm\s+cơ\s+hội|dành\s+thời\s+gian\s+để|bên\s+cạnh\s+đó|nhìn\s+chung|nói\s+tóm\s+lại|điều\s+quan\s+trọng\s+là|không\s+chỉ\s+[^,.\n]{3,35}\s+mà\s+còn)",
+    FLAGS_IU,
+)
+_COLLOQUIAL_ALIVE_RE = re.compile(
+    r"(?:\b(?:ko|đc|hông|hem|hơm|chớ|dồi|thiệt|vãi|sml|kkkk|keke|haha|hihi|huhu|hén|nhen|mấy\s+bồ|quí\s+dị|trời\s+ơi|bỏ\s+mẹ)\b|:\)|:D|:\)\)|\([^()]{6,65}\))",
+    FLAGS_IU,
+)
+
+def humanize_line_audit(
+    text: str,
+    *,
+    genre: str = "social",
+    corpus_label: str | None = None,
+) -> dict[str, Any]:
+    """Phân tích từng dòng/từng đoạn để phẫu thuật Humanizer: chỉ rõ chữ thừa, văn giáo trình, truyện bịa & fake khẩu ngữ."""
+    rep = analyze_text(text, genre=genre)
+    lines = [ln.strip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
+    line_issues: list[dict[str, Any]] = []
+    bloat_hits_total = 0
+    for idx, ln in enumerate(lines, 1):
+        wc = len(WORD_RE.findall(ln))
+        flags: list[str] = []
+        cuts: list[str] = []
+        for m in _BLOAT_PHRASES_RE.finditer(ln):
+            bloat_hits_total += 1
+            flags.append(f"thừa chữ: '{m.group(0)}'")
+            cuts.append(f"cắt gọn cụm '{m.group(0)}' thành động từ trực tiếp")
+        # Check findings landing on this line
+        ln_low = ln.lower()
+        for f in rep.get("findings", []):
+            snip = str(f.get("snippet") or "").strip().lower()
+            if snip and snip[:25] in ln_low:
+                rid = f.get("rule_id", "")
+                if rid.startswith(("G3_", "G4_")):
+                    flags.append(f"{rid}: {f.get('label', '')}")
+                    if f.get("fix"):
+                        cuts.append(str(f["fix"]))
+        if genre in ("social", "micro_social") and wc > 32 and (corpus_label in ("web5", "bantron", "hormozi", "butcher", None)):
+            flags.append(f"dòng dài ({wc} chữ) khó thở trên mobile")
+            cuts.append("chẻ thành 2 câu ngắn hoặc cắt bỏ 25% chữ giải thích")
+        if flags:
+            line_issues.append({
+                "line": idx,
+                "words": wc,
+                "text": ln[:140],
+                "flags": list(dict.fromkeys(flags)),
+                "surgical_cuts": list(dict.fromkeys(cuts)),
+            })
+
+    # Global fake-colloquial cosplay check (sticks 1 "tui" into stiff textbook prose without any real spoken voice)
+    low_all = text.lower()
+    tui_cnt = len(re.findall(r"\btui\b", low_all))
+    alive_cnt = len(_COLLOQUIAL_ALIVE_RE.findall(text))
+    global_flags: list[str] = []
+    if tui_cnt >= 1 and alive_cnt == 0 and (corpus_label == "web5" or genre == "social"):
+        global_flags.append(
+            "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
+        )
+    if corpus_label == "lpfb" and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+        global_flags.append(
+            "Sai bản chất lpfb: đang bịa truyện ngắn ngôi 3 ('Chị chủ shop...') thay vì nêu luận điểm gai góc + góc nhìn trực diện ngôi 1."
+        )
+
+    tot_lines = max(1, len(lines))
+    clean_ratio = max(0.0, 1.0 - (len(line_issues) / tot_lines))
+    readiness = max(0, min(100, round(100 - rep["slop_score"] * 1.3 - len(line_issues) * 7 - len(global_flags) * 15)))
+    return {
+        "humanizer_readiness": readiness,
+        "passed": (readiness >= 80 and len(global_flags) == 0 and rep["hard_errors"] == 0),
+        "slop_score": rep["slop_score"],
+        "total_lines": len(lines),
+        "flagged_lines": len(line_issues),
+        "bloat_hits": bloat_hits_total,
+        "clean_line_ratio": round(clean_ratio, 3),
+        "global_flags": global_flags,
+        "line_audit": line_issues,
+        "next_action": (
+            "Đạt độ mộc người thật — có thể qua Gate 6/6."
+            if (readiness >= 80 and len(global_flags) == 0 and rep["hard_errors"] == 0)
+            else "Chạy Pha 2 Phẫu Thuật Từng Dòng: xóa nhân vật bịa/câu giáo trình, cắt 20-30% chữ thừa ở các dòng bị gắn cờ rồi chấm lại."
+        ),
+    }
 ```
 
 
@@ -13835,6 +14013,19 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_humanize_audit",
+        "description": "Phân tích từng dòng từng chữ thừa, văn giáo trình, truyện ngắn bịa ngôi 3 và fake khẩu ngữ để phẫu thuật Humanizer (Pha 2) trước khi giao bài.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Nội dung bản nháp cần rà từng dòng"},
+                "genre": {"type": "string", "default": "social"},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"}
+            },
+            "required": ["text"]
+        }
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -14189,6 +14380,14 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
         res.pop("model_path")
         return res
+    if name == "unslop_humanize_audit":
+        raw_c = arguments.get("corpus_label")
+        res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        return core.humanize_line_audit(
+            str(arguments["text"]),
+            genre=str(arguments.get("genre", "social")),
+            corpus_label=res_c,
+        )
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

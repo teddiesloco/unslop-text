@@ -187,8 +187,8 @@ class TestV6Features(unittest.TestCase):
         resp_pub = mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, public_safe=True)
         full_names = {t["name"] for t in resp_full["result"]["tools"]}
         pub_names = {t["name"] for t in resp_pub["result"]["tools"]}
-        self.assertEqual(len(full_names), 30)
-        self.assertEqual(len(pub_names), 27)
+        self.assertEqual(len(full_names), 31)
+        self.assertEqual(len(pub_names), 28)
         self.assertIn("unslop_persona_clone", pub_names)
         self.assertIn("unslop_spy_analyze", pub_names)
         for blocked in ("unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"):
@@ -643,3 +643,17 @@ class TestV6Features(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_gen4_and_humanize_line_audit(self):
+        import unslop_core as core
+        fictional = "Chị chủ shop lật từng trang sổ, mép giấy đã cong lên.\n\nChị nhìn màn hình một lúc rồi đặt điện thoại xuống cạnh cuốn sổ."
+        aud = core.humanize_line_audit(fictional, genre="social", corpus_label="lpfb")
+        self.assertFalse(aud["passed"])
+        self.assertGreaterEqual(aud["flagged_lines"], 1)
+        self.assertTrue(any("lpfb" in g for g in aud["global_flags"]))
+
+        cosplay = "Tui thấy bạn nên bắt đầu bằng việc xem lại đơn hàng.\n\nAds cứ chạy đều, còn sổ khách cũ thì lấy ra chăm đi."
+        aud2 = core.humanize_line_audit(cosplay, genre="social", corpus_label="web5")
+        self.assertFalse(aud2["passed"])
+        self.assertTrue(any("Fake colloquial" in g for g in aud2["global_flags"]))
