@@ -550,6 +550,63 @@ class TestV6Features(unittest.TestCase):
         self.assertIsNotNone(core.GENERIC_SECOND_PERSON_RE.search("hôm nay bạn mệt chưa"))
         self.assertIsNone(core.GENERIC_SECOND_PERSON_RE.search("đi với thằng bạn và bạn bè"))
 
+    def test_19_soft_ai_story_post_fails_gate(self) -> None:
+        # Viết lại cùng khung với bài AI "kể chuyện mềm" đã lọt cổng (v6.3.0): mở phiếm chỉ, dựng cảnh giả định,
+        # tự sửa giả kịch tính, so sánh giải thích + "Có thứ…, có thứ…", kết răn dạy đối xứng, dòng "Gợi ý ảnh:"
+        body = (
+            "Có những người nằm im trong danh bạ nhà cung cấp lâu tới mức mình quên mất họ từng giúp mình nhiều lần.\n\n"
+            "Hình dung một buổi sáng, mình mở lại danh bạ cũ. Có người từng báo giá rồi hẹn dịp khác. "
+            "Có người đã giao hàng một lần. Cũng có cuộc trao đổi dừng giữa chừng.\n\n"
+            "Lúc đầu, mình định xóa hết rồi tìm mối mới cho nhanh. Nhưng đọc lại vài tin nhắn, "
+            "mình thấy mỗi mối có một lý do riêng để dừng.\n\n"
+            "Vậy là mình dọn chậm lại.\n\n"
+            "Dọn danh bạ cũ giống như sắp lại một kệ hàng. Có thứ cần bỏ đi, có thứ cần đặt đúng chỗ. "
+            "Khi cần, mình biết tìm ở đâu.\n\n"
+            "Một danh bạ gọn giúp mình làm việc nhẹ hơn. Còn mối nào quay lại hay không, hãy để họ tự quyết."
+        )
+        post = body + "\n\nGợi ý ảnh: Một cuốn danh bạ mở trên bàn, cạnh tách trà; ánh sáng tự nhiên."
+        res = core.run_publish_gate(post, genre="social")
+        ids = {f["rule_id"] for f in res["report"]["findings"]}
+        self.assertTrue({
+            "G3_VAGUE_PLURAL_OPENER", "G3_IMAGINE_SCENE_CUE", "G3_FAKE_SELF_CORRECTION",
+            "G3_EXPLAINER_SIMILE_PAIR", "G3_SYMMETRIC_MORAL_CLOSE", "G3_IMAGE_NOTE_LEAK",
+        } <= ids, msg=ids)
+        self.assertFalse(res["passed"])
+        self.assertFalse(res["gates"][1]["passed"], msg=res["gates"][1])
+        self.assertFalse(res["gates"][2]["passed"], msg=res["gates"][2])
+        self.assertFalse(res["gates"][3]["passed"], msg=res["gates"][3])
+        by_id = {f["rule_id"]: f for f in res["report"]["findings"]}
+        self.assertEqual(by_id["G3_IMAGINE_SCENE_CUE"]["line"], 3)
+        self.assertTrue(by_id["G3_SYMMETRIC_MORAL_CLOSE"]["snippet"].startswith("Còn"))
+
+        # Bỏ dòng "Gợi ý ảnh" thì vẫn trượt Cổng 2 bằng SlopScore (không chỉ nhờ lỗi cứng) và Cổng 3
+        clean = core.run_publish_gate(body, genre="social")
+        self.assertEqual(clean["report"]["hard_errors"], 0)
+        self.assertGreater(clean["slop_score"], 25)
+        self.assertFalse(clean["gates"][1]["passed"])
+        self.assertFalse(clean["gates"][2]["passed"])
+
+    def test_20_soft_ai_story_rules_spare_real_writing(self) -> None:
+        for s in (
+            # Mở "Có những khách" nhưng có số liệu/mốc thật
+            "Có những khách 3 năm chưa quay lại tiệm, tối qua tui gọi lại 12 người thì 4 người hẹn ghé.",
+            # So sánh một vế, không có cặp "Có thứ…, có thứ…"
+            "Chạy quảng cáo khi chưa có tệp khách cũ giống như đổ nước vào thùng thủng. Tui đốt 6 triệu mới hiểu.",
+            # "hình dung một" không đứng đầu câu
+            "Mình không hình dung một ngày shop đóng cửa lại nhanh vậy. Tháng 9 còn 40 đơn, tháng 10 còn 3.",
+            # "như là" mang nghĩa "coi như", không phải so sánh giải thích AI mềm
+            "Mình coi anh như là bạn. Có người khen, có người chê.",
+            # "Còn …, cứ để … tự …" giữa đoạn, chưa chốt đoạn
+            "Còn chuyện giá, cứ để khách tự hỏi rồi báo sau. Tui ghi giá vào file riêng, 3 mức.",
+        ):
+            ids = [f["rule_id"] for f in core.analyze_text(s, genre="social")["findings"] if f["rule_id"].startswith("G3_")]
+            self.assertEqual(ids, [], msg=s)
+        # Kịch bản video được phép ghi chú hình ảnh cho người dựng
+        script = "Cảnh 1: chủ quán mở két lúc 6h sáng.\nGợi ý hình ảnh: cận tay đếm tiền lẻ."
+        self.assertNotIn(
+            "G3_IMAGE_NOTE_LEAK", [f["rule_id"] for f in core.analyze_text(script, genre="script")["findings"]]
+        )
+
     def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
         guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"
         self.assertTrue(guide.exists())

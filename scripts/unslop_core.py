@@ -4,7 +4,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -33,7 +33,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.3.0"
+VERSION = "6.3.1"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -58,7 +58,7 @@ GENERIC_SECOND_PERSON_RE = re.compile(
     re.IGNORECASE,
 )
 OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
-G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
+G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER"})
 ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
@@ -136,6 +136,12 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "LEX_ENGAGEMENT_HOLLOW_PROMPT": ("thuộc nhóm nào", "số 1 nếu bạn", "tag ngay"),
     "RED1_UNVERIFIED_MONEY_CLAIM": ("cam kết", "đảm bảo"),
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
+    "G3_VAGUE_PLURAL_OPENER": ("có những",),
+    "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
+    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì"),
+    "G3_SYMMETRIC_MORAL_CLOSE": ("hãy để", "hãy cho", "hãy nhường", "cứ để", "cứ cho", "cứ nhường", "xin để", "xin cho", "xin nhường"),
+    "G3_FAKE_SELF_CORRECTION": ("lúc đầu", "ban đầu", "thoạt đầu", "mới đầu"),
+    "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),
 }
 
 
@@ -1850,7 +1856,7 @@ def run_publish_gate(
         if f["rule_id"] in {
             "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK",
             "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL",
-            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER",
+            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER", "G3_VAGUE_PLURAL_OPENER",
         }
         and f.get("line", 99) <= opening_max_line
     ]
@@ -1887,6 +1893,7 @@ def run_publish_gate(
             "H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "HTML_PURPLE_GRADIENT",
             "RED3_SECRET_LEAK", "RED1_UNVERIFIED_MONEY_CLAIM",
             "CAD_VISUAL_BLOCK_OVERFLOW", "CAD_SPOKEN_UNBREATHABLE", "CAD_MICRO_OVERFLOW",
+            "G3_IMAGE_NOTE_LEAK",
         }
     ]
     gate4_ok = len(tech_issues) == 0

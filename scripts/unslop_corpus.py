@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.0 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -83,6 +83,10 @@ PARALLEL_RE = re.compile(
     r"(?<![^\W_])(?:không phải|không chỉ|không nằm ở|chẳng phải)(?![^\W_])[^.!?\n]{1,80}?(?<![^\W_])mà(?![^\W_])"
 )
 THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
+# Văn "kể chuyện AI mềm": so sánh giải thích, dựng cảnh giả định, câu mở phiếm chỉ, kết hai vế "Còn …"
+SIMILE_RE = re.compile(r"(?<![^\W_])(?:giống như|giống hệt|chẳng khác gì|như thể|tựa như|y như)(?![^\W_])")
+IMAGINE_RE = re.compile(r"(?<![^\W_])(?:hình dung|tưởng tượng)(?![^\W_])")
+VAGUE_OPEN_RE = re.compile(r"(?:có những|có một|có lúc|có khi|đôi khi|hình dung|tưởng tượng)(?![^\W_])")
 
 PRON_TUI = frozenset({"tui"})
 PRON_TOI = frozenset({"tôi"})
@@ -171,6 +175,17 @@ FEATURE_LABELS: dict[str, str] = {
 }
 FEATURE_NAMES: tuple[str, ...] = tuple(FEATURE_LABELS)
 CLASSIFIER_FEATURES: tuple[str, ...] = FEATURE_NAMES + tuple(f"fw:{w}" for w in FUNCTION_WORDS)
+# Chỉ mô hình humanness dùng thêm nhóm này; hồ sơ corpus & mô hình calibrate giữ nguyên FEATURE_NAMES
+# (không bắt nạp lại kho cũ). Mô hình humanness cũ thiếu các tên này vẫn chấm được.
+STORY_FEATURE_LABELS: dict[str, str] = {
+    "multi_sent_para_ratio": "Tỷ lệ đoạn ≥ 3 câu",
+    "simile_p100": "So sánh 'giống như/như thể/chẳng khác gì' /100 chữ",
+    "imagine_p100": "Dựng cảnh 'hình dung/tưởng tượng' /100 chữ",
+    "vague_opener": "Câu mở phiếm chỉ (Có những/Có một/Đôi khi/Hình dung…)",
+    "two_sided_close": "Đoạn cuối 2–3 câu có vế 'Còn …' đối xứng",
+}
+STORY_FEATURE_NAMES: tuple[str, ...] = tuple(STORY_FEATURE_LABELS)
+HUMANNESS_FEATURES: tuple[str, ...] = FEATURE_NAMES + STORY_FEATURE_NAMES
 HUMANNESS_SCHEMA = "unslop.humanness_model.v1"
 
 
@@ -190,7 +205,7 @@ def _validate_linear_model(model: Any, feature_names: tuple[str, ...] | None, wh
     ok = (
         isinstance(names, list)
         and bool(names)
-        and (list(feature_names) == names if feature_names else set(names) <= set(FEATURE_NAMES))
+        and (list(feature_names) == names if feature_names else set(names) <= set(HUMANNESS_FEATURES))
         and all(
             isinstance(model.get(k), list) and len(model[k]) == len(names) and all(_is_number(v) for v in model[k])
             for k in ("mean", "std", "weights")
@@ -314,8 +329,11 @@ def _record_text(obj: dict[str, Any], text_field: str) -> str:
 
 # ---------------------------------------------------------------- đặc trưng văn phong
 
-def extract_features(text: str) -> dict[str, float]:
-    """Trích ~50 đặc trưng văn phong & cấu trúc tiếng Việt, tất định (cùng đầu vào → cùng đầu ra)."""
+def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
+    """Trích ~50 đặc trưng văn phong & cấu trúc tiếng Việt, tất định (cùng đầu vào → cùng đầu ra).
+
+    `story=True` trả thêm STORY_FEATURE_NAMES (văn kể chuyện AI mềm) cho mô hình humanness.
+    """
     norm = _nfc(text).strip()
     raw_lines = norm.split("\n") if norm else []
     lines = [ln for ln in raw_lines if ln.strip()]
@@ -358,10 +376,12 @@ def extract_features(text: str) -> dict[str, float]:
         bullet_runs.append(run)
     firsts = [s["words"][0].lower() for s in sents]
     para_cvs: list[float] = []
+    multi_sent_paras = 0
     for p in paras:
         p_lens = [float(s["word_count"]) for s in core.split_sentences(p)]
         if len(p_lens) >= 2:
             para_cvs.append(statistics.pstdev(p_lens) / statistics.fmean(p_lens))
+        multi_sent_paras += len(p_lens) >= 3
     eligible_nums = 0
     round_nums = 0
     for tok in NUMBER_RE.findall(norm):
@@ -431,7 +451,20 @@ def extract_features(text: str) -> dict[str, float]:
         "para_sent_cv": statistics.fmean(para_cvs) if para_cvs else 0.0,
         "round_number_ratio": round_nums / eligible_nums if eligible_nums else 0.0,
     }
-    return {name: round(float(feats[name]), 6) for name in FEATURE_NAMES}
+    names = FEATURE_NAMES
+    if story:
+        last_sents = core.split_sentences(paras[-1]) if paras else []
+        feats.update({
+            "multi_sent_para_ratio": multi_sent_paras / len(paras) if paras else 0.0,
+            "simile_p100": len(SIMILE_RE.findall(low)) * per100,
+            "imagine_p100": len(IMAGINE_RE.findall(low)) * per100,
+            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(sents[0]["text"].lower()) else 0.0,
+            "two_sided_close": 1.0 if 2 <= len(last_sents) <= 3 and any(
+                s["words"][0].lower() == "còn" for s in last_sents[1:]
+            ) else 0.0,
+        })
+        names = HUMANNESS_FEATURES
+    return {name: round(float(feats[name]), 6) for name in names}
 
 
 # ---------------------------------------------------------------- hồ sơ văn phong
@@ -1211,8 +1244,8 @@ def train_humanness(
     human_texts, dup_h, _ = _dedupe(_training_texts(human_paths, text_field), human_keys)
     ai_texts, dup_a, _ = _dedupe(_training_texts(ai_paths, text_field), ai_keys)
     both = human_keys & ai_keys
-    human = [extract_features(t) for t in human_texts if _text_key(t) not in both]
-    ai = [extract_features(t) for t in ai_texts if _text_key(t) not in both]
+    human = [extract_features(t, story=True) for t in human_texts if _text_key(t) not in both]
+    ai = [extract_features(t, story=True) for t in ai_texts if _text_key(t) not in both]
     if len(human) < 8 or len(ai) < 8:
         raise ValueError(f"Cần tối thiểu 8 bài mỗi lớp (đang có {len(human)} bài người thật, {len(ai)} bài AI).")
 
@@ -1221,7 +1254,7 @@ def train_humanness(
     val: dict[int, list[list[float]]] = {}
     test: dict[int, list[list[float]]] = {}
     for rows, y in ((human, 1), (ai, 0)):
-        vecs = [[r[f] for f in FEATURE_NAMES] for r in rows]
+        vecs = [[r[f] for f in HUMANNESS_FEATURES] for r in rows]
         tr_idx, va_idx, te_idx = _split_indices(len(vecs), rng, (val_ratio, test_ratio))
         train += [(vecs[i], y) for i in tr_idx]
         val[y] = [vecs[i] for i in va_idx]
@@ -1232,7 +1265,7 @@ def train_humanness(
     model: dict[str, Any] = {
         "schema": HUMANNESS_SCHEMA,
         "schema_version": core.VERSION,
-        "feature_names": list(FEATURE_NAMES),
+        "feature_names": list(HUMANNESS_FEATURES),
         **_fit_logistic(
             [x for x, _ in train], [y for _, y in train], [w_pos if y else w_neg for _, y in train],
             iterations=iterations, learning_rate=learning_rate, l2=l2,
@@ -1279,7 +1312,7 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
     _validate_linear_model(model, None, "Mô hình humanness")
     if model.get("schema") != HUMANNESS_SCHEMA or not (_is_number(model.get("threshold")) and 0.0 <= model["threshold"] <= 1.0):
         raise ValueError("Mô hình humanness không hợp lệ hoặc tạo bởi phiên bản khác; hãy huấn luyện lại.")
-    feats = extract_features(text)
+    feats = extract_features(text, story=not set(model["feature_names"]) <= set(FEATURE_NAMES))
     p = _predict(model, [feats[f] for f in model["feature_names"]])
     return {
         "p_human": round(p, 4),

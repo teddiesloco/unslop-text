@@ -195,6 +195,28 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(corpus.extract_features(AI_DRAFT)["lowercase_start_ratio"], 0.0)
         self.assertGreater(corpus.extract_features(AI_DRAFT)["ai_connector_p100"], 0.0)
 
+    def test_story_features_flag_soft_ai_storytelling(self) -> None:
+        soft = (
+            "Có những người nằm im trong danh bạ lâu tới mức mình quên mất. Họ từng giúp mình nhiều lần. Mình nhớ họ.\n\n"
+            "Hình dung một buổi sáng, mình mở lại danh bạ cũ.\n\n"
+            "Dọn danh bạ giống như sắp lại một kệ hàng.\n\n"
+            "Một danh bạ gọn giúp mình nhẹ đầu hơn. Còn mối nào quay lại, hãy để họ tự quyết."
+        )
+        feats = corpus.extract_features(soft, story=True)
+        self.assertEqual(list(feats), list(corpus.HUMANNESS_FEATURES))
+        self.assertEqual(
+            {k: feats[k] for k in ("multi_sent_para_ratio", "vague_opener", "two_sided_close")},
+            {"multi_sent_para_ratio": 0.25, "vague_opener": 1.0, "two_sided_close": 1.0},
+        )
+        self.assertGreater(feats["simile_p100"], 0.0)
+        self.assertGreater(feats["imagine_p100"], 0.0)
+        plain = corpus.extract_features(IN_STYLE_DRAFT, story=True)
+        self.assertEqual(
+            [plain[k] for k in ("simile_p100", "imagine_p100", "vague_opener", "two_sided_close")], [0.0] * 4
+        )
+        # Hồ sơ corpus/calibrate không đổi bộ đặc trưng (kho đã nạp ở bản trước vẫn dùng được)
+        self.assertEqual(list(corpus.extract_features(soft)), list(corpus.FEATURE_NAMES))
+
     def test_profile_has_no_raw_text_and_label_is_validated(self) -> None:
         cdir = pathlib.Path(self.ingest_res["path"])
         raw_profile = (cdir / "profile.json").read_text(encoding="utf-8")
@@ -304,6 +326,20 @@ class TestCorpusStyleEngine(unittest.TestCase):
         ai = corpus.score_humanness(AI_DRAFT, model_path=self.model_path)
         self.assertFalse(ai["passed"])
         self.assertLess(ai["p_human"], ai["threshold"])
+        model = json.loads(self.model_path.read_text(encoding="utf-8"))
+        self.assertEqual(model["feature_names"], list(corpus.HUMANNESS_FEATURES))
+
+    def test_humanness_model_without_story_features_still_scores(self) -> None:
+        # Mô hình huấn luyện ở v6.3.0 chỉ có FEATURE_NAMES: phải chấm được, không bắt huấn luyện lại
+        model = json.loads(self.model_path.read_text(encoding="utf-8"))
+        keep = len(corpus.FEATURE_NAMES)
+        for key in ("feature_names", "mean", "std", "weights"):
+            model[key] = model[key][:keep]
+        legacy = self.tmp / "legacy_humanness.json"
+        legacy.write_text(json.dumps(model), encoding="utf-8")
+        res = corpus.score_humanness(IN_STYLE_DRAFT, model_path=legacy)
+        self.assertEqual(res["passed"], res["p_human"] >= res["threshold"])
+        self.assertTrue(res["passed"])
 
     def test_humanness_drops_duplicates_and_cross_class_texts(self) -> None:
         humans = _human_posts(31, 30)

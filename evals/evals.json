@@ -803,6 +803,50 @@
       "expect": [
         "'quận 7' là địa điểm cụ thể và 'bạn tui' là danh từ nên không phạt mở bài"
       ]
+    },
+    {
+      "id": "gen3-soft-ai-story-mo-phiem-chi-dung-canh-tu-sua",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_VAGUE_PLURAL_OPENER", "G3_IMAGINE_SCENE_CUE", "G3_FAKE_SELF_CORRECTION"],
+      "input": "Có những người nằm im trong danh bạ nhà cung cấp lâu tới mức mình quên mất.\n\nHình dung một buổi sáng, mình mở lại danh bạ cũ.\n\nLúc đầu, mình định xóa hết cho nhanh. Nhưng đọc lại vài tin nhắn, mình thấy mỗi mối có lý do riêng.",
+      "expect": [
+        "Bắt mở bài 'Có những người…', dựng cảnh 'Hình dung một buổi…' và tự sửa giả kịch tính 'Lúc đầu mình định… Nhưng… mình thấy'"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-story-so-sanh-ket-doi-xung-goi-y-anh",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_EXPLAINER_SIMILE_PAIR", "G3_SYMMETRIC_MORAL_CLOSE", "G3_IMAGE_NOTE_LEAK"],
+      "input": "Dọn danh bạ cũ giống như sắp lại một kệ hàng. Có thứ cần bỏ đi, có thứ cần đặt đúng chỗ.\n\nMột danh bạ gọn giúp mình làm việc nhẹ hơn. Còn mối nào quay lại hay không, hãy để họ tự quyết.\n\nGợi ý ảnh: một cuốn danh bạ mở trên bàn.",
+      "expect": [
+        "Bắt so sánh giải thích kèm cặp 'Có thứ…, có thứ…', kết răn dạy đối xứng và dòng 'Gợi ý ảnh:' lẫn vào bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-khach-co-so-lieu",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_VAGUE_PLURAL_OPENER", "G3_EXPLAINER_SIMILE_PAIR", "G3_FAKE_SELF_CORRECTION", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những khách 3 năm chưa quay lại tiệm, tối qua tui gọi lại 12 người thì 4 người hẹn ghé. Ban đầu tui định nhắn chung một tin, nhưng rồi gọi từng người cho chắc.",
+      "expect": [
+        "Mở 'Có những khách' có số liệu thật và đổi ý có hành động cụ thể thì không phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-coi-nhu-la-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_EXPLAINER_SIMILE_PAIR"],
+      "input": "Mình coi anh như là bạn. Có người khen, có người chê.",
+      "expect": [
+        "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
+      ]
     }
   ]
 }
