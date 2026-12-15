@@ -178,6 +178,7 @@ VI_CONCRETE_RE = re.compile(
     r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
     r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
     r"|\b(?:sạp|số nhà|hẻm|kiot|phòng|tầng|lô)\s*(?:số\s*)?\d+\b"
+    r"|\b(?:quận|phường|huyện)\s+\d{1,2}\b"
     r"|(?-i:\b(?:chợ|quận|phường|đường|huyện)\s+(?!Tết\b)[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*\s+[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*)"
     r"|\b(?:tháng|ngày)\s+\d{1,2}(?:/\d{1,2})?(?:/(?:19|20)\d{2})?"
     r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"

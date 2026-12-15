@@ -8284,6 +8284,7 @@ VI_CONCRETE_RE = re.compile(
     r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
     r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
     r"|\b(?:sạp|số nhà|hẻm|kiot|phòng|tầng|lô)\s*(?:số\s*)?\d+\b"
+    r"|\b(?:quận|phường|huyện)\s+\d{1,2}\b"
     r"|(?-i:\b(?:chợ|quận|phường|đường|huyện)\s+(?!Tết\b)[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*\s+[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*)"
     r"|\b(?:tháng|ngày)\s+\d{1,2}(?:/\d{1,2})?(?:/(?:19|20)\d{2})?"
     r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"
@@ -14657,6 +14658,17 @@ def build_content_bundle(
       "input": "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
       "expect": [
         "Mốc 'tháng 3/2026' là thời điểm cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-quan-7",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi quán cà phê ở quận 7 tới khuya với bạn tui.",
+      "expect": [
+        "'quận 7' là địa điểm cụ thể và 'bạn tui' là danh từ nên không phạt mở bài"
       ]
     }
   ]

@@ -792,6 +792,17 @@
       "expect": [
         "Mốc 'tháng 3/2026' là thời điểm cụ thể nên không phạt mở bài"
       ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-quan-7",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi quán cà phê ở quận 7 tới khuya với bạn tui.",
+      "expect": [
+        "'quận 7' là địa điểm cụ thể và 'bạn tui' là danh từ nên không phạt mở bài"
+      ]
     }
   ]
 }
