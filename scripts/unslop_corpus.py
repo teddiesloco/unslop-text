@@ -1114,10 +1114,42 @@ def _structural_alerts(norm: str, feats: dict[str, float], profile: dict[str, An
         hw = len(core.WORD_RE.findall(lines[0]))
         if hw > max(15, round(hook_qs[2] * 1.4)) and hook_qs[1] <= 12:
             alerts.append(f"Câu mở bài hơi dài ({hw} chữ vs mẫu thường ≤{round(hook_qs[2])} chữ): rút dòng 1 gọn để giữ mắt 3 giây đầu.")
-    wall_p = (sd.get("layout_profile") or {}).get("wall_para_ratio", 0.2)
+    lay_p = sd.get("layout_profile") or {}
+    wall_p = lay_p.get("wall_para_ratio", 0.2)
     cur_wall = (sum(1 for w in para_ws if w >= 45) / len(para_ws)) if para_ws else 0.0
     if cur_wall >= 0.25 and wall_p <= 0.12:
         alerts.append("Bài còn nhiều đoạn dài ≥45 chữ ('viết cục'): chẻ xuống từng đoạn 1–2 dòng ngắn.")
+
+    ref_q = (profile.get("quantiles") or {}).get(profile.get("reference", "all")) or {}
+    # 1) Anti-AI pronoun "mình" overuse
+    minh_q = ref_q.get("pron_minh_p100")
+    if minh_q and feats.get("pron_minh_p100", 0.0) > max(3.2, minh_q[3] * 1.35):
+        alerts.append(
+            f"Lặp chữ 'mình' quá dày ({feats['pron_minh_p100']:.1f}/100 chữ vs mẫu thường ≤{minh_q[3]:.1f}): "
+            "cắt hơn nửa chữ 'mình', kể thẳng hành động/cảnh/đối thoại."
+        )
+    # 2) Anti-flat sentence rhythm (burstiness) on deep/storytelling corpora
+    std_q = ref_q.get("sent_len_std")
+    if std_q and std_q[1] >= 7.0 and feats.get("sent_len_std", 0.0) < std_q[1] * 0.78:
+        alerts.append(
+            f"Nhịp câu quá đều (độ lệch chuẩn {feats['sent_len_std']:.1f} chữ vs mẫu {std_q[1]:.1f}–{std_q[3]:.1f}): "
+            "chèn 2–4 câu rất ngắn 3–5 chữ xen câu kể dài 25–40 chữ để tạo nhịp co giãn."
+        )
+    # 3) Over-uniform blank lines when corpus mixes single-newline breaks
+    bl_q = ref_q.get("blank_line_ratio")
+    if bl_q and lay_p.get("single_nl_share", 0.0) >= 0.15 and feats.get("blank_line_ratio", 0.0) > bl_q[3] + 0.05:
+        alerts.append(
+            f"Tách dòng trống quá dày ({feats['blank_line_ratio']:.0%} vs mẫu ≤{bl_q[3]:.0%}): "
+            "giữ vài câu liền mạch trong đoạn kể hoặc dùng xuống dòng liền (\n) thay vì dòng nào cũng cách dòng trống."
+        )
+    # 4) Soft philosophical tail ("Đôi khi.../Có lẽ...") when corpus prefers sharp/open endings
+    close_p = sd.get("closing_profile") or {}
+    if paras and (close_p.get("open_cut", 0.0) + close_p.get("short_punch", 0.0)) >= 0.4:
+        last_low = paras[-1].strip().lower()
+        if re.match(r"^(?:đôi khi|có lẽ|điều quan trọng là|sau cùng|cuối cùng thì)", last_low):
+            alerts.append(
+                "Câu kết còn kiểu đúc kết mềm ('Đôi khi…/Có lẽ…'): bỏ câu kết triết lý này, dừng ngay ở ý sắc phía trước."
+            )
     return alerts
 
 
