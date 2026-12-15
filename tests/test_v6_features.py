@@ -641,6 +641,30 @@ class TestV6Features(unittest.TestCase):
         self.assertEqual(gids, set())
 
 
+    def test_gen5_depolish_detectors_and_raw_note_grounding(self):
+        ai_3act_fake = (
+            "Cả tháng nay tui bận lắm.\n\n"
+            "Ngày nào cũng test hết con AI này tới tool viết bài kia.\n\n"
+            "Tối nay rảnh tay, lội lại đống tin nhắn Zalo cũ mới tá hỏa.\n\n"
+            "Mấy chục người hỏi mua từ tháng 8 nằm im re đó. Cả team quên bẵng, ko ai nhắn lại đc một câu.\n\n"
+            "Chưa hết, có ông khách hỏi hẳn số tài khoản rồi mà kẹt họp trôi tin luôn.\n\n"
+            "Thiệt tình tới giờ tui cũng ko nhớ bữa đó họp cái gì mà quan trọng dữ vậy nữa."
+        )
+        res_ai = core.gen5_depolish_scan(ai_3act_fake)
+        codes = {h["code"] for h in res_ai["gen5_flags"]}
+        self.assertIn("G5C_FORMULAIC_THREE_ACT_ARC", codes)
+        self.assertIn("G5D_FAKE_COLLOQUIAL_GRAFTING", codes)
+
+        raw_human = (
+            "Thú tội chút bà con.\n\n"
+            "Nay dọn Zalo công ty mới thấy 37 tin hỏi gói chăm page từ tháng 8, chưa ai rep. 37 nha, hông phải 3.\n\n"
+            'Có chị bên Thủ Đức xin luôn stk, ghi "em gửi đi chị ck liền". Tin ngày 12/9. Tui seen xong đi họp, rồi thôi luôn.\n\n'
+            "Giờ đang nhắn lại từng người, ai còn cần tui bớt 20% coi như xin lỗi."
+        )
+        res_hum = core.gen5_depolish_scan(raw_human, raw_notes="dọn Zalo công ty thấy 37 tin hỏi gói chăm page từ tháng 8 chưa rep, chị Thủ Đức xin stk ngày 12/9 tui seen xong quên, giờ nhắn lại bớt 20%")
+        self.assertEqual(res_hum["gen5_count"], 0)
+        self.assertTrue(res_hum["raw_note_grounding"]["grounded"])
+
 if __name__ == "__main__":
     unittest.main()
 

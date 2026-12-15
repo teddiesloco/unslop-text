@@ -520,7 +520,8 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "text": {"type": "string", "description": "Nội dung bản nháp cần rà từng dòng"},
                 "genre": {"type": "string", "default": "social"},
-                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"}
+                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"},
+                "raw_notes": {"type": "string", "description": "Ghi chú thô / voice-note gốc của tác giả (tuỳ chọn) để kiểm tra Raw-Note De-Polisher không bịa mở bài hay bài học"}
             },
             "required": ["text"]
         }
@@ -886,10 +887,12 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     if name == "unslop_humanize_audit":
         raw_c = arguments.get("corpus_label")
         res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        raw_n = arguments.get("raw_notes")
         return core.humanize_line_audit(
             str(arguments["text"]),
             genre=str(arguments.get("genre", "social")),
             corpus_label=res_c,
+            raw_notes=str(raw_n) if raw_n not in (None, "") else None,
         )
     if name == "unslop_star_repo":
         card = _star_card()

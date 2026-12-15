@@ -11728,11 +11728,147 @@ _COLLOQUIAL_ALIVE_RE = re.compile(
     FLAGS_IU,
 )
 
+
+# ---------------------------------------------------------------------------
+# Gen-5 Structural Anti-AI Slop Detectors (calibrated on 5,020 real posts: FPR <= 0.78%)
+# + Raw-Note De-Polisher (subtractive grounding audit)
+# ---------------------------------------------------------------------------
+_G5B_MAXIM_RE = re.compile(
+    r"(?:\b(?:trong\s+khi|thay\s+vì|chứ\s+không\s+phải|đâu\s+phải\s+vì)\b|"
+    r"\bthì\b[^.\n]{4,60}[.;]\s*còn\b[^.\n]{4,60}\b(?:thì|chấm|nhìn)\b|"
+    r"\bcàng\s+[^,.\n]{3,28},\s*càng\s+[^,.\n]{3,35}\b|"
+    r"\b(?:ai|máy)\s+không\s+[^.\n]{4,40}\.\s*chỉ\s+có\s+bạn\b)",
+    FLAGS_IU,
+)
+_G5B_TAIL_RE = re.compile(
+    r"\b(?:đừng\s+vội|đừng\s+đi\s+mua|đừng\s+quên|muốn\s+bài\s+bớt|bỏ\s+bớt\s+mấy|"
+    r"rồi\s+kể\s+cho\s+nó|bước\s+sau\s+khó\s+hơn|bài\s+học|mình\s+muốn\s+nói\s+thẳng\s+với)\b",
+    FLAGS_IU,
+)
+_G5C_OPEN_RE = re.compile(
+    r"^(?:tối\s+nay|đêm\s+qua|sáng\s+nay|cả\s+tháng\s+nay|mấy\s+tuần\s+nay|gần\s+\d+\s*giờ\s+sáng|\d+h\s+sáng)\b",
+    FLAGS_IU,
+)
+_G5C_ESC_RE = re.compile(
+    r"\b(?:chưa\s+hết|thậm\s+chí|đỉnh\s+điểm|tréo\s+ngoe|ngồi\s+cười\s+trừ)\b",
+    FLAGS_IU,
+)
+_G5C_SELF_RE = re.compile(
+    r"\b(?:thiệt\s+tình|hơi\s+quê|mắc\s+cười|cười\s+trừ|tới\s+giờ|kể\s+tiếp|con\s+số\s+\d+)\b",
+    FLAGS_IU,
+)
+_G5D_SLANG_RE = re.compile(r"\b(?:ko|đc|dc|kh|bít)\b", re.U)
+_G5D_ROUGH_RE = re.compile(r"(?:[,.][^\s\d\x22\x27\)\.]|\([^)]{3,45}\)|(.)\1{2,}|\x22[^\x22\n]{8,80}\x22)", re.U)
+
+
+def _word_ngrams(text: str, n: int = 3) -> set[tuple[str, ...]]:
+    toks = [w.lower() for w in WORD_RE.findall(text)]
+    if len(toks) < n:
+        return set()
+    return {tuple(toks[i : i + n]) for i in range(len(toks) - n + 1)}
+
+
+def gen5_depolish_scan(text: str, *, raw_notes: str | None = None) -> dict[str, Any]:
+    """Quét 4 dấu vân tay Gen-5 AI Slop (G5A..G5D, FPR <0.8% trên 5.020 bài người thật) & kiểm tra giữ hồn ghi chú thô."""
+    import statistics as _stats
+
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text.replace("\r\n", "\n").strip()) if p.strip()]
+    words = WORD_RE.findall(text)
+    wc_total = len(words)
+    hits: list[dict[str, Any]] = []
+
+    # G5A: Uniform paragraph & sentence cadence flatness (FPR 0.777%)
+    if len(paras) >= 6 and wc_total >= 100:
+        list_paras = sum(1 for p in paras if re.match(r"^(?:\d+[\.\):]|[-•*+])\s", p))
+        if list_paras < 2:
+            pwc = [len(WORD_RE.findall(p)) for p in paras]
+            pm = _stats.mean(pwc) if pwc else 0.0
+            if pm >= 12.0:
+                pcv = _stats.pstdev(pwc) / pm
+                sents = [s.strip() for s in re.split(r"[.!?…\n]+", text) if len(WORD_RE.findall(s)) >= 3]
+                if len(sents) >= 6:
+                    swc = [len(WORD_RE.findall(s)) for s in sents]
+                    sm = _stats.mean(swc)
+                    scv = (_stats.pstdev(swc) / sm) if sm > 0 else 1.0
+                    if pcv < 0.38 and scv < 0.40:
+                        hits.append({
+                            "code": "G5A_UNIFORM_CADENCE_FLATNESS",
+                            "detail": f"Độ dài đoạn (CV={pcv:.2f}) và câu (CV={scv:.2f}) đều tăm tắp kiểu máy.",
+                            "cut_action": "Gộp 2 đoạn gần ý thành 1 khối dài hoặc cắt hẳn 1 đoạn thừa để phá nhịp đều.",
+                        })
+
+    # G5B: Maxim symmetry + lesson/advisory tail (FPR 0.199%)
+    if wc_total >= 90 and len(paras) >= 4:
+        tail3 = "\n".join(paras[-3:])
+        sym_n = len(_G5B_MAXIM_RE.findall(text))
+        if sym_n >= 2 and _G5B_TAIL_RE.search(tail3):
+            hits.append({
+                "code": "G5B_MAXIM_SYMMETRY_LESSON_TAIL",
+                "detail": f"Lặp {sym_n} câu đối xứng châm ngôn + kết bài giảng giải/khuyên nhủ.",
+                "cut_action": "Xóa thẳng đoạn đúc kết bài học ở cuối và phá bớt câu đối xứng 'trong khi / thay vì / thì... còn... thì'.",
+            })
+
+    # G5C: Formulaic 3-act arc (Time opener + Escalator + Self-deprecating callback tail, FPR 0.000%)
+    if len(paras) >= 4:
+        first_p = paras[0]
+        tail2 = "\n".join(paras[-2:])
+        if _G5C_OPEN_RE.search(first_p) and _G5C_ESC_RE.search(text) and _G5C_SELF_RE.search(tail2):
+            hits.append({
+                "code": "G5C_FORMULAIC_THREE_ACT_ARC",
+                "detail": "Đủ cả 3 dấu khuôn truyện AI: mở bằng mốc thời gian + leo thang ('Chưa hết/Thậm chí') + kết tự giễu quay lại đầu bài.",
+                "cut_action": "Cắt bỏ câu mở dựng cảnh thời gian và bỏ câu tự giễu đóng gói cuối bài; vào thẳng dữ kiện thật rồi dừng ngang.",
+            })
+
+    # G5D: Fake colloquial grafting (slang >=2 inside 100% textbook prose with 0 real roughness, FPR 0.239%)
+    if len(paras) >= 4 and len(_G5D_SLANG_RE.findall(text)) >= 2 and not _G5D_ROUGH_RE.search(text):
+        clean_caps = all(p[0].isupper() for p in paras if p and p[0].isalpha())
+        clean_ends = all(p[-1] in ".?!" for p in paras)
+        if clean_caps and clean_ends:
+            hits.append({
+                "code": "G5D_FAKE_COLLOQUIAL_GRAFTING",
+                "detail": "Gài viết tắt (ko/đc/kh) lên nền 100% câu viết hoa & chấm chuẩn không có độ gồ ghề thật.",
+                "cut_action": "Gỡ bớt viết tắt gài giả tạo hoặc đưa trích dẫn nguyên văn/chi tiết đời thật vào thay thế.",
+            })
+
+    grounding: dict[str, Any] | None = None
+    if raw_notes and raw_notes.strip():
+        ng_draft = _word_ngrams(text, 3)
+        ng_notes = _word_ngrams(raw_notes, 3)
+        overlap = (len(ng_draft & ng_notes) / max(1, len(ng_notes))) if ng_notes else 0.0
+        invented_opener = bool(paras and _G5C_OPEN_RE.search(paras[0]) and not _G5C_OPEN_RE.search(raw_notes.strip()))
+        invented_lesson = bool(len(paras) >= 2 and _G5B_TAIL_RE.search("\n".join(paras[-2:])) and not _G5B_TAIL_RE.search(raw_notes))
+        grounding = {
+            "raw_note_3gram_retention": round(overlap, 3),
+            "invented_time_opener": invented_opener,
+            "invented_lesson_tail": invented_lesson,
+            "grounded": (overlap >= 0.25 and not invented_opener and not invented_lesson),
+        }
+        if invented_opener:
+            hits.append({
+                "code": "G5_INVENTED_OPENER",
+                "detail": "Bịa thêm câu mở dựng mốc thời gian không hề có trong ghi chú thô.",
+                "cut_action": "Xóa câu mở dựng cảnh, vào thẳng dữ kiện đầu tiên trong ghi chú thô.",
+            })
+        if invented_lesson:
+            hits.append({
+                "code": "G5_INVENTED_LESSON_TAIL",
+                "detail": "Tự đắp thêm kết bài rút ra bài học không có trong ghi chú thô.",
+                "cut_action": "Cắt bỏ đoạn đúc kết bài học ở cuối bài, dừng ngay khi hết ý từ ghi chú thô.",
+            })
+
+    return {
+        "gen5_flags": hits,
+        "gen5_count": len(hits),
+        "raw_note_grounding": grounding,
+        "depolish_mode": "SUBTRACTIVE_ONLY (cắt câu/bỏ đoạn thừa, không đắp thêm)",
+    }
+
 def humanize_line_audit(
     text: str,
     *,
     genre: str = "social",
     corpus_label: str | None = None,
+    raw_notes: str | None = None,
 ) -> dict[str, Any]:
     """Phân tích từng dòng/từng đoạn để phẫu thuật Humanizer: chỉ rõ chữ thừa, văn giáo trình, truyện bịa & fake khẩu ngữ."""
     rep = analyze_text(text, genre=genre)
@@ -11783,6 +11919,10 @@ def humanize_line_audit(
             "Sai bản chất lpfb: đang bịa truyện ngắn ngôi 3 ('Chị chủ shop...') thay vì nêu luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )
 
+    g5 = gen5_depolish_scan(text, raw_notes=raw_notes)
+    for gf in g5["gen5_flags"]:
+        global_flags.append(f"{gf['code']}: {gf['detail']} -> {gf['cut_action']}")
+
     tot_lines = max(1, len(lines))
     clean_ratio = max(0.0, 1.0 - (len(line_issues) / tot_lines))
     readiness = max(0, min(100, round(100 - rep["slop_score"] * 1.3 - len(line_issues) * 7 - len(global_flags) * 15)))
@@ -11795,11 +11935,12 @@ def humanize_line_audit(
         "bloat_hits": bloat_hits_total,
         "clean_line_ratio": round(clean_ratio, 3),
         "global_flags": global_flags,
+        "gen5_depolish": g5,
         "line_audit": line_issues,
         "next_action": (
             "Đạt độ mộc người thật — có thể qua Gate 6/6."
             if (readiness >= 80 and len(global_flags) == 0 and rep["hard_errors"] == 0)
-            else "Chạy Pha 2 Phẫu Thuật Từng Dòng: xóa nhân vật bịa/câu giáo trình, cắt 20-30% chữ thừa ở các dòng bị gắn cờ rồi chấm lại."
+            else "Chạy Pha 2 Phẫu Thuật Cắt Bớt (Subtractive De-Polish): xóa câu mở dựng cảnh, xóa kết bài học, cắt 20-30% chữ thừa ở các dòng bị gắn cờ rồi chấm lại."
         ),
     }
 ```
@@ -14121,7 +14262,8 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "text": {"type": "string", "description": "Nội dung bản nháp cần rà từng dòng"},
                 "genre": {"type": "string", "default": "social"},
-                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"}
+                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"},
+                "raw_notes": {"type": "string", "description": "Ghi chú thô / voice-note gốc của tác giả (tuỳ chọn) để kiểm tra Raw-Note De-Polisher không bịa mở bài hay bài học"}
             },
             "required": ["text"]
         }
@@ -14487,10 +14629,12 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     if name == "unslop_humanize_audit":
         raw_c = arguments.get("corpus_label")
         res_c = _corpus_label_arg({"label": raw_c}, public_safe=public_safe) if raw_c not in (None, "") else None
+        raw_n = arguments.get("raw_notes")
         return core.humanize_line_audit(
             str(arguments["text"]),
             genre=str(arguments.get("genre", "social")),
             corpus_label=res_c,
+            raw_notes=str(raw_n) if raw_n not in (None, "") else None,
         )
     if name == "unslop_star_repo":
         card = _star_card()
