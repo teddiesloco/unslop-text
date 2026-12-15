@@ -469,12 +469,18 @@ class TestV6Features(unittest.TestCase):
         self.assertIn("G3_FRAMED_CLOSING_CLICHE", [f["rule_id"] for f in clichee["findings"]])
 
     def test_17_nested_quantifier_guard_corpus_long_samples_and_mcp_drain(self) -> None:
-        self.assertTrue(core._has_unbounded_nested_quant(r"(a+)+$"))
-        self.assertTrue(core._has_unbounded_nested_quant(r"((?:\w+ )+x)*"))
-        self.assertTrue(core._has_unbounded_nested_quant(r"(\w{2,})*"))
-        self.assertFalse(core._has_unbounded_nested_quant(r"(?:\w+ ){2,3}ngủ"))
-        self.assertFalse(core._has_unbounded_nested_quant(r"[+*]+(?:abc|def)"))
-        self.assertFalse(core._has_unbounded_nested_quant(r"\(\w+\)+"))
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"(a+)+$"))
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"((?:\w+ )+x)*"))
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"(\w{2,})*"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"(?:\w+ ){2,3}ngủ"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"[+*]+(?:abc|def)"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"\(\w+\)+"))
+
+        # add_custom_tell dùng chung guard: nhận lượng từ có cận trên, vẫn chặn lồng không cận trên
+        ok_tell = persona_mod.add_custom_tell(pattern=r"(?:\w+ ){2,3}ngủ khò", label="Tell có cận trên")
+        self.assertTrue(persona_mod.remove_custom_tell(ok_tell["added"]["id"])["removed"])
+        with self.assertRaises(ValueError):
+            persona_mod.add_custom_tell(pattern=r"(\w+ )+ngủ khò", label="Tell lồng không cận")
 
         bounded = {"id": "CUSTOM_BOUNDED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "bounded", "pattern": r"(?:\w+ ){2,3}ngủ"}
         nested = {"id": "CUSTOM_NESTED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "nested", "pattern": r"(\w+ )+ngủ"}
@@ -505,6 +511,22 @@ class TestV6Features(unittest.TestCase):
             self.assertEqual(msg["id"], 2)
         finally:
             mcp.MAX_CONTENT_LENGTH_BYTES = old_max
+
+    def test_18_opener_exemption_needs_anchor_without_generic_second_person(self) -> None:
+        # Mốc cụ thể nhưng vẫn thuyết giáo/vỗ về xưng "bạn" chung chung -> vẫn bị bắt, Cổng 3 trượt
+        preachy = "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn."
+        res = core.run_publish_gate(preachy, genre="social")
+        self.assertIn("G3_FAKE_NOSTALGIA_OPENER", [f["rule_id"] for f in res["report"]["findings"]])
+        self.assertFalse(res["gates"][2]["passed"])
+
+        # Địa điểm thật (chợ + tên riêng, sạp số) là mốc cụ thể
+        real = "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12."
+        res2 = core.run_publish_gate(real, genre="social")
+        self.assertNotIn("G3_PHANTOM_CROWD_OPENER", [f["rule_id"] for f in res2["report"]["findings"]])
+        self.assertTrue(res2["gates"][2]["passed"], msg=res2["gates"][2])
+        # "chợ" + chữ thường không phải địa danh
+        self.assertFalse(core._has_concrete_anchor("ra chợ nào cũng thấy đông"))
+        self.assertTrue(core._has_concrete_anchor("quầy ở đường Nguyễn Huệ, tầng 2"))
 
     def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
         guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"

@@ -8158,7 +8158,7 @@ DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
-UNBOUNDED_BRACE_RE = re.compile(r"\{\d+,\}")
+GENERIC_SECOND_PERSON_RE = re.compile(r"\b(?:bạn|mọi người|ai cũng)\b", re.IGNORECASE)
 OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
 G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
 ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
@@ -8279,6 +8279,8 @@ NUMBER_UNIT_RE = re.compile(
 VI_CONCRETE_RE = re.compile(
     r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
     r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
+    r"|\b(?:sạp|số nhà|hẻm|kiot|phòng|tầng|lô)\s*(?:số\s*)?\d+\b"
+    r"|\b(?:chợ|quận|phường|đường|huyện)\s+(?-i:[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ])\w*"
     r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"
     r"|\b(?:tối qua|hôm qua|sáng nay|trưa nay|chiều nay|tuần trước|tuần rồi|tháng rồi|quý vừa rồi|nửa đêm|rạng sáng)\b)",
     re.IGNORECASE,
@@ -8314,53 +8316,6 @@ def _opening_window(text: str, start: int) -> str:
         end = m.end()
     return text[pos:min(end, pos + 400)]
 
-
-def _has_unbounded_nested_quant(pattern: str) -> bool:
-    """True nếu nhóm chứa lượng từ không cận trên (`+`, `*`, `{n,}`) lại bị lượng từ không cận trên bọc ngoài (nguy cơ ReDoS).
-    Lượng từ có cận trên như `(?:\\w+ ){2,3}` được phép."""
-    n = len(pattern)
-
-    def unbounded_at(j: int) -> bool:
-        if j >= n:
-            return False
-        c = pattern[j]
-        return c in "+*" or (c == "{" and UNBOUNDED_BRACE_RE.match(pattern, j) is not None)
-
-    stack: list[bool] = []
-    in_class = False
-    i = 0
-    while i < n:
-        c = pattern[i]
-        if c == "\\":
-            i += 2
-            continue
-        if in_class:
-            if c == "]":
-                in_class = False
-            i += 1
-            continue
-        if c == "[":
-            in_class = True
-            i += 1
-            if i < n and pattern[i] == "^":
-                i += 1
-            if i < n and pattern[i] == "]":
-                i += 1
-            continue
-        if c == "(":
-            stack.append(False)
-        elif c == ")":
-            if stack:
-                inner = stack.pop()
-                outer = unbounded_at(i + 1)
-                if inner and outer:
-                    return True
-                if stack and (inner or outer):
-                    stack[-1] = True
-        elif stack and unbounded_at(i):
-            stack[-1] = True
-        i += 1
-    return False
 
 SUPPORTED_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".docx",
@@ -8797,9 +8752,14 @@ def _match_regex_rules(
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
-        # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng
-        if rid in G3_ANCHOR_EXEMPT_RULES and _has_concrete_anchor(_opening_window(text, m.start())):
-            return
+        # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng,
+        # trừ khi phần còn lại của 2 câu đầu vẫn xưng ngôi 2 chung chung ("bạn", "mọi người", "ai cũng") kiểu thuyết giáo/vỗ về
+        if rid in G3_ANCHOR_EXEMPT_RULES:
+            win = _opening_window(text, m.start())
+            win_start = m.start() + (len(text[m.start():m.end()]) - len(text[m.start():m.end()].lstrip()))
+            tail = win[max(0, m.end() - win_start):]
+            if _has_concrete_anchor(win) and not GENERIC_SECOND_PERSON_RE.search(tail):
+                return
         # Con số % tròn nhưng có phép tính đầu-cuối ("từ 5 tiếng còn 1 tiếng") là số đo thật
         if rid == "G3_EMPTY_ROUND_PCT":
             ctx = text[max(0, m.start() - 80): m.end() + 80]
@@ -8860,7 +8820,7 @@ def _match_regex_rules(
             if rlang != "any" and rlang != lang:
                 continue
             flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
-            if _has_unbounded_nested_quant(str(rule.get("pattern", ""))):
+            if persona_mod.has_unbounded_nested_quant(str(rule.get("pattern", ""))):
                 if skipped_rules is not None:
                     skipped_rules.append({"rule_id": rid, "reason": "nested_unbounded_quantifier"})
                 continue
@@ -12036,7 +11996,7 @@ from typing import Any
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
-NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*{]")
+UNBOUNDED_BRACE_RE = re.compile(r"\{\d+,\}")
 VALID_DIALECTS = ("north", "central", "south", "neutral")
 
 # Bộ câu hỏi phỏng vấn ngược thích ứng: chia từng lượt 3-4 câu để KHÔNG làm user ngán
@@ -12551,12 +12511,60 @@ def calibrate_persona_from_edit(
     }
 
 
+def has_unbounded_nested_quant(pattern: str) -> bool:
+    """True nếu nhóm chứa lượng từ không cận trên (`+`, `*`, `{n,}`) lại bị lượng từ không cận trên bọc ngoài (nguy cơ ReDoS).
+    Lượng từ có cận trên như `(?:\\w+ ){2,3}` được phép. Dùng chung cho `add_custom_tell` và bộ quét luật tùy biến."""
+    n = len(pattern)
+
+    def unbounded_at(j: int) -> bool:
+        if j >= n:
+            return False
+        c = pattern[j]
+        return c in "+*" or (c == "{" and UNBOUNDED_BRACE_RE.match(pattern, j) is not None)
+
+    stack: list[bool] = []
+    in_class = False
+    i = 0
+    while i < n:
+        c = pattern[i]
+        if c == "\\":
+            i += 2
+            continue
+        if in_class:
+            if c == "]":
+                in_class = False
+            i += 1
+            continue
+        if c == "[":
+            in_class = True
+            i += 1
+            if i < n and pattern[i] == "^":
+                i += 1
+            if i < n and pattern[i] == "]":
+                i += 1
+            continue
+        if c == "(":
+            stack.append(False)
+        elif c == ")":
+            if stack:
+                inner = stack.pop()
+                outer = unbounded_at(i + 1)
+                if inner and outer:
+                    return True
+                if stack and (inner or outer):
+                    stack[-1] = True
+        elif stack and unbounded_at(i):
+            stack[-1] = True
+        i += 1
+    return False
+
+
 def _validate_tell_pattern(pattern: str) -> None:
     if not pattern or not pattern.strip():
         raise ValueError("Pattern không được để trống.")
     if len(pattern) > 240:
         raise ValueError("Pattern quá dài (tối đa 240 ký tự).")
-    if NESTED_QUANTIFIER_RE.search(pattern):
+    if has_unbounded_nested_quant(pattern):
         raise ValueError("Pattern chứa bộ lặp lồng nhau dễ gây chậm ReDoS — hãy viết regex phẳng hơn.")
     try:
         re.compile(pattern, re.IGNORECASE | re.UNICODE)
@@ -14590,6 +14598,27 @@ def build_content_bundle(
       "input": "Anh thợ bảo nghe lạ nhưng máy chạy ổn sau khi thay 2 tụ. Chị khách lo hàng về trễ nên em gửi lại ảnh phiếu kho 14h hôm qua.",
       "expect": [
         "Câu kể việc thật có lời trấn an cụ thể không bị phạt là giả kịch tính hay thảo mai"
+      ]
+    },
+    {
+      "id": "gen3-bat-mo-bai-co-so-lieu-nhung-xung-ban-chung-chung",
+      "mode": "Sửa",
+      "genre": "social",
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn.",
+      "expect": [
+        "Vẫn bắt mở bài phiếm chỉ dù có con số, vì xưng 'bạn' chung chung kiểu vỗ về"
+      ]
+    },
+    {
+      "id": "gen3-sach-phantom-crowd-co-dia-diem-cho-kim-bien",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_PHANTOM_CROWD_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12.",
+      "expect": [
+        "Địa điểm thật (chợ Kim Biên, sạp số 12) là mốc cụ thể nên không phạt mở bài"
       ]
     }
   ]

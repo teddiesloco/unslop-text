@@ -22,7 +22,7 @@ from typing import Any
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
-NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*{]")
+UNBOUNDED_BRACE_RE = re.compile(r"\{\d+,\}")
 VALID_DIALECTS = ("north", "central", "south", "neutral")
 
 # Bộ câu hỏi phỏng vấn ngược thích ứng: chia từng lượt 3-4 câu để KHÔNG làm user ngán
@@ -537,12 +537,60 @@ def calibrate_persona_from_edit(
     }
 
 
+def has_unbounded_nested_quant(pattern: str) -> bool:
+    """True nếu nhóm chứa lượng từ không cận trên (`+`, `*`, `{n,}`) lại bị lượng từ không cận trên bọc ngoài (nguy cơ ReDoS).
+    Lượng từ có cận trên như `(?:\\w+ ){2,3}` được phép. Dùng chung cho `add_custom_tell` và bộ quét luật tùy biến."""
+    n = len(pattern)
+
+    def unbounded_at(j: int) -> bool:
+        if j >= n:
+            return False
+        c = pattern[j]
+        return c in "+*" or (c == "{" and UNBOUNDED_BRACE_RE.match(pattern, j) is not None)
+
+    stack: list[bool] = []
+    in_class = False
+    i = 0
+    while i < n:
+        c = pattern[i]
+        if c == "\\":
+            i += 2
+            continue
+        if in_class:
+            if c == "]":
+                in_class = False
+            i += 1
+            continue
+        if c == "[":
+            in_class = True
+            i += 1
+            if i < n and pattern[i] == "^":
+                i += 1
+            if i < n and pattern[i] == "]":
+                i += 1
+            continue
+        if c == "(":
+            stack.append(False)
+        elif c == ")":
+            if stack:
+                inner = stack.pop()
+                outer = unbounded_at(i + 1)
+                if inner and outer:
+                    return True
+                if stack and (inner or outer):
+                    stack[-1] = True
+        elif stack and unbounded_at(i):
+            stack[-1] = True
+        i += 1
+    return False
+
+
 def _validate_tell_pattern(pattern: str) -> None:
     if not pattern or not pattern.strip():
         raise ValueError("Pattern không được để trống.")
     if len(pattern) > 240:
         raise ValueError("Pattern quá dài (tối đa 240 ký tự).")
-    if NESTED_QUANTIFIER_RE.search(pattern):
+    if has_unbounded_nested_quant(pattern):
         raise ValueError("Pattern chứa bộ lặp lồng nhau dễ gây chậm ReDoS — hãy viết regex phẳng hơn.")
     try:
         re.compile(pattern, re.IGNORECASE | re.UNICODE)

@@ -738,6 +738,27 @@
       "expect": [
         "Câu kể việc thật có lời trấn an cụ thể không bị phạt là giả kịch tính hay thảo mai"
       ]
+    },
+    {
+      "id": "gen3-bat-mo-bai-co-so-lieu-nhung-xung-ban-chung-chung",
+      "mode": "Sửa",
+      "genre": "social",
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn.",
+      "expect": [
+        "Vẫn bắt mở bài phiếm chỉ dù có con số, vì xưng 'bạn' chung chung kiểu vỗ về"
+      ]
+    },
+    {
+      "id": "gen3-sach-phantom-crowd-co-dia-diem-cho-kim-bien",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_PHANTOM_CROWD_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12.",
+      "expect": [
+        "Địa điểm thật (chợ Kim Biên, sạp số 12) là mốc cụ thể nên không phạt mở bài"
+      ]
     }
   ]
 }
