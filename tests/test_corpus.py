@@ -637,5 +637,48 @@ class TestCorpusStyleEngine(unittest.TestCase):
             corpus.remove("pub")
 
 
+    def test_graft_persona_blueprint_loads_real_brand_persona(self):
+        from pathlib import Path
+        import unslop_corpus
+        with tempfile.TemporaryDirectory() as tmp:
+            old_home = os.environ.get("UNSLOP_HOME")
+            os.environ["UNSLOP_HOME"] = tmp
+            try:
+                cfile = Path(tmp) / "sample.jsonl"
+                docs = [
+                    "Bữa nay đi cà phê với mấy anh em làm shop.\n\nHỏi ra ai cũng cài 5 con AI nhưng chẳng ai nhắn hỏi thăm khách cũ.\n\nNgồi cười trừ mà thấy nhột ghê kkk",
+                    "Tui có thói quen rà lại tin nhắn cũ cuối tuần.\n\nLần nào mở ra cũng thấy vài khách hỏi mua từ tháng trước mà mình quên trả lời luôn.\n\nLàm ăn kiểu này mất đơn oan chứ đâu xa.",
+                    "Mấy bạn hay hỏi dùng tool gì viết bài cho nhanh.\n\nThật ra tool nào cũng vậy thôi, không có chuyện thật thì viết sao cũng rỗng.\n\nCứ kể đúng việc mình làm là đủ rồi.",
+                    "Hôm qua ngồi sửa lại bảng báo giá cho gọn.\n\nBỏ hết mấy câu màu mè đi, chừa lại đúng 3 dòng giá và bảo hành.\n\nKhách đọc 30 giây chốt luôn khỏi hỏi vòng vo.",
+                    "Đừng chạy theo mấy khóa học hứa làm giàu sau 7 ngày.\n\nRa ngoài bán thử 10 đơn lẻ đi rồi tự hiểu khách cần gì.\n\nKinh nghiệm thật nằm ở chỗ va chạm chứ không nằm trong slide.",
+                ]
+                cfile.write_text("\n".join(json.dumps({"text": d}, ensure_ascii=False) for d in docs), encoding="utf-8")
+                unslop_corpus.ingest("graftdemo", [cfile])
+                pdir = Path(tmp) / "personas"
+                pdir.mkdir(parents=True, exist_ok=True)
+                (pdir / "demo-brand.json").write_text(json.dumps({
+                    "slug": "demo-brand",
+                    "display_name": "Demo Brand Voice",
+                    "dialect": "south",
+                    "pronouns": {"self": "tui", "audience": "bạn"},
+                    "never_say": ["trong kỷ nguyên số"],
+                    "protect_list": ["tui", "nha"],
+                    "contrarian_beliefs": ["Làm thật ăn thật"],
+                    "personal_red_lines": ["0% hashtag"],
+                }, ensure_ascii=False), encoding="utf-8")
+                g = unslop_corpus.graft_persona_blueprint("graftdemo", "demo-brand")
+                self.assertEqual(g["corpus_label"], "graftdemo")
+                self.assertIn("layout_rule", g["format_blueprint"])
+                self.assertIn("rhythm_rule", g["format_blueprint"])
+                self.assertIsNotNone(g["brand_persona"])
+                self.assertEqual(g["brand_persona"]["slug"], "demo-brand")
+                self.assertEqual(g["brand_persona"]["pronouns"]["self"], "tui")
+                self.assertIn("trong kỷ nguyên số", g["brand_persona"]["never_say"])
+            finally:
+                if old_home is None:
+                    os.environ.pop("UNSLOP_HOME", None)
+                else:
+                    os.environ["UNSLOP_HOME"] = old_home
+
 if __name__ == "__main__":
     unittest.main()

@@ -1684,7 +1684,7 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
     bp = dict(card.get("writing_blueprint") or {})
     persona_info = None
     if persona_slug:
-        pdir = _unslop_home() / "personas"
+        pdir = unslop_home() / "personas"
         pfile = pdir / f"{persona_slug}.json"
         if pfile.is_file():
             pd = json.loads(pfile.read_text(encoding="utf-8"))
@@ -1698,9 +1698,14 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
                 "common_enemy": pd.get("common_enemy"),
                 "tone_energy": pd.get("tone_energy"),
                 "primary_goal": pd.get("primary_goal"),
-                "voice_traits": pd.get("voice_traits") or pd.get("tone") or pd.get("signature_traits"),
-                "forbidden_phrases": (pd.get("forbidden_phrases") or pd.get("never_use") or [])[:12],
+                "contrarian_beliefs": (pd.get("contrarian_beliefs") or [])[:6],
+                "personal_red_lines": (pd.get("personal_red_lines") or [])[:8],
+                "emoji_budget": pd.get("emoji_budget", 0),
+                "protect_list": (pd.get("protect_list") or [])[:12],
                 "signature_phrases": (pd.get("signature_phrases") or pd.get("anchors") or [])[:12],
+                "never_say": (pd.get("never_say") or pd.get("forbidden_phrases") or pd.get("never_use") or [])[:15],
+                "story_proof_bank": (pd.get("story_proof_bank") or [])[:6],
+                "voice_metrics": pd.get("voice_metrics"),
             }
     return {
         "corpus_label": card["label"],
