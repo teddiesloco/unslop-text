@@ -337,9 +337,20 @@ class TestCorpusStyleEngine(unittest.TestCase):
             self.assertEqual(corpus.corpus_fit(IN_STYLE_DRAFT, "mau")["method"], "distance")
             card = self._assert_card_has_no_raw_text("cal")
             self.assertTrue(card["calibrated"])
-            self.assertEqual(len(card["distinctive"]), corpus.CARD_TOP_FEATURES)
+            self.assertTrue(0 < len(card["distinctive"]) <= corpus.CARD_TOP_FEATURES)
             for d in card["distinctive"]:
                 self.assertEqual(d["direction"] == "nhiều hơn", d["label_mean"] > d["negative_mean"], msg=d["feature"])
+            clf = corpus.load_profile("cal")["classifier"]
+            effect = {
+                n: abs(own - neg) / std
+                for n, own, neg, std in zip(clf["feature_names"], clf["label_mean"], clf["negative_mean"], clf["std"])
+            }
+            shown = [d["feature"] for d in card["distinctive"]]
+            self.assertTrue(all(effect[n] >= corpus.CARD_MIN_EFFECT for n in shown))
+            self.assertEqual(shown, sorted(shown, key=lambda n: -effect[n]))
+            near_equal = [n for n, e in effect.items() if e < corpus.CARD_MIN_EFFECT]
+            self.assertTrue(near_equal)
+            self.assertFalse(set(near_equal) & set(shown))
             self.assertFalse(self._assert_card_has_no_raw_text("mau")["calibrated"])
             with self.assertRaises(ValueError):
                 corpus.calibrate("cal", [], [])

@@ -11907,6 +11907,7 @@ CARD_PRONOUNS = (
 )
 CARD_PARTICLES = ("nha", "nè", "á", "nhé", "luôn", "thôi", "vậy", "chứ", "ạ", "đi", "lắm", "nữa")
 CARD_TOP_FEATURES = 8
+CARD_MIN_EFFECT = 0.2  # |label_mean − negative_mean| / std gộp tối thiểu để lên thẻ
 # Số mức phân vị (p10..p90) ≥ 0.5 của đặc trưng nhị phân → tỷ lệ bài có đặc trưng đó
 _SHARE_BUCKETS = ("< 10%", "~10–25%", "~25–50%", "~50–75%", "~75–90%", "> 90%")
 
@@ -11919,7 +11920,7 @@ def style_card(label: str) -> dict[str, Any]:
     """Thẻ mô tả giọng (≤ 25 dòng, tiếng Việt) sinh từ profile.json — chỉ số liệu, không có văn bản gốc.
 
     Dải p25–p75 của nhóm tham chiếu (top 20% tương tác, hoặc toàn kho khi thiếu tương tác) cho các đặc trưng
-    dễ hành động, kèm 8 đặc trưng có |trọng số| lớn nhất của mô hình `calibrate` (nếu có).
+    dễ hành động, kèm tối đa 8 đặc trưng có chênh lệch chuẩn hóa |d| ≥ 0.2 lớn nhất so với đối chứng của `calibrate`.
     """
     profile = load_profile(label)
     ref = profile["reference"]
@@ -11963,18 +11964,27 @@ def style_card(label: str) -> dict[str, Any]:
     clf = profile.get("classifier")
     distinctive: list[dict[str, Any]] = []
     if clf:
-        ranked = sorted(
-            zip(clf["feature_names"], clf["weights"], clf["label_mean"], clf["negative_mean"]),
-            key=lambda row: (-abs(row[1]), row[0]),
+        # Chênh lệch chuẩn hóa theo std gộp của bước chuẩn hóa khi calibrate; bỏ đặc trưng gần bằng nhau
+        effects = sorted(
+            (
+                ((own - neg) / std, name, own, neg)
+                for name, own, neg, std in zip(clf["feature_names"], clf["label_mean"], clf["negative_mean"], clf["std"])
+                if abs(own - neg) / std >= CARD_MIN_EFFECT
+            ),
+            key=lambda row: (-abs(row[0]), row[1]),
         )
-        lines.append("Đặc trưng phân biệt mạnh nhất (|trọng số| lớn nhất; so với bài AI & tác giả đối chứng khi calibrate):")
-        for i, (name, w, own, neg) in enumerate(ranked[:CARD_TOP_FEATURES], 1):
-            direction = "nhiều hơn" if own > neg else "ít hơn" if own < neg else "ngang"
+        lines.append(
+            f"Đặc trưng khác biệt rõ nhất so với bài AI & tác giả đối chứng khi calibrate (chênh chuẩn hóa d ≥ {CARD_MIN_EFFECT}):"
+        )
+        for i, (d, name, own, neg) in enumerate(effects[:CARD_TOP_FEATURES], 1):
+            direction = "nhiều hơn" if d > 0 else "ít hơn"
             distinctive.append({
-                "feature": name, "label": _feature_label(name), "weight": round(w, 3), "direction": direction,
+                "feature": name, "label": _feature_label(name), "d": round(d, 3), "direction": direction,
                 "label_mean": round(own, 3), "negative_mean": round(neg, 3),
             })
-            lines.append(f"  {i}. {_feature_label(name)}: {direction} (TB {_fmt(own)} so với {_fmt(neg)} · trọng số {w:+.2f})")
+            lines.append(f"  {i}. {_feature_label(name)}: {direction} (TB {_fmt(own)} so với {_fmt(neg)} · chênh d={d:+.2f})")
+        if not effects:
+            lines.append(f"  (không có đặc trưng nào chênh d ≥ {CARD_MIN_EFFECT})")
     else:
         lines.append("Chưa calibrate: chạy `unslop corpus calibrate` để thêm đặc trưng phân biệt với bài AI.")
     return {
