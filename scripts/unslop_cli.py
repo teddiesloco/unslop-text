@@ -10,7 +10,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.0 (
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   persona    Living Persona Engine: interview (quick/deep), init, show, list, calibrate, check
   spy        Giải phẫu DNA kênh công khai (.jsonl/.csv/thư mục/URL) → báo cáo + Living Persona
-  corpus     Corpus Style Engine: ingest, list, remove, calibrate, fit, exemplars, copy-risk, train/score-humanness
+  corpus     Corpus Style Engine: ingest, list, remove, card, calibrate, fit, exemplars, copy-risk, train/score-humanness
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
   research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
@@ -255,6 +255,10 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             [f"Corpus đã nạp ({len(items)}):"]
             + [f"  {it['label']:20s} | {it['doc_count']} bài · top {it['top_count']} · {it['created_at']}" for it in items]
         )
+    elif c == "card":
+        res = corpus_mod.style_card(args.label)
+        rc = 0
+        msg = "\n".join(res["lines"])
     elif c == "remove":
         res = corpus_mod.remove(args.label)
         rc = 0 if res["removed"] else 1
@@ -1512,6 +1516,8 @@ def build_parser() -> argparse.ArgumentParser:
     c_list = csub.add_parser("list", parents=[common], help="Liệt kê corpus đã nạp")
     c_rm = csub.add_parser("remove", parents=[common], help="Xóa corpus LABEL")
     c_rm.add_argument("label")
+    c_card = csub.add_parser("card", parents=[common], help="Thẻ mô tả giọng của corpus (chỉ số liệu, không có văn bản gốc)")
+    c_card.add_argument("label")
     c_fit = csub.add_parser("fit", parents=[common], help="Chấm độ khớp văn phong 0–100 của bản nháp với corpus")
     c_fit.add_argument("label")
     c_fit.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
@@ -1537,7 +1543,7 @@ def build_parser() -> argparse.ArgumentParser:
     c_sc = csub.add_parser("score-humanness", parents=[common], help="Chấm p_human của bản nháp")
     c_sc.add_argument("target", nargs="?", default="-")
     c_sc.add_argument("--model", default=None)
-    for c_p in (c_ing, c_list, c_rm, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
+    for c_p in (c_ing, c_list, c_rm, c_card, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
         c_p.add_argument("--json", action="store_true")
     p_cor.set_defaults(func=cmd_corpus)
 

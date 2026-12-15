@@ -609,17 +609,27 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
     }
 
 
-def load_profile(label: str) -> dict[str, Any]:
+def _read_profile(label: str) -> dict[str, Any]:
+    """Đọc profile.json và kiểm schema phần thống kê (chưa kiểm mô hình calibrate)."""
     path = _corpus_dir(label) / "profile.json"
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có corpus '{label}'. Chạy: unslop corpus ingest {label} <tệp.jsonl>")
     profile = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(profile, dict) or profile.get("feature_names") != list(FEATURE_NAMES):
         raise ValueError(f"Hồ sơ corpus '{label}' tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")
+    return profile
+
+
+def load_profile(label: str) -> dict[str, Any]:
+    profile = _read_profile(label)
     clf = profile.get("classifier")
     if clf is not None:
         _validate_linear_model(clf, CLASSIFIER_FEATURES, f"Mô hình calibrate của corpus '{label}'")
-        if not (_is_number(clf.get("p_ref")) and 0.0 < clf["p_ref"] < 1.0):
+        means_ok = all(
+            isinstance(clf.get(k), list) and len(clf[k]) == len(CLASSIFIER_FEATURES) and all(_is_number(v) for v in clf[k])
+            for k in ("label_mean", "negative_mean")
+        )
+        if not (means_ok and _is_number(clf.get("p_ref")) and 0.0 < clf["p_ref"] < 1.0):
             raise ValueError(f"Mô hình calibrate của corpus '{label}' không hợp lệ; chạy lại calibrate.")
     return profile
 
@@ -658,6 +668,93 @@ def remove(label: str) -> dict[str, Any]:
     if existed:
         shutil.rmtree(cdir)
     return {"label": cdir.name, "removed": existed}
+
+
+# ---------------------------------------------------------------- thẻ giọng
+
+CARD_PRONOUNS = (
+    ("pron_tui_p100", "tui"), ("pron_toi_p100", "tôi"), ("pron_minh_p100", "mình"),
+    ("pron_em_p100", "em"), ("pron_anh_chi_p100", "anh/chị"),
+)
+CARD_PARTICLES = ("nha", "nè", "á", "nhé", "luôn", "thôi", "vậy", "chứ", "ạ", "đi", "lắm", "nữa")
+CARD_TOP_FEATURES = 8
+# Số mức phân vị (p10..p90) ≥ 0.5 của đặc trưng nhị phân → tỷ lệ bài có đặc trưng đó
+_SHARE_BUCKETS = ("< 10%", "~10–25%", "~25–50%", "~50–75%", "~75–90%", "> 90%")
+
+
+def _feature_label(name: str) -> str:
+    return f"Hư từ '{name[3:]}'" if name.startswith("fw:") else FEATURE_LABELS[name]
+
+
+def style_card(label: str) -> dict[str, Any]:
+    """Thẻ mô tả giọng (≤ 25 dòng, tiếng Việt) sinh từ profile.json — chỉ số liệu, không có văn bản gốc.
+
+    Dải p25–p75 của nhóm tham chiếu (top 20% tương tác, hoặc toàn kho khi thiếu tương tác) cho các đặc trưng
+    dễ hành động, kèm 8 đặc trưng có |trọng số| lớn nhất của mô hình `calibrate` (nếu có).
+    """
+    profile = load_profile(label)
+    ref = profile["reference"]
+    q = profile["quantiles"][ref]
+
+    def band(name: str, digits: int = 1) -> str:
+        return f"{q[name][1]:.{digits}f}–{q[name][3]:.{digits}f}"
+
+    def pct(name: str) -> str:
+        return f"{q[name][1]:.0%}–{q[name][3]:.0%}"
+
+    def share(name: str) -> str:
+        return _SHARE_BUCKETS[sum(v >= 0.5 for v in q[name])]
+
+    group = (
+        f"top {TOP_SHARE:.0%} tương tác ({profile['top_count']}/{profile['doc_count']} bài)"
+        if ref == "top"
+        else f"toàn kho ({profile['doc_count']} bài)"
+    )
+    pronouns = sorted(CARD_PRONOUNS, key=lambda fw: (-q[fw[0]][2], -q[fw[0]][3], fw[1]))
+    main_pron = [f"'{word}' ({band(feat)}/100 chữ)" for feat, word in pronouns[:2] if q[feat][3] > 0]
+    burrows = profile["burrows"]
+    ref_mean = dict(zip(burrows["words"], burrows["ref_mean"]))
+    particles = sorted((w for w in CARD_PARTICLES if ref_mean[w] > 0), key=lambda w: (-ref_mean[w], w))[:5]
+    words_lo, words_hi = (round(math.expm1(q["words_log"][i])) for i in (1, 3))
+    lines = [
+        f"Thẻ giọng '{profile['label']}' — nhóm tham chiếu: {group}; dải p25–p75, không chứa văn bản gốc.",
+        f"Độ dài bài: {words_lo}–{words_hi} chữ · {band('lines', 0)} dòng có chữ.",
+        f"Chữ/dòng: {band('line_words_mean')} · chữ/đoạn: {band('para_words_mean')} · đoạn chỉ 1 dòng: {pct('one_line_para_ratio')}.",
+        f"Câu: trung vị {band('sent_len_median')} chữ · câu ≤ 5 chữ: {pct('short_sent_ratio')} · mở bằng chữ thường: {pct('lowercase_start_ratio')}.",
+        f"Xưng hô chính: {', '.join(main_pron) or 'hiếm xưng ngôi thứ nhất'} · gọi 'bạn/mọi người/cả nhà': {band('pron_audience_p100')}/100 chữ.",
+        "Tiểu từ hay dùng: "
+        + (", ".join(f"{w} (~{_fmt(ref_mean[w])}/1000 chữ)" for w in particles) or "hiếm")
+        + f" · nha/nè/hen/á: {band('particle_south_p100')}/100 chữ.",
+        f"Viết tắt đời thường (ko/mn/đc): {band('casual_spelling_p100')}/100 chữ · cười chữ (haha/hihi): {band('laugh_p100')} · mặt cười :)): {band('emoticon_p100')}.",
+        f"Emoji: {band('emoji_p100')}/100 chữ · hashtag: {band('hashtag_p100')}/100 chữ.",
+        f"Dấu câu /100 chữ: phẩy {band('comma_p100')} · ! {band('exclaim_p100')} · ... {band('ellipsis_p100')} · gạch ngang {band('dash_p100')}.",
+        f"Câu hỏi: {pct('question_ratio')} số câu.",
+        f"Cách kết: răn dạy/khuyên đời {share('moral_ending')} số bài · câu hỏi/mời tương tác {share('cta_ending')} số bài.",
+    ]
+    clf = profile.get("classifier")
+    distinctive: list[dict[str, Any]] = []
+    if clf:
+        ranked = sorted(
+            zip(clf["feature_names"], clf["weights"], clf["label_mean"], clf["negative_mean"]),
+            key=lambda row: (-abs(row[1]), row[0]),
+        )
+        lines.append("Đặc trưng phân biệt mạnh nhất (|trọng số| lớn nhất; so với bài AI & tác giả đối chứng khi calibrate):")
+        for i, (name, w, own, neg) in enumerate(ranked[:CARD_TOP_FEATURES], 1):
+            direction = "nhiều hơn" if own > neg else "ít hơn" if own < neg else "ngang"
+            distinctive.append({
+                "feature": name, "label": _feature_label(name), "weight": round(w, 3), "direction": direction,
+                "label_mean": round(own, 3), "negative_mean": round(neg, 3),
+            })
+            lines.append(f"  {i}. {_feature_label(name)}: {direction} (TB {_fmt(own)} so với {_fmt(neg)} · trọng số {w:+.2f})")
+    else:
+        lines.append("Chưa calibrate: chạy `unslop corpus calibrate` để thêm đặc trưng phân biệt với bài AI.")
+    return {
+        "label": profile["label"],
+        "reference": ref,
+        "calibrated": bool(clf),
+        "lines": lines,
+        "distinctive": distinctive,
+    }
 
 
 # ---------------------------------------------------------------- chấm độ khớp
@@ -967,7 +1064,7 @@ def calibrate(
     `self` khách quan. Mô hình cuối huấn luyện trên toàn bộ dữ liệu; lưu trọng số + p_ref vào profile.json.
     """
     label = validate_label(label)
-    profile = load_profile(label)
+    profile = _read_profile(label)  # mô hình cũ (kể cả hỏng/khác phiên bản) sẽ bị thay
     label_seen: set[str] = set()
     label_texts, dropped_dup, _ = _dedupe([d["text"] for d in _load_docs(label)], label_seen)
     label_keys = frozenset(label_seen)
@@ -1035,6 +1132,12 @@ def calibrate(
         progress(f"calibrate {label}: mô hình cuối trên toàn bộ {len(data)} bài")
     model = fit_on(data)
     model["feature_names"] = list(CLASSIFIER_FEATURES)
+    # Trung bình thô từng đặc trưng: bài của nhãn vs đối chứng (mỗi nguồn nặng như nhau) → chiều "nhiều hơn/ít hơn"
+    # trên thẻ giọng là so sánh trực tiếp, không phụ thuộc dấu trọng số (dễ đảo khi đặc trưng tương quan)
+    group_vecs = [[v for v, g, _ in data if g == gi] for gi in range(len(all_groups))]
+    group_means = [[statistics.fmean(col) for col in zip(*vecs)] for vecs in group_vecs]
+    model["label_mean"] = [round(m, 6) for m in group_means[0]]
+    model["negative_mean"] = [round(statistics.fmean(col), 6) for col in zip(*group_means[1:])]
     p_pos = sorted(oof[0])
     p_ref = _quantile(sorted(self_calib), 0.1)
     model["p_ref"] = p_ref

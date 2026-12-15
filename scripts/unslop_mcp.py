@@ -7,9 +7,10 @@ Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Conten
 Hỗ trợ cờ `--public-safe` (hoặc biến môi trường `UNSLOP_PUBLIC_SAFE=1`) cho bot phục vụ
 khách công khai: ẩn toàn bộ tool ghi đĩa cục bộ/subprocess (`unslop_star_repo`,
 `unslop_persona_save`, `unslop_tell_manage`), ép `save=False` trên `unslop_persona_calibrate`,
-và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ đọc được khi nhãn nằm trong
-biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy), `persona_slug` chỉ nạp được khi nằm trong
-`UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả hai đều khóa.
+và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ mở số liệu (list + thẻ giọng, fit,
+copy-risk) khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy); bài mẫu nguyên văn
+(`unslop_corpus_exemplars`) cần thêm nhãn trong `UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
+trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
 30 công cụ được mở (27 công cụ trong `--public-safe`):
   1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
@@ -460,7 +461,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_list",
-        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác). Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
+        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác) kèm `style_card`: thẻ mô tả giọng ≤ 25 dòng chỉ gồm số liệu (dải p25–p75 nhóm top 20%, đặc trưng phân biệt với bài AI), không có văn bản gốc. Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -478,7 +479,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_exemplars",
-        "description": "Lấy k bài mẫu thật gần chủ đề nhất trong corpus (BM25 unigram+bigram, cộng điểm log-tương tác) để làm mẫu giọng khi viết.",
+        "description": "Lấy k bài mẫu thật gần chủ đề nhất trong corpus (BM25 unigram+bigram, cộng điểm log-tương tác) để làm mẫu giọng khi viết. Trả văn bản gốc nên trong --public-safe cần nhãn có trong cả UNSLOP_PUBLIC_CORPORA lẫn UNSLOP_PUBLIC_EXEMPLARS.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -784,6 +785,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         if public_safe:
             allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
             items = [it for it in items if it["label"] in allowed]
+        for it in items:
+            it["style_card"] = corpus_mod.style_card(it["label"])
         return {"count": len(items), "corpora": items}
     if name == "unslop_corpus_fit":
         label = _corpus_label_arg(arguments, public_safe=public_safe)
@@ -793,6 +796,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         return res
     if name == "unslop_corpus_exemplars":
         label = _corpus_label_arg(arguments, public_safe=public_safe)
+        if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+            raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
         k = min(10, max(1, int(arguments.get("k", 3))))
         return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
     if name == "unslop_humanness_score":

@@ -306,6 +306,8 @@ class TestCorpusStyleEngine(unittest.TestCase):
             prof_path.write_text(json.dumps(prof), encoding="utf-8")
             with self.assertRaises(ValueError):
                 corpus.corpus_fit(IN_STYLE_DRAFT, "hong")
+            corpus.calibrate("hong", [self.ai_file], [])
+            self.assertEqual(corpus.corpus_fit(IN_STYLE_DRAFT, "hong")["method"], "classifier")
         finally:
             corpus.remove("hong")
 
@@ -333,6 +335,12 @@ class TestCorpusStyleEngine(unittest.TestCase):
             self.assertFalse(corpus.corpus_fit(AI_DRAFT, "cal")["passed"])
             self.assertFalse(corpus.corpus_fit(_other_author_posts(99, 1)[0], "cal")["passed"])
             self.assertEqual(corpus.corpus_fit(IN_STYLE_DRAFT, "mau")["method"], "distance")
+            card = self._assert_card_has_no_raw_text("cal")
+            self.assertTrue(card["calibrated"])
+            self.assertEqual(len(card["distinctive"]), corpus.CARD_TOP_FEATURES)
+            for d in card["distinctive"]:
+                self.assertEqual(d["direction"] == "nhiều hơn", d["label_mean"] > d["negative_mean"], msg=d["feature"])
+            self.assertFalse(self._assert_card_has_no_raw_text("mau")["calibrated"])
             with self.assertRaises(ValueError):
                 corpus.calibrate("cal", [], [])
             with self.assertRaises(ValueError):
@@ -340,6 +348,19 @@ class TestCorpusStyleEngine(unittest.TestCase):
         finally:
             corpus.remove("khac")
             corpus.remove("cal")
+
+    def _assert_card_has_no_raw_text(self, label: str) -> dict:
+        card = corpus.style_card(label)
+        self.assertLessEqual(len(card["lines"]), 25)
+        docs_path = pathlib.Path(self.ingest_res["path"]).parent / label / "docs.jsonl"
+        doc_grams = set()
+        for line in docs_path.read_text(encoding="utf-8").splitlines():
+            toks = corpus._tokens(json.loads(line)["text"])
+            doc_grams.update(tuple(toks[i:i + 8]) for i in range(len(toks) - 7))
+        card_toks = corpus._tokens("\n".join(card["lines"]))
+        self.assertTrue(doc_grams)
+        self.assertFalse({tuple(card_toks[i:i + 8]) for i in range(len(card_toks) - 7)} & doc_grams)
+        return card
 
     def test_gate_without_corpus_is_unchanged(self) -> None:
         text = "Tuần trước mình giảm thời gian nhập liệu từ 3 tiếng xuống 20 phút nhờ bỏ 2 bước thừa."
@@ -402,14 +423,26 @@ class TestCorpusStyleEngine(unittest.TestCase):
             names = {t["name"] for t in listed["result"]["tools"]}
             self.assertTrue({"unslop_corpus_list", "unslop_corpus_fit", "unslop_corpus_exemplars", "unslop_humanness_score"} <= names)
             fit_args = {"text": IN_STYLE_DRAFT, "label": "mau"}
+            ex_args = {"query": "cà phê", "label": "pub"}
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub"}):
                 self.assertTrue(self._call("unslop_corpus_fit", fit_args, True)["isError"])
                 self.assertTrue(self._call("unslop_corpus_exemplars", {"query": "cà phê", "label": "mau"}, True)["isError"])
+                locked = self._call("unslop_corpus_exemplars", ex_args, True)
+                self.assertTrue(locked["isError"])
+                self.assertIn("UNSLOP_PUBLIC_EXEMPLARS", locked["content"][0]["text"])
                 ok = self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)
                 self.assertFalse(ok["isError"])
                 self.assertIn("copy_risk", json.loads(ok["content"][0]["text"]))
                 pub_list = json.loads(self._call("unslop_corpus_list", {}, True)["content"][0]["text"])
                 self.assertEqual([c["label"] for c in pub_list["corpora"]], ["pub"])
+                self.assertEqual(pub_list["corpora"][0]["style_card"], corpus.style_card("pub"))
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub", "UNSLOP_PUBLIC_EXEMPLARS": "pub"}):
+                opened = self._call("unslop_corpus_exemplars", ex_args, True)
+                self.assertFalse(opened["isError"])
+                self.assertTrue(json.loads(opened["content"][0]["text"])["exemplars"])
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "", "UNSLOP_PUBLIC_EXEMPLARS": "pub"}):
+                self.assertTrue(self._call("unslop_corpus_exemplars", ex_args, True)["isError"])
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub"}):
                 self.assertTrue(self._call("unslop_humanness_score", {"text": "abc", "model_path": str(self.model_path)}, True)["isError"])
                 missing = self._call("unslop_humanness_score", {"text": "abc"}, True)
                 self.assertTrue(missing["isError"])
@@ -424,6 +457,7 @@ class TestCorpusStyleEngine(unittest.TestCase):
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": ""}):
                 self.assertTrue(self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)["isError"])
             self.assertFalse(self._call("unslop_corpus_fit", fit_args, False)["isError"])
+            self.assertFalse(self._call("unslop_corpus_exemplars", ex_args, False)["isError"])
             self.assertFalse(self._call("unslop_humanness_score", {"text": AI_DRAFT, "model_path": str(self.model_path)}, False)["isError"])
 
             persona_mod.save_persona({"slug": "giong-mau", "display_name": "Giọng mẫu"})
@@ -448,6 +482,9 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(json.loads(r_ing.stdout)["doc_count"], 40)
         r_list = run("corpus", "list", "--json")
         self.assertEqual([c["label"] for c in json.loads(r_list.stdout)["corpora"]], ["cli-mau"])
+        r_card = run("corpus", "card", "cli-mau")
+        self.assertEqual(r_card.returncode, 0, msg=r_card.stderr)
+        self.assertTrue(r_card.stdout.startswith("Thẻ giọng 'cli-mau'"))
         r_fit = run("corpus", "fit", "cli-mau", str(draft), "--json")
         self.assertEqual(r_fit.returncode, 0, msg=r_fit.stderr)
         self.assertGreaterEqual(json.loads(r_fit.stdout)["fit_score"], 60)
