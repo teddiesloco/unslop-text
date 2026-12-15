@@ -5162,7 +5162,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "lang": "vi",
       "genres_only": ["social", "micro_social", "sales", "script"],
       "label": "Soft-AI Gen-3 — So sánh giải thích 'X giống như… Có thứ…, có thứ…'",
-      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì|như là)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
+      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
       "suggestion": "Bỏ phép so sánh minh họa; nói thẳng mình đã bỏ gì, giữ gì và vì sao."
     },
     {
@@ -8456,7 +8456,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
     "G3_VAGUE_PLURAL_OPENER": ("có những",),
     "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
-    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì", "như là"),
+    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì"),
     "G3_SYMMETRIC_MORAL_CLOSE": ("hãy để", "hãy cho", "hãy nhường", "cứ để", "cứ cho", "cứ nhường", "xin để", "xin cho", "xin nhường"),
     "G3_FAKE_SELF_CORRECTION": ("lúc đầu", "ban đầu", "thoạt đầu", "mới đầu"),
     "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),
@@ -16422,6 +16422,17 @@ def build_content_bundle(
       "input": "Có những khách 3 năm chưa quay lại tiệm, tối qua tui gọi lại 12 người thì 4 người hẹn ghé. Ban đầu tui định nhắn chung một tin, nhưng rồi gọi từng người cho chắc.",
       "expect": [
         "Mở 'Có những khách' có số liệu thật và đổi ý có hành động cụ thể thì không phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-coi-nhu-la-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_EXPLAINER_SIMILE_PAIR"],
+      "input": "Mình coi anh như là bạn. Có người khen, có người chê.",
+      "expect": [
+        "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
       ]
     }
   ]

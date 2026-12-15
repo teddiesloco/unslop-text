@@ -138,7 +138,7 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "RED3_SECRET_LEAK": ("sk-", "ghp_", "gho_", "aiza"),
     "G3_VAGUE_PLURAL_OPENER": ("có những",),
     "G3_IMAGINE_SCENE_CUE": ("hình dung", "tưởng tượng"),
-    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì", "như là"),
+    "G3_EXPLAINER_SIMILE_PAIR": ("giống như", "giống hệt như", "chẳng khác gì"),
     "G3_SYMMETRIC_MORAL_CLOSE": ("hãy để", "hãy cho", "hãy nhường", "cứ để", "cứ cho", "cứ nhường", "xin để", "xin cho", "xin nhường"),
     "G3_FAKE_SELF_CORRECTION": ("lúc đầu", "ban đầu", "thoạt đầu", "mới đầu"),
     "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),

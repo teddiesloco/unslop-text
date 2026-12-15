@@ -1126,7 +1126,7 @@
       "lang": "vi",
       "genres_only": ["social", "micro_social", "sales", "script"],
       "label": "Soft-AI Gen-3 — So sánh giải thích 'X giống như… Có thứ…, có thứ…'",
-      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì|như là)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
+      "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
       "suggestion": "Bỏ phép so sánh minh họa; nói thẳng mình đã bỏ gì, giữ gì và vì sao."
     },
     {

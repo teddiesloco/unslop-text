@@ -836,6 +836,17 @@
       "expect": [
         "Mở 'Có những khách' có số liệu thật và đổi ý có hành động cụ thể thì không phạt"
       ]
+    },
+    {
+      "id": "gen3-sach-coi-nhu-la-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_EXPLAINER_SIMILE_PAIR"],
+      "input": "Mình coi anh như là bạn. Có người khen, có người chê.",
+      "expect": [
+        "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
+      ]
     }
   ]
 }

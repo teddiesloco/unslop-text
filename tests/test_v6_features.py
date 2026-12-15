@@ -594,6 +594,8 @@ class TestV6Features(unittest.TestCase):
             "Chạy quảng cáo khi chưa có tệp khách cũ giống như đổ nước vào thùng thủng. Tui đốt 6 triệu mới hiểu.",
             # "hình dung một" không đứng đầu câu
             "Mình không hình dung một ngày shop đóng cửa lại nhanh vậy. Tháng 9 còn 40 đơn, tháng 10 còn 3.",
+            # "như là" mang nghĩa "coi như", không phải so sánh giải thích AI mềm
+            "Mình coi anh như là bạn. Có người khen, có người chê.",
             # "Còn …, cứ để … tự …" giữa đoạn, chưa chốt đoạn
             "Còn chuyện giá, cứ để khách tự hỏi rồi báo sau. Tui ghi giá vào file riêng, 3 mức.",
         ):
