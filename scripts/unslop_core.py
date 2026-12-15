@@ -4,7 +4,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -33,7 +33,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.2.0"
+VERSION = "6.3.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -1742,8 +1742,14 @@ def run_publish_gate(
     dialect: str | None = None,
     include_custom_tells: bool = True,
     target_archetype: str | None = None,
+    corpus_label: str | None = None,
+    humanness_model: str | bool | None = None,
 ) -> dict[str, Any]:
-    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype."""
+    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype.
+
+    Khi truyền `corpus_label` và/hoặc `humanness_model` (True = mô hình mặc định, hoặc đường dẫn tệp),
+    thêm Cổng 6 "Văn phong người thật" (độ khớp corpus, rủi ro chép nguyên văn, p_human).
+    """
     rules = rules_data or load_rules()
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     fail_threshold = 25 if genre in {"social", "micro_social", "sales", "script", "visual_text"} else 35
@@ -1788,6 +1794,10 @@ def run_publish_gate(
             ],
             "report": report,
         }
+        if corpus_label or humanness_model:
+            empty_out["gates"].append(
+                {"gate": 6, "name": "Văn phong người thật", "passed": False, "detail": "Không có nội dung để đối chiếu văn phong."}
+            )
         return empty_out
 
     # Cổng 1: Nguyên liệu thật (hỗ trợ cả chữ số lẫn số từ & mốc đời thật tiếng Việt)
@@ -1930,7 +1940,41 @@ def run_publish_gate(
         out["archetype_match"] = match_archetype(normalized, target_id=target_archetype)
     if persona_align is not None:
         out["persona_alignment"] = persona_align
+    if corpus_label or humanness_model:
+        gate6, style = _corpus_style_gate(normalized, corpus_label, humanness_model)
+        out["gates"].append(gate6)
+        out["corpus_style"] = style
+        if not gate6["passed"]:
+            out["passed"] = False
+            if gate5_ok:
+                out["verdict"] = "SỬA TIẾP (TRƯỢT CỔNG 6: VĂN PHONG NGƯỜI THẬT)"
+        elif gate5_ok:
+            out["verdict"] = "XUẤT BẢN (PASS 6/6)"
     return out
+
+
+def _corpus_style_gate(
+    text: str, corpus_label: str | None, humanness_model: str | bool | None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Cổng 6: độ khớp corpus ≥ ngưỡng, không chép nguyên văn quá ngưỡng, p_human ≥ ngưỡng mô hình."""
+    import unslop_corpus as corpus_mod  # noqa: PLC0415 — nạp muộn tránh vòng import
+
+    style: dict[str, Any] = {}
+    parts: list[str] = []
+    ok = True
+    if corpus_label:
+        fit = corpus_mod.corpus_fit(text, corpus_label)
+        risk = corpus_mod.copy_risk(text, corpus_label)
+        style.update({"corpus_label": fit["label"], "fit": fit, "copy_risk": risk})
+        ok = fit["passed"] and not risk["flagged"]
+        parts.append(f"Khớp corpus '{fit['label']}' {fit['fit_score']}/100 (≥ {fit['threshold']})")
+        parts.append(f"trùng nguyên văn {risk['share']:.0%}" + (" — QUÁ NGƯỠNG" if risk["flagged"] else ""))
+    if humanness_model:
+        hm = corpus_mod.score_humanness(text, model_path=None if humanness_model is True else str(humanness_model))
+        style["humanness"] = hm
+        ok = ok and hm["passed"]
+        parts.append(f"p_human {hm['p_human']:.2f} (≥ {hm['threshold']:.2f})")
+    return {"gate": 6, "name": "Văn phong người thật", "passed": ok, "detail": " · ".join(parts)}, style
 
 
 def export_content_bundle(
@@ -2200,9 +2244,10 @@ def format_report_markdown(report: dict[str, Any]) -> str:
 
 
 def format_gate_markdown(res: dict[str, Any]) -> str:
-    status = "PASS 5/5" if res["passed"] else "FAIL"
+    n_gates = len(res["gates"])
+    status = f"PASS {n_gates}/{n_gates}" if res["passed"] else "FAIL"
     lines = [
-        f"## 5 Cổng Xuất Bản `unslop-text` — `{res['label']}` ({status})",
+        f"## {n_gates} Cổng Xuất Bản `unslop-text` — `{res['label']}` ({status})",
         "",
         f"- **Thể loại:** `{res['genre']}` · **SlopScore:** `{res['slop_score']}/100` · **HumanityScore:** `{res['humanity_score']}/100`",
     ]

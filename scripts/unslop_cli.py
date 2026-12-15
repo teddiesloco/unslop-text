@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
 
-21 lệnh chính:
+23 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
   gate       Chạy 5 Cổng Xuất Bản + kiểm 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   clean      Dọn rác kỹ thuật an toàn (H3 trích nguồn, H4 lời trợ lý, H6 <think>)
   compare    Đối chiếu Trước → Sau (delta SlopScore + bảo toàn số liệu/chủ thể thật)
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   persona    Living Persona Engine: interview (quick/deep), init, show, list, calibrate, check
+  spy        Giải phẫu DNA kênh công khai (.jsonl/.csv/thư mục/URL) → báo cáo + Living Persona
+  corpus     Corpus Style Engine: ingest, list, remove, fit, exemplars, copy-risk, train/score-humanness
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
   research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
@@ -43,6 +45,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
@@ -204,6 +207,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         rules_data=rules, user_config=cfg, voice_profile=vp,
         persona_profile=persona, dialect=getattr(args, "dialect", None),
         target_archetype=args.archetype,
+        corpus_label=args.corpus, humanness_model=args.humanness,
     )
     if args.format == "json":
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -212,7 +216,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
     else:
         dia_note = f" · miền: {res['dialect']}" if res.get("dialect") else ""
         per_note = f" · persona: {res['persona_slug']}" if res.get("persona_slug") else ""
-        print(f"=== 5 CỔNG XUẤT BẢN: {res['label']} (thể loại: {res['genre']}{dia_note}{per_note}) ===")
+        print(f"=== {len(res['gates'])} CỔNG XUẤT BẢN: {res['label']} (thể loại: {res['genre']}{dia_note}{per_note}) ===")
         for g in res["gates"]:
             mark = "✅ ĐẠT " if g["passed"] else "❌ TRƯỢT"
             print(f"CỔNG {g['gate']} [{g['name']}]: {mark} — {g['detail']}")
@@ -228,7 +232,74 @@ def cmd_gate(args: argparse.Namespace) -> int:
             print(f"Khuôn {sel['id']} ({sel['name']}): độ khớp {sel['fit_score']}/100")
             for gap in sel["gaps"]:
                 print(f"  - {gap}")
+        if "fit" in res.get("corpus_style", {}):
+            for tip in res["corpus_style"]["fit"]["suggestions"]:
+                print(f"  - {tip}")
     return 0 if res["passed"] else 1
+
+
+def cmd_corpus(args: argparse.Namespace) -> int:
+    c = args.corpus_cmd
+    if c == "ingest":
+        res = corpus_mod.ingest(args.label, args.sources, text_field=args.text_field)
+        rc = 0
+        msg = (
+            f"✅ Đã nạp corpus '{res['label']}': {res['doc_count']} bài ({res['top_count']} bài top tương tác · "
+            f"bỏ qua {res['skipped']} · trùng {res['duplicates']}) → {res['path']}"
+        )
+    elif c == "list":
+        items = corpus_mod.list_corpora()
+        res = {"count": len(items), "corpora": items}
+        rc = 0
+        msg = "\n".join(
+            [f"Corpus đã nạp ({len(items)}):"]
+            + [f"  {it['label']:20s} | {it['doc_count']} bài · top {it['top_count']} · {it['created_at']}" for it in items]
+        )
+    elif c == "remove":
+        res = corpus_mod.remove(args.label)
+        rc = 0 if res["removed"] else 1
+        msg = f"{'✅ Đã xóa' if res['removed'] else 'Không thấy'} corpus '{res['label']}'."
+    elif c == "fit":
+        plain, _, _ = _read_target(args.target)
+        res = corpus_mod.corpus_fit(plain, args.label, threshold=args.threshold)
+        rc = 0 if res["passed"] else 1
+        msg = "\n".join(
+            [f"Độ khớp văn phong '{res['label']}': {res['fit_score']}/100 ({'ĐẠT' if res['passed'] else 'CẦN CHỈNH'} · ngưỡng {res['threshold']})"]
+            + [f"  - {tip}" for tip in res["suggestions"]]
+        )
+    elif c == "exemplars":
+        res = corpus_mod.retrieve_exemplars(args.query, args.label, k=args.k)
+        rc = 0
+        msg = "\n\n".join(
+            [f"Bài mẫu gần '{res['query']}' trong corpus '{res['label']}' ({res['count']}):"]
+            + [f"#{ex['rank']} (điểm {ex['score']} · tương tác {ex['engagement']:g})\n{ex['text']}" for ex in res["exemplars"]]
+        )
+    elif c == "copy-risk":
+        plain, _, _ = _read_target(args.target)
+        res = corpus_mod.copy_risk(plain, args.label, threshold=args.threshold)
+        rc = 1 if res["flagged"] else 0
+        msg = (
+            f"Trùng nguyên văn với corpus '{res['label']}': {res['share']:.1%} ({res['matched_shingles']}/{res['draft_shingles']} cụm 8 chữ, "
+            f"đoạn chép dài nhất {res['longest_copied_words']} chữ) → {'⚠️ QUÁ NGƯỠNG' if res['flagged'] else 'an toàn'}"
+        )
+    elif c == "train-humanness":
+        res = corpus_mod.train_humanness(args.human, args.ai, out=args.out, text_field=args.text_field)
+        rc = 0
+        m = res["metrics"]
+        msg = (
+            f"✅ Đã huấn luyện mô hình humanness → {res['model_path']}\n"
+            f"   Held-out: AUC {m['auc']} · FPR {m['fpr']:.1%} (người thật bị gắn AI) · TPR {m['tpr']:.1%} (bài AI bị bắt) · "
+            f"ngưỡng p_human {res['threshold']:.4f}"
+        )
+    elif c == "score-humanness":
+        plain, _, _ = _read_target(args.target)
+        res = corpus_mod.score_humanness(plain, model_path=args.model)
+        rc = 0 if res["passed"] else 1
+        msg = f"p_human {res['p_human']:.4f} (ngưỡng {res['threshold']:.4f}) → {'ĐẠT' if res['passed'] else 'GIỐNG VĂN AI'}"
+    else:
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else msg)
+    return rc
 
 
 def cmd_clean(args: argparse.Namespace) -> int:
@@ -875,7 +946,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.2.0"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.0"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -1034,7 +1105,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "SKILL.md", "README.md", "LICENSE", "NOTICE", "TRADEMARKS.md", "CITATION.cff", "llms.txt", "pyproject.toml",
         "rules/rules.json", "rules/archetypes.json", "rules/templates.json", "rules/dialects_vn.json",
         "scripts/unslop_core.py", "scripts/unslop_cli.py", "scripts/unslop_lint.py",
-        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py",
+        "scripts/unslop_mcp.py", "scripts/unslop_persona.py", "scripts/unslop_research.py", "scripts/unslop_corpus.py",
         "scripts/unslop_bench.py", "scripts/build_full.py", "scripts/install_hosts.py",
         "evals/evals.json",
         "references/khuon-viet-va-spacing.md", "references/chuyen-doi-va-ke-chuyen.md",
@@ -1163,6 +1234,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--voice", default=None)
     p_gate.add_argument("--config", default=None)
     p_gate.add_argument("--format", default="text", choices=["text", "json", "markdown"])
+    p_gate.add_argument("--corpus", default=None, metavar="LABEL", help="Thêm Cổng 6: đối chiếu văn phong với corpus riêng đã nạp")
+    p_gate.add_argument("--humanness", nargs="?", const=True, default=None, metavar="MODEL_PATH",
+                        help="Thêm Cổng 6: chấm p_human (mặc định $UNSLOP_HOME/models/humanness.json); đặt sau tệp đích")
     p_gate.set_defaults(func=cmd_gate)
 
     # clean
@@ -1407,6 +1481,40 @@ def build_parser() -> argparse.ArgumentParser:
     p_bd.add_argument("--out", default=None, help="Ghi JSON ContentBundle ra tệp")
     p_bd.add_argument("--json", action="store_true")
     p_bd.set_defaults(func=cmd_bundle)
+
+    # corpus
+    p_cor = sub.add_parser("corpus", parents=[common], help="Corpus Style Engine: học văn phong người thật từ kho bài riêng (JSONL)")
+    csub = p_cor.add_subparsers(dest="corpus_cmd", required=True)
+    c_ing = csub.add_parser("ingest", parents=[common], help="Nạp (thay thế) corpus LABEL từ tệp JSONL (text + likes/comments/shares)")
+    c_ing.add_argument("label")
+    c_ing.add_argument("sources", nargs="+", help="Tệp .jsonl, mỗi dòng 1 bài")
+    c_ing.add_argument("--text-field", default="text")
+    c_list = csub.add_parser("list", parents=[common], help="Liệt kê corpus đã nạp")
+    c_rm = csub.add_parser("remove", parents=[common], help="Xóa corpus LABEL")
+    c_rm.add_argument("label")
+    c_fit = csub.add_parser("fit", parents=[common], help="Chấm độ khớp văn phong 0–100 của bản nháp với corpus")
+    c_fit.add_argument("label")
+    c_fit.add_argument("target", nargs="?", default="-", help="Tệp hoặc '-' cho stdin")
+    c_fit.add_argument("--threshold", type=float, default=corpus_mod.DEFAULT_FIT_THRESHOLD)
+    c_ex = csub.add_parser("exemplars", parents=[common], help="Lấy bài mẫu gần chủ đề nhất (BM25 + tương tác)")
+    c_ex.add_argument("label")
+    c_ex.add_argument("query")
+    c_ex.add_argument("-k", type=int, default=3)
+    c_cr = csub.add_parser("copy-risk", parents=[common], help="Đo tỷ lệ chép nguyên văn (8-gram) từ corpus")
+    c_cr.add_argument("label")
+    c_cr.add_argument("target", nargs="?", default="-")
+    c_cr.add_argument("--threshold", type=float, default=corpus_mod.DEFAULT_COPY_THRESHOLD)
+    c_tr = csub.add_parser("train-humanness", parents=[common], help="Huấn luyện mô hình người thật/AI (FPR held-out ≤ 5%%)")
+    c_tr.add_argument("--human", nargs="+", required=True, help="Tệp JSONL bài người thật")
+    c_tr.add_argument("--ai", nargs="+", required=True, help="Tệp JSONL bài AI viết")
+    c_tr.add_argument("--out", default=None, help="Mặc định $UNSLOP_HOME/models/humanness.json")
+    c_tr.add_argument("--text-field", default="text")
+    c_sc = csub.add_parser("score-humanness", parents=[common], help="Chấm p_human của bản nháp")
+    c_sc.add_argument("target", nargs="?", default="-")
+    c_sc.add_argument("--model", default=None)
+    for c_p in (c_ing, c_list, c_rm, c_fit, c_ex, c_cr, c_tr, c_sc):
+        c_p.add_argument("--json", action="store_true")
+    p_cor.set_defaults(func=cmd_corpus)
 
     # doctor
     p_doc = sub.add_parser("doctor", parents=[common], help="Tự kiểm tính toàn vẹn của gói & plugin manifests")

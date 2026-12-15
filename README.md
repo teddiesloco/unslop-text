@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://github.com/teddiesloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddiesloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
-  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v6.2.0-10b981?style=flat-square" alt="v6.2.0"></a>
+  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v6.3.0-10b981?style=flat-square" alt="v6.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0f172a?style=flat-square" alt="Apache-2.0 License"></a>
   <a href="https://github.com/teddiesloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddiesloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
 </p>
@@ -155,10 +155,28 @@ Engine tự động gỡ sạch 100% URL, `@handle`, email, SĐT, đường dẫ
 
 ---
 
+## Corpus Style Engine — chấm độ khớp với kho bài thật của bạn (`unslop corpus`, v6.3.0)
+
+Nạp hàng nghìn bài thật (JSONL: `text` + `likes`/`comments`/`shares`) vào kho riêng `$UNSLOP_HOME/corpora/<label>/`, rồi chấm bản nháp theo đúng giọng của nhóm **top 20% tương tác**:
+
+```bash
+unslop corpus ingest my-voice ./posts.jsonl              # profile.json chỉ chứa thống kê, không chứa văn bản gốc
+unslop corpus fit my-voice draft.md                      # điểm khớp 0–100 + gợi ý sửa ngắn
+unslop corpus exemplars my-voice "chốt đơn cuối tuần" -k 3  # bài mẫu thật gần chủ đề (BM25 + tương tác)
+unslop corpus copy-risk my-voice draft.md                # tỷ lệ chép nguyên văn 8-gram
+unslop corpus train-humanness --human human.jsonl --ai ai.jsonl   # hồi quy logistic, FPR held-out ≤ 5%
+unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn phong người thật"
+```
+
+- ~43 đặc trưng văn phong tiếng Việt (nhịp câu, dòng/đoạn, dấu câu, emoji/hashtag, đại từ, trợ từ, viết tắt đời thường, từ nối văn AI) + Burrows Delta hư từ; điểm 60 ≈ mức xa hồ sơ của 90% bài thật chưa dùng để dựng hồ sơ.
+- MCP `--public-safe`: corpus chỉ mở khi nhãn có trong `UNSLOP_PUBLIC_CORPORA`, `persona_slug` chỉ nạp khi có trong `UNSLOP_PUBLIC_PERSONAS` (mặc định khóa cả hai).
+
+---
+
 ## Tham khảo CLI & MCP
 
 <details open>
-<summary><b>CLI — 22 lệnh cốt lõi (`unslop`)</b></summary>
+<summary><b>CLI — 23 lệnh cốt lõi (`unslop`)</b></summary>
 
 ```bash
 # Chấm SlopScore 7 chiều (hỗ trợ 10 thể loại, phương ngữ 3 miền & Living Persona)
@@ -199,7 +217,7 @@ unslop star --yes
 </details>
 
 <details>
-<summary><b>Máy chủ MCP — 26 công cụ stdio JSON-RPC 2.0 (`scripts/unslop_mcp.py`, 23 tool trong `--public-safe`)</b></summary>
+<summary><b>Máy chủ MCP — 30 công cụ stdio JSON-RPC 2.0 (`scripts/unslop_mcp.py`, 27 tool trong `--public-safe`)</b></summary>
 
 | Công cụ MCP | Chức năng |
 |---|---|
@@ -213,6 +231,7 @@ unslop star --yes
 | `unslop_export_bundle` | Xuất hợp đồng `ContentBundle v1` (`fb_background_card`, `visualize_image_brief`, `visual_slides`, `video_beats`) |
 | `unslop_tell_manage` | Nạp/xem/xóa Living Slop Tells cục bộ (ẩn trong `--public-safe`) |
 | `unslop_learn_corpus` / `unslop_extract_voice` | Học DNA ẩn danh 100% từ 10–500+ bài mẫu & trích xuất Style Fingerprint |
+| `unslop_corpus_list` / `unslop_corpus_fit` / `unslop_corpus_exemplars` / `unslop_humanness_score` | Corpus Style Engine: độ khớp với kho bài thật, bài mẫu tham chiếu, rủi ro chép nguyên văn & p_human (allowlist `UNSLOP_PUBLIC_CORPORA` trong `--public-safe`) |
 | `unslop_list_templates` / `unslop_compose_brief` | Kho 27 Template × 10 Mảng (`TPL-01..TPL-27`, gồm Email 1-1 & Website 5s) & dàn ý đa góc từ 1 chủ đề |
 | `unslop_list_archetypes` / `unslop_match_archetype` | Tra cứu & đối chiếu 14 khuôn viết (`AR-01..AR-14`) |
 | `unslop_list_voices` / `unslop_list_rules` / `unslop_platform_hint` / `unslop_rewrite_plan` / `unslop_star_repo` | 82 giọng văn, 81+ luật, ước lượng N1–N10, prompt 2 lượt & nút Star repo |

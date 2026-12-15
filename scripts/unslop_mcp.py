@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.2.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
 Hỗ trợ cờ `--public-safe` (hoặc biến môi trường `UNSLOP_PUBLIC_SAFE=1`) cho bot phục vụ
 khách công khai: ẩn toàn bộ tool ghi đĩa cục bộ/subprocess (`unslop_star_repo`,
 `unslop_persona_save`, `unslop_tell_manage`), ép `save=False` trên `unslop_persona_calibrate`,
-và dùng `instructions` trung tính.
+và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ đọc được khi nhãn nằm trong
+biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy), `persona_slug` chỉ nạp được khi nằm trong
+`UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả hai đều khóa.
 
-24 công cụ được mở (21 công cụ pure in-memory trong `--public-safe`):
+30 công cụ được mở (27 công cụ trong `--public-safe`):
   1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
   2.  unslop_gate                 — Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
@@ -34,6 +36,12 @@ và dùng `instructions` trung tính.
   22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   23. unslop_tell_manage          — Nạp/xem/xóa dấu hiệu AI slop mới (Living Tells, ẩn ở --public-safe)
   24. unslop_star_repo            — Trả thông tin bản quyền/nút thả sao GitHub (ẩn ở --public-safe)
+  25. unslop_persona_clone        — Học & clone DNA vi mô từ tập bài mẫu thành Living Persona
+  26. unslop_spy_analyze          — Giải phẫu DNA kênh công khai (Top 20% vs Bottom 50%)
+  27. unslop_corpus_list          — Liệt kê corpus văn phong riêng đã nạp (lọc theo allowlist ở --public-safe)
+  28. unslop_corpus_fit           — Điểm khớp văn phong 0–100 với corpus + gợi ý sửa + rủi ro chép nguyên văn
+  29. unslop_corpus_exemplars     — Lấy bài mẫu thật gần chủ đề nhất (BM25 + tương tác)
+  30. unslop_humanness_score      — Xác suất văn người thật (p_human) theo mô hình đã huấn luyện
 """
 from __future__ import annotations
 
@@ -50,6 +58,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
@@ -81,6 +90,17 @@ def is_public_safe_mode(argv: list[str] | None = None) -> bool:
     if "--public-safe" in args:
         return True
     return os.environ.get("UNSLOP_PUBLIC_SAFE", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_allowlist(var: str) -> set[str]:
+    return {item.strip() for item in os.environ.get(var, "").split(",") if item.strip()}
+
+
+def _corpus_label_arg(arguments: dict[str, Any], *, public_safe: bool) -> str:
+    label = corpus_mod.validate_label(str(arguments["label"]))
+    if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_CORPORA"):
+        raise ValueError(f"Corpus '{label}' không được mở trong --public-safe (thiếu trong UNSLOP_PUBLIC_CORPORA).")
+    return label
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -439,6 +459,49 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_corpus_list",
+        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác). Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "unslop_corpus_fit",
+        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (phân vị đặc trưng nhóm top 20% tương tác + Burrows Delta hư từ), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "label": {"type": "string", "description": "Nhãn corpus đã nạp bằng `unslop corpus ingest`."},
+                "threshold": {"type": "number", "default": corpus_mod.DEFAULT_FIT_THRESHOLD},
+            },
+            "required": ["text", "label"],
+        },
+    },
+    {
+        "name": "unslop_corpus_exemplars",
+        "description": "Lấy k bài mẫu thật gần chủ đề nhất trong corpus (BM25 unigram+bigram, cộng điểm log-tương tác) để làm mẫu giọng khi viết.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "label": {"type": "string"},
+                "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10},
+            },
+            "required": ["query", "label"],
+        },
+    },
+    {
+        "name": "unslop_humanness_score",
+        "description": "Chấm xác suất văn người thật (p_human) theo mô hình logistic đã huấn luyện (`unslop corpus train-humanness`); passed khi p_human ≥ ngưỡng giữ FPR ≤ 5%.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "model_path": {"type": "string", "description": "Tệp mô hình JSON (bị khóa trong --public-safe; mặc định $UNSLOP_HOME/models/humanness.json)."},
+            },
+            "required": ["text"],
+        },
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -472,7 +535,7 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
     if isinstance(arguments.get("persona_profile"), dict) and arguments["persona_profile"]:
         return persona_mod.normalize_persona(arguments["persona_profile"])
     slug = arguments.get("persona_slug")
-    if slug and not public_safe:
+    if slug and (not public_safe or str(slug).strip() in _env_allowlist("UNSLOP_PUBLIC_PERSONAS")):
         return persona_mod.load_persona(str(slug))
     return None
 
@@ -716,6 +779,27 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         if act == "remove":
             return persona_mod.remove_custom_tell(str(arguments["tell_id"]))
         raise ValueError(f"action không hợp lệ: {act}")
+    if name == "unslop_corpus_list":
+        items = corpus_mod.list_corpora()
+        if public_safe:
+            allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
+            items = [it for it in items if it["label"] in allowed]
+        return {"count": len(items), "corpora": items}
+    if name == "unslop_corpus_fit":
+        label = _corpus_label_arg(arguments, public_safe=public_safe)
+        text = str(arguments["text"])
+        res = corpus_mod.corpus_fit(text, label, threshold=float(arguments.get("threshold", corpus_mod.DEFAULT_FIT_THRESHOLD)))
+        res["copy_risk"] = corpus_mod.copy_risk(text, label)
+        return res
+    if name == "unslop_corpus_exemplars":
+        label = _corpus_label_arg(arguments, public_safe=public_safe)
+        k = min(10, max(1, int(arguments.get("k", 3))))
+        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
+    if name == "unslop_humanness_score":
+        model_path = arguments.get("model_path")
+        if model_path and public_safe:
+            raise ValueError("model_path bị khóa trong --public-safe; chỉ dùng mô hình mặc định.")
+        return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")

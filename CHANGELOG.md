@@ -1,5 +1,12 @@
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
+## [6.3.0] — 2026-12-15
+### Corpus Style Engine: học văn phong người thật từ kho bài riêng (`unslop corpus` · Cổng 6)
+- **`scripts/unslop_corpus.py` (zero-dependency):** nạp kho bài JSONL (`text` + `likes`/`comments`/`shares`) vào `$UNSLOP_HOME/corpora/<label>/` (nhãn `[a-z0-9_-]{1,40}`); `profile.json` chỉ chứa phân vị p10..p90 của ~43 đặc trưng văn phong tiếng Việt (toàn kho & top 20% tương tác) + Burrows mean/std hư từ, văn bản gốc nằm riêng ở `docs.jsonl` (quyền `0600`) và băm 8-gram ở `shingles.bin`.
+- **Chấm bản nháp:** `corpus fit` (điểm 0–100 hiệu chuẩn trên bài thật mà hồ sơ chưa thấy + gợi ý sửa ngắn), `corpus exemplars` (BM25 unigram/bigram + cộng điểm log-tương tác), `corpus copy-risk` (tỷ lệ 8-gram trùng kho, cờ khi > 15%), `corpus train-humanness`/`score-humanness` (hồi quy logistic chuẩn hóa thuần Python, tách held-out phân tầng seed cố định, ngưỡng p_human giữ FPR ≤ 5%, báo AUC/FPR/TPR).
+- **Cổng 6 "Văn phong người thật":** `unslop gate --corpus LABEL --humanness [MODEL_PATH]` (và `run_publish_gate(corpus_label=, humanness_model=)`); không truyền thì kết quả giữ nguyên 5 cổng như 6.2.0.
+- **MCP 30 công cụ** (+`unslop_corpus_list`, `unslop_corpus_fit`, `unslop_corpus_exemplars`, `unslop_humanness_score`; 27 trong `--public-safe`): ở `--public-safe` chỉ mở corpus có trong `UNSLOP_PUBLIC_CORPORA` và `persona_slug` có trong `UNSLOP_PUBLIC_PERSONAS`, khóa `model_path` tùy ý; mặc định không đặt biến thì giữ nguyên hành vi cũ. CLI 23 lệnh (+`corpus`).
+
 ## [6.2.0] — 2026-12-15
 ### Lá Chắn Soft-AI Slop Thế Hệ 3 (`G3_*`), Audit Bảo Mật P0/P1 (Gemini 4 Carbon) & `ContentBundle v1.1`
 - **8 Luật Lá Chắn Soft-AI Slop Thế Hệ 3 Tiếng Việt (`G3_FAKE_NOSTALGIA_OPENER` .. `G3_EMPTY_ROUND_PCT` · nâng lên 81 luật tích hợp):**

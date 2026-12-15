@@ -1,0 +1,299 @@
+"""Kiểm thử Corpus Style Engine v6.3.0 (dữ liệu mẫu tự viết, không lấy từ kênh thật nào)."""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import random
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import unslop_core as core  # noqa: E402
+import unslop_corpus as corpus  # noqa: E402
+import unslop_mcp as mcp  # noqa: E402
+import unslop_persona as persona_mod  # noqa: E402
+
+CLI = str(ROOT / "scripts" / "unslop_cli.py")
+
+CASUAL_FRAGMENTS = [
+    "sáng nay tui ra quán cà phê đầu hẻm ngồi gõ bài nè",
+    "trời mưa lâm râm... mà ly bạc xỉu vẫn ngon như mọi bữa",
+    "hôm qua đứa em hỏi tui sao không chạy quảng cáo nữa",
+    "tui nói thiệt, tháng rồi đốt 3 triệu mà ra đúng 2 đơn á",
+    "thôi thì quay lại bán kiểu cũ, nhắn tin từng người một",
+    "chậm mà chắc nha mọi người",
+    "có khách quen nhắn hỏi mẫu mới, tui gửi hình liền trong 5 phút",
+    "nói chung làm nhỏ thì cứ làm cho tới, đừng ngại gì hết",
+    "mấy bữa nay bận quá ko kịp trả lời tin nhắn, mn thông cảm nha",
+    "chiều nay đóng xong 14 đơn, mỏi tay muốn rớt luôn hihi",
+    "ai ở gần quận 8 ghé chơi, tui pha trà mời nè",
+    "cái gì làm được hôm nay thì làm luôn, để mai là quên á",
+    "con mèo nhà tui nằm ngủ ngay trên đống thùng hàng... chịu luôn",
+    "bữa giờ học thêm cách chụp hình sản phẩm bằng điện thoại, thấy cũng dễ hen",
+    "tối về mệt mà đọc tin nhắn khách khen là vui cả buổi",
+    "tuần sau tui nghỉ 2 bữa về quê thăm má nha cả nhà",
+    "hồi đó mới mở shop, cả tuần không ai hỏi, buồn thiệt chứ",
+    "giờ thì có mấy chị khách quen, tháng nào cũng ghé lấy hàng",
+    "ủa sao trưa nay nóng dữ vậy trời",
+    "bạn nào hỏi giá thì cứ nhắn tui nha, không ngại đâu",
+    "mới nhập lô vải mới về, sờ mát tay lắm",
+    "tui hay ghi chú lại mấy câu khách hỏi nhiều nhất, để lần sau trả lời cho lẹ",
+    "có bữa bán ế quá, ngồi nhìn điện thoại cả buổi... kệ, mai bán tiếp",
+    "nhà tui ba đứa nhỏ, sáng nào cũng như cái chợ á haha",
+    "đơn đầu tiên trong ngày là của một cô giáo ở Cần Thơ, dễ thương ghê",
+    "tui không giỏi viết, cứ nghĩ sao nói vậy thôi",
+    "thứ bảy này tui livestream lúc 8h tối, ghé coi cho vui nha",
+    "hàng đổi trả thì cứ gửi lại, tui lo phí ship luôn",
+    "ngồi đếm lại thì năm nay bán được hơn 600 đơn, ko tin nổi",
+    "mấy đứa bạn cũ hỏi sao không đi làm công ty nữa, tui cười trừ",
+    "cuối tuần dọn kho mới phát hiện còn nguyên thùng áo size nhỏ",
+    "ai có kinh nghiệm đóng gói hàng dễ vỡ chỉ tui với",
+]
+
+AI_FRAGMENTS = [
+    "Trong bối cảnh thị trường ngày càng cạnh tranh, việc xây dựng thương hiệu cá nhân đóng vai trò vô cùng quan trọng.",
+    "Bên cạnh đó, doanh nghiệp cần tối ưu hóa quy trình vận hành một cách toàn diện và bền vững.",
+    "Tuy nhiên, không chỉ là chiến lược mà còn là tư duy dài hạn giúp tạo ra giá trị vượt trội.",
+    "Do đó, hãy cùng khám phá những giải pháp hiệu quả nhất để nâng cao trải nghiệm khách hàng.",
+    "Ngoài ra, việc ứng dụng công nghệ số góp phần thúc đẩy tăng trưởng doanh thu một cách rõ rệt.",
+    "Tóm lại, thành công đến từ sự kiên trì, sáng tạo và khả năng thích ứng linh hoạt với thay đổi.",
+    "**Điểm mấu chốt:** Khách hàng luôn là trung tâm của mọi quyết định kinh doanh.",
+    "- Xây dựng nội dung chất lượng cao và nhất quán trên mọi nền tảng truyền thông.",
+    "- Đo lường hiệu quả chiến dịch bằng các chỉ số cụ thể, minh bạch và có thể kiểm chứng.",
+    "Điều này giúp doanh nghiệp tạo dựng niềm tin vững chắc với nhóm khách hàng mục tiêu.",
+    "Hơn nữa, nhìn chung các thương hiệu thành công đều sở hữu tầm nhìn rõ ràng và chiến lược bài bản.",
+    "Mặt khác, đội ngũ nhân sự chuyên nghiệp đóng vai trò then chốt trong việc hiện thực hóa mục tiêu.",
+]
+
+IN_STYLE_DRAFT = (
+    "sáng nay tui ngồi tính lại sổ sách, mới thấy tháng rồi lời được chút xíu\n\n"
+    "bán online gần 2 năm mà giờ mới chịu ghi chép đàng hoàng... nói ra cũng hơi quê á\n"
+    "mấy chị khách quen cứ hỏi sao dạo này nhắn lại chậm, tui cười trừ thôi\n\n"
+    "ai đang bán nhỏ như tui thì ghi từ sớm nha, đỡ rối lắm"
+)
+AI_DRAFT = (
+    "Trong kỷ nguyên chuyển đổi số, quản trị tài chính đóng vai trò nền tảng đối với mọi doanh nghiệp nhỏ và vừa. "
+    "Bên cạnh đó, việc ghi chép sổ sách một cách khoa học không chỉ giúp minh bạch dòng tiền mà còn nâng cao hiệu quả ra quyết định.\n\n"
+    "**Lợi ích nổi bật:**\n"
+    "- Kiểm soát chi phí vận hành một cách chặt chẽ và toàn diện.\n"
+    "- Tối ưu hóa lợi nhuận dựa trên dữ liệu chính xác và đáng tin cậy.\n\n"
+    "Tóm lại, hãy cùng bắt đầu hành trình quản trị tài chính chuyên nghiệp ngay hôm nay."
+)
+
+
+def _compose(rng: random.Random, frags: list[str], lo: int, hi: int, seps: list[str]) -> str:
+    picks = rng.sample(frags, rng.randint(lo, hi))
+    out = picks[0]
+    for p in picks[1:]:
+        out += rng.choice(seps) + p
+    return out
+
+
+def _human_posts(seed: int, n: int) -> list[str]:
+    rng = random.Random(seed)
+    return [_compose(rng, CASUAL_FRAGMENTS, 3, 6, ["\n\n", "\n"]) for _ in range(n)]
+
+
+def _ai_posts(seed: int, n: int) -> list[str]:
+    rng = random.Random(seed)
+    return [_compose(rng, AI_FRAGMENTS, 4, 7, [" ", "\n\n", "\n"]) for _ in range(n)]
+
+
+def _write_jsonl(path: pathlib.Path, rows: list[dict]) -> pathlib.Path:
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    return path
+
+
+class TestCorpusStyleEngine(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.tmp = pathlib.Path(cls._tmp.name)
+        cls._old_home = os.environ.get("UNSLOP_HOME")
+        os.environ["UNSLOP_HOME"] = str(cls.tmp / "home")
+        rng = random.Random(3)
+        cls.posts = _human_posts(5, 40)
+        rows = [
+            {"text": t, "likes": rng.randint(5, 600), "comments": rng.randint(0, 40), "shares": rng.randint(0, 10)}
+            for t in cls.posts
+        ]
+        cls.corpus_file = _write_jsonl(cls.tmp / "posts.jsonl", rows)
+        cls.ingest_res = corpus.ingest("mau", [cls.corpus_file])
+        cls.human_file = _write_jsonl(cls.tmp / "human.jsonl", [{"text": t} for t in _human_posts(11, 60)])
+        cls.ai_file = _write_jsonl(cls.tmp / "ai.jsonl", [{"text": t} for t in _ai_posts(13, 60)])
+        cls.model_path = cls.tmp / "humanness.json"
+        cls.train_res = corpus.train_humanness([cls.human_file], [cls.ai_file], out=cls.model_path)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if cls._old_home is None:
+            os.environ.pop("UNSLOP_HOME", None)
+        else:
+            os.environ["UNSLOP_HOME"] = cls._old_home
+        cls._tmp.cleanup()
+
+    def test_features_deterministic_and_known_values(self) -> None:
+        text = "tui đi chợ nha.\n\nmua 2 ký cam!"
+        feats = corpus.extract_features(text)
+        self.assertEqual(feats, corpus.extract_features(text))
+        self.assertEqual(list(feats), list(corpus.FEATURE_NAMES))
+        self.assertGreaterEqual(len(feats), 40)
+        self.assertEqual(feats["lines"], 2.0)
+        self.assertEqual(feats["one_line_para_ratio"], 1.0)
+        self.assertEqual(feats["lowercase_start_ratio"], 1.0)
+        self.assertEqual(feats["pron_tui_p100"], 12.5)
+        self.assertEqual(feats["particle_south_p100"], 12.5)
+        self.assertEqual(feats["exclaim_p100"], 12.5)
+        self.assertEqual(corpus.extract_features(AI_DRAFT)["lowercase_start_ratio"], 0.0)
+        self.assertGreater(corpus.extract_features(AI_DRAFT)["ai_connector_p100"], 0.0)
+
+    def test_profile_has_no_raw_text_and_label_is_validated(self) -> None:
+        cdir = pathlib.Path(self.ingest_res["path"])
+        raw_profile = (cdir / "profile.json").read_text(encoding="utf-8")
+        for frag in CASUAL_FRAGMENTS:
+            self.assertNotIn(frag, raw_profile)
+        profile = json.loads(raw_profile)
+        self.assertEqual(profile["doc_count"], 40)
+        self.assertEqual(profile["top_count"], 8)
+        self.assertEqual(profile["reference"], "top")
+        self.assertEqual(len(profile["quantiles"]["top"]["sent_len_mean"]), 5)
+        self.assertTrue((cdir / "docs.jsonl").is_file())
+        self.assertTrue((cdir / "shingles.bin").is_file())
+        self.assertEqual([c["label"] for c in corpus.list_corpora()], ["mau"])
+        for bad in ("../etc", "Mau", "a/b", "", "x" * 41):
+            with self.assertRaises(ValueError):
+                corpus.validate_label(bad)
+
+    def test_in_style_draft_fits_better_than_ai_draft(self) -> None:
+        good = corpus.corpus_fit(IN_STYLE_DRAFT, "mau")
+        bad = corpus.corpus_fit(AI_DRAFT, "mau")
+        self.assertGreater(good["fit_score"], bad["fit_score"] + 20)
+        self.assertTrue(good["passed"])
+        self.assertFalse(bad["passed"])
+        self.assertTrue(bad["suggestions"])
+
+    def test_exemplars_rank_by_topic_then_engagement(self) -> None:
+        rows = [
+            {"text": "cách pha cà phê muối tại nhà cho ngon", "likes": 5},
+            {"text": "cách pha cà phê muối tại nhà cho thơm", "likes": 900},
+            {"text": "hôm nay dọn kho hàng tới tối mịt luôn", "likes": 2000},
+        ]
+        corpus.ingest("ex", [_write_jsonl(self.tmp / "ex.jsonl", rows)])
+        res = corpus.retrieve_exemplars("cà phê muối", "ex", k=3)
+        self.assertEqual([e["text"] for e in res["exemplars"]], [rows[1]["text"], rows[0]["text"]])
+        self.assertTrue(corpus.remove("ex")["removed"])
+        self.assertFalse(corpus.remove("ex")["removed"])
+
+    def test_copy_risk_flags_copied_passage(self) -> None:
+        copied = self.posts[0] + "\nhết rồi nha"
+        risk = corpus.copy_risk(copied, "mau")
+        self.assertTrue(risk["flagged"])
+        self.assertGreaterEqual(risk["longest_copied_words"], 15)
+        fresh = corpus.copy_risk(IN_STYLE_DRAFT, "mau")
+        self.assertFalse(fresh["flagged"])
+        self.assertLess(fresh["share"], 0.05)
+
+    def test_humanness_train_and_score(self) -> None:
+        m = self.train_res["metrics"]
+        self.assertLessEqual(m["fpr"], 0.05)
+        self.assertGreaterEqual(m["auc"], 0.95)
+        self.assertGreaterEqual(m["tpr"], 0.8)
+        self.assertEqual(m["n_test_human"], 15)
+        self.assertTrue(self.model_path.is_file())
+        self.assertTrue(corpus.score_humanness(IN_STYLE_DRAFT, model_path=self.model_path)["passed"])
+        ai = corpus.score_humanness(AI_DRAFT, model_path=self.model_path)
+        self.assertFalse(ai["passed"])
+        self.assertLess(ai["p_human"], ai["threshold"])
+
+    def test_gate_without_corpus_is_unchanged(self) -> None:
+        text = "Tuần trước mình giảm thời gian nhập liệu từ 3 tiếng xuống 20 phút nhờ bỏ 2 bước thừa."
+        default = core.run_publish_gate(text, genre="social")
+        explicit = core.run_publish_gate(text, genre="social", corpus_label=None, humanness_model=None)
+        self.assertEqual(default, explicit)
+        self.assertEqual(
+            set(default),
+            {"label", "genre", "dialect", "persona_slug", "passed", "verdict", "slop_score",
+             "humanity_score", "estimated_spoken_seconds", "gates", "report"},
+        )
+        self.assertEqual([g["gate"] for g in default["gates"]], [1, 2, 3, 4, 5])
+        self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")
+
+    def test_gate_with_corpus_adds_gate_6(self) -> None:
+        res = core.run_publish_gate(IN_STYLE_DRAFT, genre="social", corpus_label="mau", humanness_model=str(self.model_path))
+        self.assertEqual([g["gate"] for g in res["gates"]], [1, 2, 3, 4, 5, 6])
+        g6 = res["gates"][5]
+        self.assertEqual(g6["name"], "Văn phong người thật")
+        self.assertTrue(g6["passed"], msg=g6["detail"])
+        self.assertEqual(set(res["corpus_style"]), {"corpus_label", "fit", "copy_risk", "humanness"})
+
+        copied = core.run_publish_gate(self.posts[0], genre="social", corpus_label="mau")
+        self.assertFalse(copied["gates"][5]["passed"])
+        self.assertTrue(copied["corpus_style"]["copy_risk"]["flagged"])
+        self.assertFalse(copied["passed"])
+
+    def _call(self, name: str, args: dict, public_safe: bool) -> dict:
+        return mcp.handle_request(
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}},
+            public_safe=public_safe,
+        )["result"]
+
+    def test_mcp_public_safe_allowlists(self) -> None:
+        corpus.ingest("pub", [self.corpus_file])
+        try:
+            listed = mcp.handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, public_safe=True)
+            names = {t["name"] for t in listed["result"]["tools"]}
+            self.assertTrue({"unslop_corpus_list", "unslop_corpus_fit", "unslop_corpus_exemplars", "unslop_humanness_score"} <= names)
+            fit_args = {"text": IN_STYLE_DRAFT, "label": "mau"}
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub"}):
+                self.assertTrue(self._call("unslop_corpus_fit", fit_args, True)["isError"])
+                self.assertTrue(self._call("unslop_corpus_exemplars", {"query": "cà phê", "label": "mau"}, True)["isError"])
+                ok = self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)
+                self.assertFalse(ok["isError"])
+                self.assertIn("copy_risk", json.loads(ok["content"][0]["text"]))
+                pub_list = json.loads(self._call("unslop_corpus_list", {}, True)["content"][0]["text"])
+                self.assertEqual([c["label"] for c in pub_list["corpora"]], ["pub"])
+                self.assertTrue(self._call("unslop_humanness_score", {"text": "abc", "model_path": str(self.model_path)}, True)["isError"])
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": ""}):
+                self.assertTrue(self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)["isError"])
+            self.assertFalse(self._call("unslop_corpus_fit", fit_args, False)["isError"])
+            self.assertFalse(self._call("unslop_humanness_score", {"text": AI_DRAFT, "model_path": str(self.model_path)}, False)["isError"])
+
+            persona_mod.save_persona({"slug": "giong-mau", "display_name": "Giọng mẫu"})
+            check_args = {"text": IN_STYLE_DRAFT, "persona_slug": "giong-mau"}
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_PERSONAS": "khac"}):
+                self.assertTrue(self._call("unslop_persona_check", check_args, True)["isError"])
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_PERSONAS": "khac,giong-mau"}):
+                self.assertFalse(self._call("unslop_persona_check", check_args, True)["isError"])
+        finally:
+            corpus.remove("pub")
+
+    def test_cli_ingest_fit_roundtrip(self) -> None:
+        env = dict(os.environ, UNSLOP_HOME=str(self.tmp / "cli-home"))
+        draft = self.tmp / "draft.txt"
+        draft.write_text(IN_STYLE_DRAFT, encoding="utf-8")
+
+        def run(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run([sys.executable, CLI, *args, "--no-star-prompt"], capture_output=True, text=True, env=env, timeout=60)
+
+        r_ing = run("corpus", "ingest", "cli-mau", str(self.corpus_file), "--json")
+        self.assertEqual(r_ing.returncode, 0, msg=r_ing.stderr)
+        self.assertEqual(json.loads(r_ing.stdout)["doc_count"], 40)
+        r_list = run("corpus", "list", "--json")
+        self.assertEqual([c["label"] for c in json.loads(r_list.stdout)["corpora"]], ["cli-mau"])
+        r_fit = run("corpus", "fit", "cli-mau", str(draft), "--json")
+        self.assertEqual(r_fit.returncode, 0, msg=r_fit.stderr)
+        self.assertGreaterEqual(json.loads(r_fit.stdout)["fit_score"], 60)
+        r_gate = run("gate", str(draft), "--corpus", "cli-mau", "--format", "json")
+        self.assertEqual(len(json.loads(r_gate.stdout)["gates"]), 6)
+        r_bad = run("corpus", "fit", "../x", str(draft))
+        self.assertEqual(r_bad.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

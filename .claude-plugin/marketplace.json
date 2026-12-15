@@ -6,15 +6,15 @@
     "url": "https://github.com/teddiesloco/unslop-text"
   },
   "metadata": {
-    "description": "unslop-text v6.2.0 (Apache-2.0) — Fullstack Anti-Slop & Content Base Engine (81+ rules, 10 genres incl. micro_social FB BG, Living Persona Interview/Clone & Edit-Diff, Competitor Spy, 3-Region VN Dialects, Market Viral Research, 14 archetypes AR-01..AR-14, 25 templates x 10 domains, ContentBundle v1 & 26-tool MCP server (--public-safe)).",
-    "version": "6.2.0"
+    "description": "unslop-text v6.3.0 (Apache-2.0) — Fullstack Anti-Slop & Content Base Engine (81+ rules, 10 genres incl. micro_social FB BG, Living Persona Interview/Clone & Edit-Diff, Competitor Spy, 3-Region VN Dialects, Market Viral Research, 14 archetypes AR-01..AR-14, 25 templates x 10 domains, ContentBundle v1 & 30-tool MCP server (--public-safe)).",
+    "version": "6.3.0"
   },
   "plugins": [
     {
       "name": "unslop-text",
       "source": ".",
-      "description": "Zero-dependency anti-slop & fullstack Vietnamese/English content engine (22 CLI commands + 26 MCP tools + Living Persona + Competitor Spy + 3-Region VN Dialects + ContentBundle v1).",
-      "version": "6.2.0",
+      "description": "Zero-dependency anti-slop & fullstack Vietnamese/English content engine (23 CLI commands + 30 MCP tools + Living Persona + Competitor Spy + 3-Region VN Dialects + ContentBundle v1).",
+      "version": "6.3.0",
       "author": {
         "name": "AgentSea"
       },
