@@ -550,16 +550,33 @@ def _doc_structure_meta(text: str, feats: dict[str, float]) -> dict[str, Any]:
         close_type = "wrap_up"
 
     n_para = len(para_ws) or 1
+    sent_cnts = [len([s for s in re.split(r"[.!?…]+(?:\s+|$)", blk) if s.strip()]) for blk in paras]
+    one_sent_ratio = sum(1 for c in sent_cnts if c <= 1) / n_para if sent_cnts else 0.0
+    two_sent_ratio = sum(1 for c in sent_cnts if c == 2) / n_para if sent_cnts else 0.0
+    multi_sent_ratio = sum(1 for c in sent_cnts if c >= 3) / n_para if sent_cnts else 0.0
+    n_single_nl = len(re.findall(r"(?<!\n)\n(?!\n)", norm))
+    n_double_nl = len(re.findall(r"\n\s*\n+", norm))
+    tot_nl = max(1, n_single_nl + n_double_nl)
     return {
         "fmt": fmt,
         "hook_words": float(hook_w),
         "hook_type": hook_type,
         "close_type": close_type,
+        "n_paras": float(len(paras)),
+        "para_med_words": float(statistics.median(para_ws)) if para_ws else 0.0,
         "short_para_ratio": sum(1 for pw in para_ws if pw <= 18) / n_para if para_ws else 0.0,
         "wall_para_ratio": sum(1 for pw in para_ws if pw >= 45) / n_para if para_ws else 0.0,
+        "one_sent_para_ratio": one_sent_ratio,
+        "two_sent_para_ratio": two_sent_ratio,
+        "multi_sent_para_ratio": multi_sent_ratio,
+        "single_nl_share": n_single_nl / tot_nl,
+        "double_nl_share": n_double_nl / tot_nl,
         "has_bullet": 1.0 if feats["bullet_line_ratio"] > 0 else 0.0,
         "has_numbered": 1.0 if feats["numbered_line_ratio"] > 0 else 0.0,
-        "has_dialogue": 1.0 if any(DIALOGUE_LINE_RE.match(ln) for ln in lines) else 0.0,
+        "has_dialogue": 1.0 if (any(DIALOGUE_LINE_RE.match(ln) for ln in lines) or ('"' in norm or "“" in norm)) else 0.0,
+        "has_ellipsis": 1.0 if ("..." in norm or "…" in norm) else 0.0,
+        "has_question": 1.0 if ("?" in norm) else 0.0,
+        "has_exclaim": 1.0 if ("!" in norm) else 0.0,
     }
 
 
@@ -578,12 +595,22 @@ def _aggregate_structure_dna(metas: list[dict[str, Any]], ref_q: dict[str, list[
             "types_pct": dist("hook_type", ("direct_punch", "question", "number_time", "dialogue_quote", "narrative")),
         },
         "layout_profile": {
+            "paras_p25_p50_p75": [round(v, 1) for v in _quantiles(m.get("n_paras", 1.0) for m in metas)[1:4]],
+            "para_words_p25_p50_p75": [round(v, 1) for v in _quantiles(m.get("para_med_words", 15.0) for m in metas)[1:4]],
             "one_line_para_p50": round(ref_q["one_line_para_ratio"][2], 3),
             "short_para_ratio": round(statistics.fmean(m["short_para_ratio"] for m in metas), 3),
             "wall_para_ratio": round(statistics.fmean(m["wall_para_ratio"] for m in metas), 3),
+            "one_sent_para_pct": round(statistics.fmean(m.get("one_sent_para_ratio", 0.5) for m in metas), 3),
+            "two_sent_para_pct": round(statistics.fmean(m.get("two_sent_para_ratio", 0.25) for m in metas), 3),
+            "multi_sent_para_pct": round(statistics.fmean(m.get("multi_sent_para_ratio", 0.25) for m in metas), 3),
+            "single_nl_share": round(statistics.fmean(m.get("single_nl_share", 0.2) for m in metas), 3),
+            "double_nl_share": round(statistics.fmean(m.get("double_nl_share", 0.8) for m in metas), 3),
             "bullet_post_pct": round(sum(m["has_bullet"] for m in metas) / n, 3),
             "numbered_post_pct": round(sum(m["has_numbered"] for m in metas) / n, 3),
             "dialogue_post_pct": round(sum(m["has_dialogue"] for m in metas) / n, 3),
+            "ellipsis_post_pct": round(sum(m.get("has_ellipsis", 0.0) for m in metas) / n, 3),
+            "question_post_pct": round(sum(m.get("has_question", 0.0) for m in metas) / n, 3),
+            "exclaim_post_pct": round(sum(m.get("has_exclaim", 0.0) for m in metas) / n, 3),
             "para_words_p50": round(ref_q["para_words_mean"][2], 1),
             "para_words_p90": round(ref_q["para_words_max"][3], 1),
             "blank_line_ratio_p50": round(ref_q["blank_line_ratio"][2], 3),
@@ -891,15 +918,30 @@ def _build_writing_blueprint(
     else:
         wall_warn = f"đoạn dài nhất ≤ {max(35, pmax_hi)} chữ, xen kẽ câu chuyển 1 dòng"
     list_note = f", dùng gạch đầu dòng ({bullet_pct:.0%} bài có list)" if bullet_pct >= 0.25 else ""
+    p_cnts = lay_p.get("paras_p25_p50_p75")
+    p_cnt_note = f"{int(round(p_cnts[0]))}–{int(round(p_cnts[2]))} đoạn/bài (trung vị {int(round(p_cnts[1]))}), " if p_cnts else ""
+    s1 = lay_p.get("one_sent_para_pct")
+    s3 = lay_p.get("multi_sent_para_pct")
+    sent_mix_note = f", nhịp câu/đoạn: {s1:.0%} đoạn 1 câu · {s3:.0%} đoạn ≥3 câu" if (s1 is not None and s3 is not None) else ""
+    dnl = lay_p.get("double_nl_share")
+    snl = lay_p.get("single_nl_share")
+    br_note = f"tách ý bằng dòng trống ({dnl:.0%}) xen xuống dòng liền ({snl:.0%})" if (dnl is not None and snl is not None) else f"tách đoạn bằng dòng trống ({q['blank_line_ratio'][2]:.0%} dòng trống)"
     layout_rule = (
-        f"Đoạn trung bình {para_lo}–{para_hi} chữ, tỷ lệ đoạn 1 dòng ~{one_line_p50:.0%}, "
-        f"tách đoạn bằng dòng trống ({q['blank_line_ratio'][2]:.0%} dòng trống){list_note}; {wall_warn}."
+        f"{p_cnt_note}đoạn trung bình {para_lo}–{para_hi} chữ{sent_mix_note}, tỷ lệ đoạn 1 dòng ~{one_line_p50:.0%}, "
+        f"{br_note}{list_note}; {wall_warn}."
     )
 
+    ell_pct = lay_p.get("ellipsis_post_pct")
+    q_pct = lay_p.get("question_post_pct")
+    dlg_pct = lay_p.get("dialogue_post_pct")
+    breath_note = (
+        f" · tỷ lệ bài dùng: '...' {ell_pct:.0%}, '?' {q_pct:.0%}, thoại/ngoặc kép {dlg_pct:.0%}"
+        if (ell_pct is not None and q_pct is not None and dlg_pct is not None)
+        else f"; dấu câu/100 chữ: '...' {q['ellipsis_p100'][2]:.1f}, '!' {q['exclaim_p100'][2]:.1f}, '?' {q['question_p100'][2]:.1f}"
+    )
     rhythm_rule = (
         f"Câu trung vị {q['sent_len_median'][2]:.0f} chữ ({q['short_sent_ratio'][2]:.0%} câu ≤5 chữ, "
-        f"mở chữ thường {q['lowercase_start_ratio'][2]:.0%}); dấu câu/100 chữ: "
-        f"'...' {q['ellipsis_p100'][2]:.1f}, '!' {q['exclaim_p100'][2]:.1f}, '?' {q['question_p100'][2]:.1f}."
+        f"mở chữ thường {q['lowercase_start_ratio'][2]:.0%}){breath_note}."
     )
 
     voice_rule = (
