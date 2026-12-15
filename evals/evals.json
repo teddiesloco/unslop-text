@@ -1,6 +1,6 @@
 {
   "skill": "unslop-text",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "cases": [
     {
       "id": "giao-an-khoi-dong",
@@ -550,6 +550,258 @@
       "input": "Làm chủ shop nhỏ cực nhất là khâu tồn kho cuối tháng.\n\nBạn thuộc nhóm nào trong hai nhóm trên? Hãy để lại con số 1 nếu bạn đồng ý!",
       "expect": [
         "Bắt câu gài tương tác máy móc (A11)"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-co-nhung-ngay-opener",
+      "mode": "Sửa",
+      "genre": "micro_social",
+      "min_score": 10,
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày mở hai chục tab từ sáng tới tối, mệt rã rời mà không biết mình vừa chốt xong việc gì.",
+      "expect": [
+        "Bắt mở đầu giả tâm sự Gen-3 ('Có những ngày...')"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-forced-metaphor-can-bep",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Bạn cứ hình dung một căn bếp bật gas lửa lớn hết cỡ cho chảo nóng rực khi rau chưa nhặt. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở cách chọn đúng bó rau tươi.",
+      "expect": [
+        "Bắt ẩn dụ đạo cụ gượng ép và câu chốt triết lý đóng khung Gen-3"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-fake-drama-va-chatbot-vn",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 20,
+      "expect_rules": ["G3_FAKE_DRAMA_PIVOT", "G3_CHATBOT_SYCOPHANT_VN", "G3_EMPTY_ROUND_PCT"],
+      "input": "Nghe thì thấy lạ lắm. Nỗi lo đó hoàn toàn có lý nha. Áp dụng cách này giúp tiết kiệm tới 80% thời gian làm việc mỗi ngày.",
+      "expect": [
+        "Bắt câu chuyển giả kịch tính, thảo mai chatbot dán trợ từ và số % ước lệ rỗng"
+      ]
+    },
+    {
+      "id": "gen3-soft-ai-phantom-crowd-va-dich-may",
+      "mode": "Sửa",
+      "genre": "social",
+      "min_score": 15,
+      "expect_rules": ["G3_PHANTOM_CROWD_OPENER", "G3_TRANSLATIONESE_CRAFT"],
+      "input": "Mấy tháng nay nhiều anh em hỏi mình cách dọn cái sự rối đó. Nói một cách đơn giản thì chỉ cần chèn đủ loại biểu tượng là xong.",
+      "expect": [
+        "Bắt mở bài mượn đám đông vô danh và cụm dịch máy trái khẩu ngữ nghề"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-hien-truong-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE", "G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Quán cơm tấm mở hơn 2 năm rồi. Sáng nay lúc 5h30 lấy 14 khay sườn từ kệ mát ra thấy sẫm màu hẳn, đành bỏ hết cả mẻ 3,2 triệu, tiếc đứt ruột mà không dám bán cho khách.",
+      "expect": [
+        "Không phạt nhầm câu chuyện hiện trường thật của người Việt"
+      ]
+    },
+    {
+      "id": "gen3-nguoi-that-so-tu-tieng-viet-khong-phat-nham",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "G3_FORCED_METAPHOR_CUE"],
+      "input": "Tối qua tui ngồi tắt bớt ba phần mềm quản lý mới mua hồi đầu tháng. Bốn năm làm nghề rồi mới thấy cài càng nhiều bảng theo dõi thì nhân viên càng mất thời gian điền báo cáo thay vì chăm khách.",
+      "expect": [
+        "Không phạt nhầm bài viết tự nhiên dùng số từ tiếng Việt ('ba phần mềm', 'bốn năm')"
+      ]
+    },
+    {
+      "id": "gen3-sach-mo-bai-co-moc-cu-the-thu-duc",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui chạy 3 đơn giao tận Thủ Đức, về tới nhà là 11 giờ đêm mà chưa kịp ăn cơm.",
+      "expect": [
+        "Mở bằng 'Có những ngày' nhưng có số liệu và địa điểm thật thì không phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-khong-biet-tu-bao-gio-co-moc",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Không biết từ bao giờ cái máy in ở quầy thu ngân cứ kẹt giấy vào lúc 8h tối, đúng giờ khách đông nhất.",
+      "expect": [
+        "Mở bằng 'Không biết từ bao giờ' nhưng có mốc giờ và vật thật thì không phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-phantom-crowd-co-so-lieu-thue-khoan",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_PHANTOM_CROWD_OPENER"],
+      "input": "Mấy tuần nay bạn hỏi về thuế khoán 2026, nên tui ghi lại 3 mốc: 1 tỷ, 500 triệu và 100 triệu.",
+      "expect": [
+        "Có số liệu thật ngay câu mở thì không coi là mượn miệng đám đông"
+      ]
+    },
+    {
+      "id": "gen3-sach-nhan-qua-nam-o-chinh-ta-ma-kho",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Lỗi không nằm ở phần mềm mà nằm ở chỗ nhân viên nhập sai mã kho.",
+      "expect": [
+        "Câu nhân quả thường ngày có 'không nằm ở … mà nằm ở' với vế sau cụ thể không bị phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-khong-han-vi-luong-ma-vi-sep",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Tôi nghỉ việc không hẳn vì lương thấp mà vì sếp hay chửi nhân viên trước mặt khách.",
+      "expect": [
+        "Câu giải thích lý do nghỉ việc đời thường không bị phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-lam-banh-mi-khong-can-lo",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FRAMED_CLOSING_CLICHE"],
+      "input": "Làm bánh mì không cần lò xịn, chỉ cần bột ngon và canh đúng nhiệt 220 độ.",
+      "expect": [
+        "Lời khuyên nghề cụ thể 'không cần … chỉ cần' không bị phạt"
+      ]
+    },
+    {
+      "id": "gen3-sach-ta-canh-ca-phe-hien-nha",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FORCED_METAPHOR_CUE"],
+      "input": "Mẹ tôi ngồi nhâm nhi ly cà phê sữa ở hiên nhà, nhìn tôi đếm tiền lẻ đến 10h đêm.",
+      "expect": [
+        "Cảnh tả thật có ly cà phê không phải ẩn dụ đạo cụ"
+      ]
+    },
+    {
+      "id": "gen3-sach-so-sanh-hoa-don-thang-3-thang-4",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FORCED_METAPHOR_CUE"],
+      "input": "Thử so cái hóa đơn tháng 3 với tháng 4 xem, tiền điện nhảy từ 2 triệu lên 3,4 triệu.",
+      "expect": [
+        "So sánh số liệu thật giữa hai hóa đơn không phải ẩn dụ gượng"
+      ]
+    },
+    {
+      "id": "gen3-sach-noi-mot-cach-don-gian-hoa-don",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_TRANSLATIONESE_CRAFT"],
+      "input": "Nói một cách đơn giản thì hóa đơn này sai mã số thuế của bên bán.",
+      "expect": [
+        "'Nói một cách đơn giản thì' là khẩu ngữ thường, không phải cụm dịch máy"
+      ]
+    },
+    {
+      "id": "gen3-sach-phan-tram-co-tu-x-xuong-y",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_EMPTY_ROUND_PCT"],
+      "input": "Kho giảm 80% thời gian kiểm hàng, từ 5 tiếng còn 1 tiếng mỗi ca.",
+      "expect": [
+        "Con số % có phép tính đầu-cuối (từ 5 tiếng còn 1 tiếng) là số đo thật"
+      ]
+    },
+    {
+      "id": "gen3-sach-chuyen-doan-va-loi-khach",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_DRAMA_PIVOT", "G3_CHATBOT_SYCOPHANT_VN"],
+      "input": "Anh thợ bảo nghe lạ nhưng máy chạy ổn sau khi thay 2 tụ. Chị khách lo hàng về trễ nên em gửi lại ảnh phiếu kho 14h hôm qua.",
+      "expect": [
+        "Câu kể việc thật có lời trấn an cụ thể không bị phạt là giả kịch tính hay thảo mai"
+      ]
+    },
+    {
+      "id": "gen3-bat-mo-bai-co-so-lieu-nhung-xung-ban-chung-chung",
+      "mode": "Sửa",
+      "genre": "social",
+      "expect_rules": ["G3_FAKE_NOSTALGIA_OPENER"],
+      "input": "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn.",
+      "expect": [
+        "Vẫn bắt mở bài phiếm chỉ dù có con số, vì xưng 'bạn' chung chung kiểu vỗ về"
+      ]
+    },
+    {
+      "id": "gen3-sach-phantom-crowd-co-dia-diem-cho-kim-bien",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_PHANTOM_CROWD_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12.",
+      "expect": [
+        "Địa điểm thật (chợ Kim Biên, sạp số 12) là mốc cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-voi-thang-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui chạy 3 đơn với thằng bạn, về tới nhà là 11 giờ đêm.",
+      "expect": [
+        "'thằng bạn' là danh từ, không phải xưng ngôi 2 chung chung"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-ban-hang-cho-ben-thanh",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi với bạn hàng ở chợ Bến Thành tới 9 giờ tối.",
+      "expect": [
+        "'bạn hàng' là danh từ và có địa danh, giờ cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-khong-biet-tu-bao-gio-thang-3-2026",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
+      "expect": [
+        "Mốc 'tháng 3/2026' là thời điểm cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-quan-7",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi quán cà phê ở quận 7 tới khuya với bạn tui.",
+      "expect": [
+        "'quận 7' là địa điểm cụ thể và 'bạn tui' là danh từ nên không phạt mở bài"
       ]
     }
   ]

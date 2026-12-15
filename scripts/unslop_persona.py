@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.1.0.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.3.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -22,7 +22,7 @@ from typing import Any
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
-NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*{]")
+UNBOUNDED_BRACE_RE = re.compile(r"\{\d+,\}")
 VALID_DIALECTS = ("north", "central", "south", "neutral")
 
 # Bộ câu hỏi phỏng vấn ngược thích ứng: chia từng lượt 3-4 câu để KHÔNG làm user ngán
@@ -222,7 +222,7 @@ def _as_list(val: Any) -> list[str]:
 
 
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
-    """Chuẩn hóa đối tượng Persona v6.1.0 với các giá trị mặc định sạch và an toàn."""
+    """Chuẩn hóa đối tượng Persona v6.3.0 với các giá trị mặc định sạch và an toàn."""
     resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
@@ -278,7 +278,7 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.3.0",
         "slug": resolved_slug,
         "display_name": str(data.get("display_name") or resolved_slug).strip(),
         "role": str(data.get("role") or "").strip(),
@@ -406,7 +406,7 @@ def get_interview_step(
         selected = []
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.3.0",
         "mode": m,
         "total_questions": len(eligible),
         "total_steps": total_steps,
@@ -522,7 +522,7 @@ def calibrate_persona_from_edit(
         saved_path = str(p)
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.3.0",
         "slug": updated["slug"],
         "similarity_ratio": round(seq.ratio(), 3),
         "learned": {
@@ -537,12 +537,60 @@ def calibrate_persona_from_edit(
     }
 
 
+def has_unbounded_nested_quant(pattern: str) -> bool:
+    """True nếu nhóm chứa lượng từ không cận trên (`+`, `*`, `{n,}`) lại bị lượng từ không cận trên bọc ngoài (nguy cơ ReDoS).
+    Lượng từ có cận trên như `(?:\\w+ ){2,3}` được phép. Dùng chung cho `add_custom_tell` và bộ quét luật tùy biến."""
+    n = len(pattern)
+
+    def unbounded_at(j: int) -> bool:
+        if j >= n:
+            return False
+        c = pattern[j]
+        return c in "+*" or (c == "{" and UNBOUNDED_BRACE_RE.match(pattern, j) is not None)
+
+    stack: list[bool] = []
+    in_class = False
+    i = 0
+    while i < n:
+        c = pattern[i]
+        if c == "\\":
+            i += 2
+            continue
+        if in_class:
+            if c == "]":
+                in_class = False
+            i += 1
+            continue
+        if c == "[":
+            in_class = True
+            i += 1
+            if i < n and pattern[i] == "^":
+                i += 1
+            if i < n and pattern[i] == "]":
+                i += 1
+            continue
+        if c == "(":
+            stack.append(False)
+        elif c == ")":
+            if stack:
+                inner = stack.pop()
+                outer = unbounded_at(i + 1)
+                if inner and outer:
+                    return True
+                if stack and (inner or outer):
+                    stack[-1] = True
+        elif stack and unbounded_at(i):
+            stack[-1] = True
+        i += 1
+    return False
+
+
 def _validate_tell_pattern(pattern: str) -> None:
     if not pattern or not pattern.strip():
         raise ValueError("Pattern không được để trống.")
     if len(pattern) > 240:
         raise ValueError("Pattern quá dài (tối đa 240 ký tự).")
-    if NESTED_QUANTIFIER_RE.search(pattern):
+    if has_unbounded_nested_quant(pattern):
         raise ValueError("Pattern chứa bộ lặp lồng nhau dễ gây chậm ReDoS — hãy viết regex phẳng hơn.")
     try:
         re.compile(pattern, re.IGNORECASE | re.UNICODE)
@@ -622,7 +670,7 @@ def add_custom_tell(
     path = get_custom_tells_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"schema_version": "6.1.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"schema_version": "6.3.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
@@ -637,7 +685,7 @@ def remove_custom_tell(tell_id: str) -> dict[str, Any]:
     if removed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"schema_version": "6.1.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"schema_version": "6.3.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
@@ -942,7 +990,7 @@ def clone_persona_from_records(
         saved_path = str(fp)
 
     return {
-        "schema_version": "6.1.0",
+        "schema_version": "6.3.0",
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
@@ -979,7 +1027,7 @@ def fetch_public_apify_facebook(
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.1.0"},
+        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.3.0"},
         method="POST",
     )
     try:
@@ -1107,7 +1155,7 @@ def spy_analyze_records(
 
     return {
         "schema": "unslop.spy_report.v1",
-        "schema_version": "6.1.0",
+        "schema_version": "6.3.0",
         "slug": cloned["slug"],
         "privacy": cloned["privacy"],
         "stylometry_blueprint": bp,

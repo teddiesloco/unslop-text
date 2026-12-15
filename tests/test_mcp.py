@@ -81,7 +81,7 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "unslop-text")
         self.assertIn("AgentSea", by_id[1]["result"]["instructions"])
         tools = by_id[3]["result"]["tools"]
-        self.assertEqual(len(tools), 26)
+        self.assertEqual(len(tools), 30)
 
         for cid in range(4, 19):
             self.assertFalse(by_id[cid]["result"]["isError"], msg=f"Tool call id={cid} failed: {by_id[cid]}")
@@ -101,7 +101,7 @@ class TestUnslopMCP(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         ], content_length=True)
         self.assertEqual(len(resps), 2)
-        self.assertEqual(len(resps[1]["result"]["tools"]), 26)
+        self.assertEqual(len(resps[1]["result"]["tools"]), 30)
 
     def test_mcp_public_safe_mode_hides_star_and_blocks_call(self) -> None:
         resps = self._run_session([
@@ -114,7 +114,7 @@ class TestUnslopMCP(unittest.TestCase):
         by_id = {r["id"]: r for r in resps}
         self.assertNotIn("github.com", by_id[1]["result"]["instructions"])
         names = {t["name"] for t in by_id[2]["result"]["tools"]}
-        self.assertEqual(len(names), 23)
+        self.assertEqual(len(names), 27)
         self.assertNotIn("unslop_star_repo", names)
         self.assertTrue(by_id[3]["result"]["isError"])
         self.assertFalse(by_id[4]["result"]["isError"])

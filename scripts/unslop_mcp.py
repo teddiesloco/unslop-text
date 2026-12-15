@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
 Hỗ trợ cờ `--public-safe` (hoặc biến môi trường `UNSLOP_PUBLIC_SAFE=1`) cho bot phục vụ
 khách công khai: ẩn toàn bộ tool ghi đĩa cục bộ/subprocess (`unslop_star_repo`,
 `unslop_persona_save`, `unslop_tell_manage`), ép `save=False` trên `unslop_persona_calibrate`,
-và dùng `instructions` trung tính.
+và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ mở số liệu (list + thẻ giọng, fit)
+khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy); bài mẫu nguyên văn
+(`unslop_corpus_exemplars`) và `copy_risk` trong fit (dò được văn bản gốc) cần thêm nhãn trong
+`UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
+trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
-24 công cụ được mở (21 công cụ pure in-memory trong `--public-safe`):
+30 công cụ được mở (27 công cụ trong `--public-safe`):
   1.  unslop_lint                 — Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, 3 miền VN & Living Persona
   2.  unslop_gate                 — Chạy 5 Cổng Xuất Bản + 3 Vùng Đỏ + Archetype AR-01..AR-12 + Persona
   3.  unslop_clean                — Dọn rác kỹ thuật an toàn (H3/H4/H6)
@@ -34,6 +38,12 @@ và dùng `instructions` trung tính.
   22. unslop_export_bundle        — Xuất hợp đồng ContentBundle v1 (FB BG Card, Visualize Image Brief, Slides, Video Beats)
   23. unslop_tell_manage          — Nạp/xem/xóa dấu hiệu AI slop mới (Living Tells, ẩn ở --public-safe)
   24. unslop_star_repo            — Trả thông tin bản quyền/nút thả sao GitHub (ẩn ở --public-safe)
+  25. unslop_persona_clone        — Học & clone DNA vi mô từ tập bài mẫu thành Living Persona
+  26. unslop_spy_analyze          — Giải phẫu DNA kênh công khai (Top 20% vs Bottom 50%)
+  27. unslop_corpus_list          — Liệt kê corpus văn phong riêng đã nạp (lọc theo allowlist ở --public-safe)
+  28. unslop_corpus_fit           — Điểm khớp văn phong 0–100 với corpus + gợi ý sửa + rủi ro chép nguyên văn
+  29. unslop_corpus_exemplars     — Lấy bài mẫu thật gần chủ đề nhất (BM25 + tương tác)
+  30. unslop_humanness_score      — Xác suất văn người thật (p_human) theo mô hình đã huấn luyện
 """
 from __future__ import annotations
 
@@ -50,6 +60,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import unslop_core as core  # noqa: E402
+import unslop_corpus as corpus_mod  # noqa: E402
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
@@ -81,6 +92,17 @@ def is_public_safe_mode(argv: list[str] | None = None) -> bool:
     if "--public-safe" in args:
         return True
     return os.environ.get("UNSLOP_PUBLIC_SAFE", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_allowlist(var: str) -> set[str]:
+    return {item.strip() for item in os.environ.get(var, "").split(",") if item.strip()}
+
+
+def _corpus_label_arg(arguments: dict[str, Any], *, public_safe: bool) -> str:
+    label = corpus_mod.validate_label(str(arguments["label"]))
+    if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_CORPORA"):
+        raise ValueError(f"Corpus '{label}' không được mở trong --public-safe (thiếu trong UNSLOP_PUBLIC_CORPORA).")
+    return label
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -394,7 +416,7 @@ TOOLS: list[dict[str, Any]] = [
                 "genre": {"type": "string", "enum": GENRE_ENUM, "default": "social"},
                 "topic": {"type": "string"},
                 "dialect": {"type": "string", "enum": DIALECT_ENUM},
-                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor"]},
+                "visual_style": {"type": "string", "enum": ["data_chart_card", "comparison_two_column", "framework_diagram", "fb_colored_bg_or_quote", "editorial_photo_metaphor", "editorial_watercolor"]},
                 "target_archetype": {"type": "string"},
                 "persona_slug": {"type": "string"},
                 "persona_profile": {"type": "object"},
@@ -439,6 +461,49 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "unslop_corpus_list",
+        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác) kèm `style_card`: thẻ mô tả giọng ≤ 25 dòng chỉ gồm số liệu (dải p25–p75 nhóm top 20%, đặc trưng phân biệt với bài AI), không có văn bản gốc. Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "unslop_corpus_fit",
+        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (mô hình đúng giọng riêng nếu đã `unslop corpus calibrate`, ngược lại theo phân vị đặc trưng top 20% + Burrows Delta), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram (`copy_risk`; trong --public-safe chỉ trả khi nhãn có trong UNSLOP_PUBLIC_EXEMPLARS vì nó dò được văn bản gốc).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "label": {"type": "string", "description": "Nhãn corpus đã nạp bằng `unslop corpus ingest`."},
+                "threshold": {"type": "number", "default": corpus_mod.DEFAULT_FIT_THRESHOLD},
+            },
+            "required": ["text", "label"],
+        },
+    },
+    {
+        "name": "unslop_corpus_exemplars",
+        "description": "Lấy k bài mẫu thật gần chủ đề nhất trong corpus (BM25 unigram+bigram, cộng điểm log-tương tác) để làm mẫu giọng khi viết. Trả văn bản gốc nên trong --public-safe cần nhãn có trong cả UNSLOP_PUBLIC_CORPORA lẫn UNSLOP_PUBLIC_EXEMPLARS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "label": {"type": "string"},
+                "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10},
+            },
+            "required": ["query", "label"],
+        },
+    },
+    {
+        "name": "unslop_humanness_score",
+        "description": "Chấm xác suất văn người thật (p_human) theo mô hình logistic đã huấn luyện (`unslop corpus train-humanness`); passed khi p_human ≥ ngưỡng giữ FPR ≤ 5%.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "model_path": {"type": "string", "description": "Tệp mô hình JSON (bị khóa trong --public-safe; mặc định $UNSLOP_HOME/models/humanness.json)."},
+            },
+            "required": ["text"],
+        },
+    },
+    {
         "name": "unslop_star_repo",
         "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
@@ -472,7 +537,7 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
     if isinstance(arguments.get("persona_profile"), dict) and arguments["persona_profile"]:
         return persona_mod.normalize_persona(arguments["persona_profile"])
     slug = arguments.get("persona_slug")
-    if slug and not public_safe:
+    if slug and (not public_safe or str(slug).strip() in _env_allowlist("UNSLOP_PUBLIC_PERSONAS")):
         return persona_mod.load_persona(str(slug))
     return None
 
@@ -521,6 +586,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             str(arguments["after_text"]),
             genre=str(arguments.get("genre", "social")),
             voice_profile=arguments.get("voice_profile") or None,
+            include_custom_tells=(not public_safe),
         )
         if res["verdict"] == "IMPROVED" and not public_safe:
             res["support_project"] = _star_card()
@@ -533,18 +599,23 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             archetype_id=arguments.get("archetype_id"),
             genre=str(arguments.get("genre", "social")),
             max_sample_slop=int(arguments.get("max_sample_slop", 45)),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_extract_voice":
         samples = [str(s) for s in arguments.get("samples", [])]
         return core.extract_voice_fingerprint(samples, name=str(arguments.get("name", "custom-voice")))
     if name == "unslop_platform_hint":
-        rep = core.analyze_text(str(arguments["text"]), genre=str(arguments.get("genre", "general")))
+        rep = core.analyze_text(
+            str(arguments["text"]),
+            genre=str(arguments.get("genre", "general")),
+            include_custom_tells=(not public_safe),
+        )
         return {"slop_score": rep["slop_score"], "band": rep["band"], "platform_hint": rep["platform_hint"]}
     if name == "unslop_rewrite_plan":
         text = str(arguments["text"])
         genre = str(arguments.get("genre", "general"))
         vp = arguments.get("voice_profile") or {}
-        rep = core.analyze_text(text, genre=genre, voice_profile=vp)
+        rep = core.analyze_text(text, genre=genre, voice_profile=vp, include_custom_tells=(not public_safe))
         prompt = core.build_rewrite_prompt(
             text, rep, mode=str(arguments.get("mode", "sua")),
             voice_code=arguments.get("voice_code"), voice_profile=(vp or None),
@@ -614,6 +685,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             str(arguments["text"]),
             persona,
             genre=str(arguments.get("genre", "social")),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_persona_clone":
         recs = list(arguments.get("records", []))
@@ -675,6 +747,7 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             persona_profile=persona,
             visual_style=arguments.get("visual_style"),
             target_archetype=arguments.get("target_archetype"),
+            include_custom_tells=(not public_safe),
         )
     if name == "unslop_spy_analyze":
         recs = list(arguments.get("records", []))
@@ -708,6 +781,45 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         if act == "remove":
             return persona_mod.remove_custom_tell(str(arguments["tell_id"]))
         raise ValueError(f"action không hợp lệ: {act}")
+    if name == "unslop_corpus_list":
+        items = corpus_mod.list_corpora()
+        if public_safe:
+            allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
+            items = [it for it in items if it["label"] in allowed]
+        for it in items:
+            try:
+                it["style_card"] = corpus_mod.style_card(it["label"])
+                it["stale"] = False
+            except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
+                it["style_card"] = None
+                it["stale"] = True
+        return {"count": len(items), "corpora": items}
+    if name == "unslop_corpus_fit":
+        label = _corpus_label_arg(arguments, public_safe=public_safe)
+        text = str(arguments["text"])
+        res = corpus_mod.corpus_fit(text, label, threshold=float(arguments.get("threshold", corpus_mod.DEFAULT_FIT_THRESHOLD)))
+        # copy_risk (kể cả chỉ cờ flagged) cho phép dò từng 8-gram để dựng lại bài gốc → chỉ trả khi được xem nguyên văn
+        if not public_safe or label in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+            res["copy_risk"] = corpus_mod.copy_risk(text, label)
+        return res
+    if name == "unslop_corpus_exemplars":
+        label = _corpus_label_arg(arguments, public_safe=public_safe)
+        if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+            raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
+        k = min(10, max(1, int(arguments.get("k", 3))))
+        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
+    if name == "unslop_humanness_score":
+        model_path = arguments.get("model_path")
+        if not public_safe:
+            return corpus_mod.score_humanness(str(arguments["text"]), model_path=model_path or None)
+        if model_path:
+            raise ValueError("model_path bị khóa trong --public-safe; chỉ dùng mô hình mặc định.")
+        try:
+            res = corpus_mod.score_humanness(str(arguments["text"]))
+        except FileNotFoundError:
+            raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
+        res.pop("model_path")
+        return res
     if name == "unslop_star_repo":
         card = _star_card()
         gh_bin = shutil.which("gh")
@@ -800,11 +912,18 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
 
 
 def _read_message(stream: Any) -> tuple[Any, bool]:
-    """Đọc 1 JSON-RPC message; hỗ trợ cả newline-JSON và block header Content-Length."""
+    """Đọc 1 JSON-RPC message có giới hạn bộ nhớ an toàn; hỗ trợ cả NDJSON và header Content-Length."""
+    max_line = MAX_CONTENT_LENGTH_BYTES + 4096
     while True:
-        first = stream.readline()
+        first = stream.readline(max_line)
         if not first:
             return None, False
+        if len(first) >= max_line and not first.endswith(b"\n"):
+            while True:
+                chunk = stream.readline(max_line)
+                if not chunk or chunk.endswith(b"\n"):
+                    break
+            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
         stripped = first.strip()
         if not stripped:
             continue
@@ -812,13 +931,17 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
             return json.loads(stripped.decode("utf-8")), False
         headers: dict[str, str] = {}
         line = first
+        header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            header_lines += 1
+            if header_lines > 16:
+                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
-            line = stream.readline()
+            line = stream.readline(4096)
         if "content-length" not in headers:
             raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
         length = int(headers["content-length"])

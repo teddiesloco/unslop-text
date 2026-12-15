@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import pathlib
@@ -186,8 +187,8 @@ class TestV6Features(unittest.TestCase):
         resp_pub = mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, public_safe=True)
         full_names = {t["name"] for t in resp_full["result"]["tools"]}
         pub_names = {t["name"] for t in resp_pub["result"]["tools"]}
-        self.assertEqual(len(full_names), 26)
-        self.assertEqual(len(pub_names), 23)
+        self.assertEqual(len(full_names), 30)
+        self.assertEqual(len(pub_names), 27)
         self.assertIn("unslop_persona_clone", pub_names)
         self.assertIn("unslop_spy_analyze", pub_names)
         for blocked in ("unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"):
@@ -343,6 +344,227 @@ class TestV6Features(unittest.TestCase):
         )
         self.assertEqual(bundle["visualize_image_brief"]["concept_type"], "editorial_watercolor")
         self.assertEqual(bundle["visualize_image_brief"]["aspect_ratio"], "4:5")
+        self.assertEqual(bundle["bundle_minor"], "1.1")
+        self.assertIn("render_tokens", bundle["visualize_image_brief"])
+        self.assertEqual(bundle["tts_profile"]["engine"], "vieneu-tts")
+        self.assertGreater(bundle["video_beats"][0]["duration_ms"], 0)
+        self.assertIn("tts_text", bundle["video_beats"][0])
+
+    def test_13_gen3_soft_ai_shield_and_vi_word_number_gate1(self) -> None:
+        # 1. Phải bắt chết mở đầu 'Có những ngày...' & ẩn dụ gượng 'căn bếp bật lửa'
+        bad_open = core.run_publish_gate(
+            "Có những ngày mở 20 tab từ sáng tới tối mà chẳng chốt được việc gì.",
+            genre="micro_social",
+            dialect="south",
+        )
+        self.assertFalse(bad_open["passed"])
+        self.assertIn("G3_FAKE_NOSTALGIA_OPENER", [f["rule_id"] for f in bad_open["report"]["findings"]])
+
+        bad_meta = core.run_publish_gate(
+            "Bạn cứ hình dung một căn bếp bật gas lửa lớn. Bếp ngon chưa bao giờ nằm ở cái lò lửa to nhất, mà nằm ở cách chọn từng bó rau.",
+            genre="social",
+            dialect="south",
+        )
+        self.assertFalse(bad_meta["passed"])
+        fids = [f["rule_id"] for f in bad_meta["report"]["findings"]]
+        self.assertIn("G3_FORCED_METAPHOR_CUE", fids)
+        self.assertIn("G3_FRAMED_CLOSING_CLICHE", fids)
+
+        # 2. Gate 1 KHÔNG được phạt oan bài viết thật dùng số từ tiếng Việt ('bốn năm', 'ba phần mềm', 'tối qua')
+        good_vi_words = core.run_publish_gate(
+            "Tối qua tui ngồi tắt bớt ba phần mềm quản lý mới mua hồi đầu tháng. Bốn năm làm nghề rồi mới thấy cài càng nhiều bảng thì đội càng mất giờ điền báo cáo thay vì lo cho khách.",
+            genre="social",
+            dialect="south",
+        )
+        self.assertTrue(good_vi_words["gates"][0]["passed"], msg=good_vi_words["gates"][0])
+        self.assertEqual(good_vi_words["slop_score"], 0)
+
+    def test_14_carbon_audit_security_public_safe_allowlist_and_bundle_redact(self) -> None:
+        # 1. allowlist word-boundary: 'nha' trong protect_list KHÔNG được miễn phạt 'nhanh tay' hay substring khác
+        rep_allow = core.analyze_text(
+            "Trong kỷ nguyên số này, bạn hãy nhanh tay mở khóa tiềm năng nha.",
+            genre="social",
+            user_config={"allowlist": ["nha"]},
+        )
+        self.assertGreater(rep_allow["slop_score"], 0)
+
+        # 2. TITLE_CASE_HEADING_RE không được phạt nhầm tiêu đề chữ thường có dấu tiếng Việt
+        rep_heading = core.analyze_text("## cách quản lý dòng tiền của xưởng nhỏ", genre="general")
+        self.assertNotIn("FMT_TITLE_CASE_HEADING", [f["rule_id"] for f in rep_heading["findings"]])
+
+        # 3. --public-safe KHÔNG đọc custom_tells.json ở unslop_platform_hint / unslop_rewrite_plan / unslop_persona_check / unslop_export_bundle
+        persona_mod.add_custom_tell(
+            pattern="mật khẩu riêng nội bộ xyz",
+            label="INTERNAL_ONLY_TELL",
+            dimension="lexical",
+            weight=25,
+        )
+        r_pub = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 21,
+                "method": "tools/call",
+                "params": {"name": "unslop_rewrite_plan", "arguments": {"text": "Bài viết có mật khẩu riêng nội bộ xyz này.", "genre": "social"}},
+            },
+            public_safe=True,
+        )
+        self.assertFalse(r_pub["result"]["isError"])
+        r_priv = mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 22,
+                "method": "tools/call",
+                "params": {"name": "unslop_rewrite_plan", "arguments": {"text": "Bài viết có mật khẩu riêng nội bộ xyz này.", "genre": "social"}},
+            },
+            public_safe=False,
+        )
+        self.assertFalse(r_priv["result"]["isError"])
+        # Chế độ riêng tư thấy tell tùy biến (id TELL_*), chế độ public-safe thì không
+        self.assertIn("TELL_", r_priv["result"]["content"][0]["text"])
+        self.assertNotIn("TELL_", r_pub["result"]["content"][0]["text"])
+
+        # compare / learn_corpus ở public-safe cũng không được nạp tell riêng
+        probe = "Bài viết có mật khẩu riêng nội bộ xyz này."
+        cmp_priv = core.compare_before_after(probe, "Bài viết ngắn.", genre="social", include_custom_tells=True)
+        cmp_pub = core.compare_before_after(probe, "Bài viết ngắn.", genre="social", include_custom_tells=False)
+        self.assertGreater(cmp_priv["slop_before"], cmp_pub["slop_before"])
+
+        # 4. ContentBundle v1.1 phải che RED3 secret khỏi image_prompt_en & source_text và đặt export_ready=False
+        b_sec = core.export_content_bundle(
+            "Đây là khóa thử nghiệm sk-1234567890abcdefghijklmnop cần che tuyệt đối.",
+            genre="social",
+            topic="khóa sk-1234567890abcdefghijklmnop",
+            include_custom_tells=False,
+        )
+        self.assertFalse(b_sec["export_ready"])
+        self.assertNotIn("sk-1234567890", b_sec["source_text"])
+        self.assertNotIn("sk-1234567890", b_sec["visualize_image_brief"]["image_prompt_en"])
+
+    def test_16_pr1_review_g3_false_positives_and_robustness(self) -> None:
+        human_sentences = [
+            "Có những ngày tui chạy 3 đơn giao tận Thủ Đức, về tới nhà là 11 giờ đêm…",
+            "Mấy tuần nay bạn hỏi về thuế khoán 2026, nên tui ghi lại 3 mốc: 1 tỷ, 500 triệu và 100 triệu.",
+            "Lỗi không nằm ở phần mềm mà nằm ở chỗ nhân viên nhập sai mã kho",
+            "Tôi nghỉ việc không hẳn vì lương thấp mà vì sếp hay chửi…",
+            "Làm bánh mì không cần lò xịn, chỉ cần bột ngon…",
+            "Mẹ tôi ngồi nhâm nhi ly cà phê sữa ở hiên nhà",
+            "Thử so cái hóa đơn tháng 3 với tháng 4…",
+            "Nói một cách đơn giản thì hóa đơn này sai mã số thuế",
+            "giảm 80% thời gian kiểm hàng, từ 5 tiếng còn 1 tiếng",
+        ]
+        for s in human_sentences:
+            for genre in ("social", "micro_social"):
+                res = core.run_publish_gate(s, genre=genre)
+                g3 = [f["rule_id"] for f in res["report"]["findings"] if f["rule_id"].startswith("G3_")]
+                self.assertEqual(g3, [], msg=f"{genre}: {s!r}")
+                self.assertTrue(res["gates"][2]["passed"], msg=f"{genre}: {s!r} -> {res['gates'][2]}")
+
+        # Vẫn bắt đúng bản máy: không mốc cụ thể trong 2 câu đầu
+        for s in ("Có những ngày mình chỉ muốn dừng lại và lắng nghe bản thân.", "Mấy tuần nay bạn hỏi mình mãi về chuyện này."):
+            res = core.run_publish_gate(s, genre="social")
+            self.assertFalse(res["gates"][2]["passed"], msg=s)
+
+        # Khuôn đóng khung chỉ bắt khi chốt đoạn bằng vế trừu tượng
+        clichee = core.analyze_text("Bí quyết chưa bao giờ nằm ở công cụ, mà nằm ở tư duy.", genre="social")
+        self.assertIn("G3_FRAMED_CLOSING_CLICHE", [f["rule_id"] for f in clichee["findings"]])
+
+    def test_17_nested_quantifier_guard_corpus_long_samples_and_mcp_drain(self) -> None:
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"(a+)+$"))
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"((?:\w+ )+x)*"))
+        self.assertTrue(persona_mod.has_unbounded_nested_quant(r"(\w{2,})*"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"(?:\w+ ){2,3}ngủ"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"[+*]+(?:abc|def)"))
+        self.assertFalse(persona_mod.has_unbounded_nested_quant(r"\(\w+\)+"))
+
+        # add_custom_tell dùng chung guard: nhận lượng từ có cận trên, vẫn chặn lồng không cận trên
+        ok_tell = persona_mod.add_custom_tell(pattern=r"(?:\w+ ){2,3}ngủ khò", label="Tell có cận trên")
+        self.assertTrue(persona_mod.remove_custom_tell(ok_tell["added"]["id"])["removed"])
+        with self.assertRaises(ValueError):
+            persona_mod.add_custom_tell(pattern=r"(\w+ )+ngủ khò", label="Tell lồng không cận")
+
+        bounded = {"id": "CUSTOM_BOUNDED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "bounded", "pattern": r"(?:\w+ ){2,3}ngủ"}
+        nested = {"id": "CUSTOM_NESTED", "dimension": "lexical", "severity": "warn", "weight": 6, "label": "nested", "pattern": r"(\w+ )+ngủ"}
+        rep = core.analyze_text(
+            "Hôm qua tui đi ngủ rất sớm vì mệt quá.",
+            genre="social",
+            user_config={"custom_rules": [bounded, nested]},
+        )
+        self.assertIn("CUSTOM_BOUNDED", [f["rule_id"] for f in rep["findings"]])
+        self.assertEqual(rep["skipped_rules"], [{"rule_id": "CUSTOM_NESTED", "reason": "nested_unbounded_quantifier"}])
+
+        # learn_from_corpus bỏ qua bài quá dài thay vì làm hỏng cả lượt
+        good = "Sáng nay tui mở quán lúc 5h30, đếm 14 khay sườn rồi xếp lên kệ cho khách ghé mua."
+        too_long = "tui " * (core.MAX_TEXT_CHARS // 4 + 10)
+        res = core.learn_from_corpus([good, too_long, good + " Chiều xuống thì hết sạch."], name="long-skip")
+        self.assertEqual(res["corpus_summary"]["skipped_long"], 1)
+        self.assertEqual(res["corpus_summary"]["kept_clean"], 2)
+
+        # Dòng MCP quá dài: bỏ nốt phần còn lại của dòng rồi mới báo lỗi, tin nhắn kế tiếp đọc sạch
+        old_max = mcp.MAX_CONTENT_LENGTH_BYTES
+        mcp.MAX_CONTENT_LENGTH_BYTES = 100
+        try:
+            payload = b'{"jsonrpc":"2.0","id":1,"method":"ping","pad":"' + b"x" * 20000 + b'"}\n'
+            stream = io.BytesIO(payload + b'{"jsonrpc":"2.0","id":2,"method":"ping"}\n')
+            with self.assertRaises(ValueError):
+                mcp._read_message(stream)
+            msg, _ = mcp._read_message(stream)
+            self.assertEqual(msg["id"], 2)
+        finally:
+            mcp.MAX_CONTENT_LENGTH_BYTES = old_max
+
+    def test_18_opener_exemption_needs_anchor_without_generic_second_person(self) -> None:
+        # Mốc cụ thể nhưng vẫn thuyết giáo/vỗ về xưng "bạn" chung chung -> vẫn bị bắt, Cổng 3 trượt
+        preachy = "Có những ngày bạn làm việc 12 tiếng mà vẫn chẳng thấy kết quả. Đừng lo, bạn không cô đơn."
+        res = core.run_publish_gate(preachy, genre="social")
+        self.assertIn("G3_FAKE_NOSTALGIA_OPENER", [f["rule_id"] for f in res["report"]["findings"]])
+        self.assertFalse(res["gates"][2]["passed"])
+
+        # Địa điểm thật (chợ + tên riêng, sạp số) là mốc cụ thể
+        real = "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12."
+        res2 = core.run_publish_gate(real, genre="social")
+        self.assertNotIn("G3_PHANTOM_CROWD_OPENER", [f["rule_id"] for f in res2["report"]["findings"]])
+        self.assertTrue(res2["gates"][2]["passed"], msg=res2["gates"][2])
+        # "chợ" + chữ thường không phải địa danh
+        self.assertFalse(core._has_concrete_anchor("ra chợ nào cũng thấy đông"))
+        self.assertTrue(core._has_concrete_anchor("quầy ở đường Nguyễn Huệ, tầng 2"))
+        # Địa danh cần ≥2 âm tiết viết hoa liền nhau; "chợ Tết" và tiêu đề Title Case không phải mốc
+        self.assertTrue(core._has_concrete_anchor("ngồi ở chợ Bến Thành"))
+        self.assertTrue(core._has_concrete_anchor("quầy ở chợ Kim Biên"))
+        self.assertFalse(core._has_concrete_anchor("sắp tới chợ Tết rồi"))
+        self.assertTrue(core._has_concrete_anchor("quán cà phê ở quận 7"))
+        self.assertTrue(core._has_concrete_anchor("nhà ở phường 12"))
+        self.assertFalse(core._has_concrete_anchor("Ra Đường Thấy Đông"))
+        # Ngày tháng dạng "tháng 3/2026" là mốc thời gian
+        self.assertTrue(core._has_concrete_anchor("bảng sang nhượng dán từ tháng 3/2026"))
+
+        # "bạn" danh từ (thằng bạn, bạn hàng) không phải ngôi 2 chung chung; "bạn" ngôi 2 thì vẫn bị bắt
+        for s in (
+            "Có những ngày tui chạy 3 đơn với thằng bạn, về tới nhà là 11 giờ đêm.",
+            "Có những ngày tui ngồi với bạn hàng ở chợ Bến Thành tới 9 giờ tối.",
+            "Có những ngày tui ngồi quán cà phê ở quận 7 tới khuya với bạn tui.",
+            "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
+        ):
+            r = core.run_publish_gate(s, genre="social")
+            self.assertEqual([f["rule_id"] for f in r["report"]["findings"] if f["rule_id"].startswith("G3_")], [], msg=s)
+            self.assertTrue(r["gates"][2]["passed"], msg=s)
+        self.assertIsNotNone(core.GENERIC_SECOND_PERSON_RE.search("hôm nay bạn mệt chưa"))
+        self.assertIsNone(core.GENERIC_SECOND_PERSON_RE.search("đi với thằng bạn và bạn bè"))
+
+    def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
+        guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"
+        self.assertTrue(guide.exists())
+        guide_txt = guide.read_text(encoding="utf-8")
+        self.assertIn("TPL-26", guide_txt)
+        self.assertIn("TPL-27", guide_txt)
+        self.assertIn("Bảng 12 Điều Cấm Tuyệt Đối", guide_txt)
+
+        tpls = json.loads((ROOT / "rules" / "templates.json").read_text(encoding="utf-8"))
+        by_id = {t["id"]: t for t in tpls["templates"]}
+        self.assertEqual(len(by_id), 27)
+        self.assertIn("TPL-26", by_id)
+        self.assertIn("TPL-27", by_id)
+        self.assertEqual(by_id["TPL-26"]["domain"], "sales-offer-conversion")
+        self.assertEqual(by_id["TPL-27"]["domain"], "sales-offer-conversion")
 
 
 if __name__ == "__main__":

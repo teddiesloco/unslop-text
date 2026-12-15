@@ -4,13 +4,14 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.1.0 (AgentSea · Apache-2.0).
+cho unslop-text v6.3.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
 from __future__ import annotations
 
 import csv
+import functools
 import html as html_lib
 import json
 import math
@@ -32,14 +33,14 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.1.0"
+VERSION = "6.3.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MAX_TEXT_CHARS = 120_000
 
 _JSON_FILE_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
-_COMPILED_REGEX_CACHE: dict[tuple[str, int], re.Pattern[str]] = {}
 _PARTICLE_RX_CACHE: dict[tuple[str, ...], re.Pattern[str]] = {}
 _RULE_PLAN_CACHE: dict[tuple[int, str, str], dict[str, Any]] = {}
 
@@ -50,7 +51,15 @@ SEP_LINE_RE = re.compile(r"^[-=*_]{3,}$")
 DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
-PROSE_COLON_RE = re.compile(r"[^\n:#]{12,}:[ \t]+[^\n]{8,}")
+PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
+# "bạn" là ngôi 2 chung chung, trừ khi là danh từ ("thằng bạn", "bạn hàng", "bạn bè", "bạn tôi"…)
+GENERIC_SECOND_PERSON_RE = re.compile(
+    r"(?<!thằng )(?<!con )(?<!đứa )(?<!mấy )\bbạn\b(?!\s+(?:bè|hàng|thân|học|cũ|đời|gái|trai|tui|tôi|mình|của))|\bmọi người\b|\bai cũng\b",
+    re.IGNORECASE,
+)
+OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
+G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
+ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
 EMOJI_LINE_START_RE = re.compile(r"^\s*[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 ZALO_COLOR_TAG_RE = re.compile(r"\[/?(?:cam|do|xanh)\]", re.IGNORECASE)
 BENTO_QUOTE_LINE_RE = re.compile(r"^\s*>\s*[•\-*]", re.MULTILINE)
@@ -134,12 +143,13 @@ def _fast_mean(vals: list[int] | list[float]) -> float:
     return (sum(vals) / len(vals)) if vals else 0.0
 
 
-def _fast_pstdev(vals: list[int] | list[float]) -> float:
+def _fast_pstdev(vals: list[int] | list[float], *, sample: bool = False) -> float:
     n = len(vals)
     if n < 2:
         return 0.0
     m = sum(vals) / n
-    return math.sqrt(sum((x - m) ** 2 for x in vals) / n)
+    denom = (n - 1) if sample else n
+    return math.sqrt(sum((x - m) ** 2 for x in vals) / denom)
 RULES_PATH = ROOT / "rules" / "rules.json"
 ARCHETYPES_PATH = ROOT / "rules" / "archetypes.json"
 TEMPLATES_PATH = ROOT / "rules" / "templates.json"
@@ -150,21 +160,62 @@ VI_CHAR_RE = re.compile(
     r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]",
     re.IGNORECASE,
 )
+_VI_UPPER = "A-ZĂÂĐÊÔƠƯÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴ"
+_VI_LOWER = "a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
 WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 BOLD_MID_RE = re.compile(r"[^\s*#>\-•]\s+\*\*[^*\n]{2,45}\*\*\s+[^\s*]")
 BOLD_BULLET_RE = re.compile(r"^\s*(?:[-*•]|\d+\.)\s+\*\*[^*\n]{2,40}:?\*\*", re.MULTILINE)
-TITLE_CASE_HEADING_RE = re.compile(r"^\s*#{1,4}\s+([A-ZÀ-Ỹ][a-zà-ỹ]+(?:\s+[A-ZÀ-Ỹ][a-zà-ỹ]+){3,})\s*$", re.MULTILINE)
+TITLE_CASE_HEADING_RE = re.compile(
+    rf"^[ \t]*#{{1,4}}[ \t]+([{_VI_UPPER}][{_VI_LOWER}]+(?:[ \t]+[{_VI_UPPER}][{_VI_LOWER}]+){{3,}})[ \t]*$",
+    re.MULTILINE,
+)
 NUMBER_UNIT_RE = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:%|(?:triệu|tỷ|nghìn|ngàn|đồng|vnđ|vnd|usd|đ|k|tr|giờ|tiếng|phút|giây|ngày|tuần|tháng|năm|cm|mm|m|km|kg|g|gb|mb|ms|hz|kwh|v|a|h)(?![A-Za-zÀ-ỹ]))",
+    re.IGNORECASE,
+)
+VI_CONCRETE_RE = re.compile(
+    r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
+    r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
+    r"|\b(?:sạp|số nhà|hẻm|kiot|phòng|tầng|lô)\s*(?:số\s*)?\d+\b"
+    r"|\b(?:quận|phường|huyện)\s+\d{1,2}\b"
+    r"|(?-i:\b(?:chợ|quận|phường|đường|huyện)\s+(?!Tết\b)[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*\s+[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*)"
+    r"|\b(?:tháng|ngày)\s+\d{1,2}(?:/\d{1,2})?(?:/(?:19|20)\d{2})?"
+    r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"
+    r"|\b(?:tối qua|hôm qua|sáng nay|trưa nay|chiều nay|tuần trước|tuần rồi|tháng rồi|quý vừa rồi|nửa đêm|rạng sáng)\b)",
     re.IGNORECASE,
 )
 TIME_DATE_RE = re.compile(r"\b(?:\d{1,2}h(?:\d{2})?|\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}:\d{2})\b")
 QUOTE_RE = re.compile(r'["“][^"”\n]{6,120}["”]')
 HOOK_BAD_RE = re.compile(
-    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới))",
+    r"^\s*(?:chào (?:các bạn|cả nhà|mọi người)|xin chào|hôm nay (?:tôi|mình|em) (?:sẽ |muốn )?(?:chia sẻ|giới thiệu|nói về|trải lòng)|bài viết này (?:sẽ |nhằm )|trong (?:kỷ nguyên|thời đại|bối cảnh|thế giới))",
     re.IGNORECASE,
 )
+
+
+def _has_concrete_anchor(text: str) -> bool:
+    return bool(
+        NUMBER_UNIT_RE.search(text)
+        or TIME_DATE_RE.search(text)
+        or QUOTE_RE.search(text)
+        or VI_CONCRETE_RE.search(text)
+    )
+
+
+def _opening_window(text: str, start: int) -> str:
+    """Hai câu đầu kể từ vị trí `start` (tối đa 400 ký tự) — vùng xét mốc cụ thể cho câu mở bài."""
+    pos = start
+    while pos < len(text) and text[pos].isspace():
+        pos += 1
+    end = pos
+    for _ in range(2):
+        m = OPENING_SENT_END_RE.search(text, end)
+        if not m:
+            end = len(text)
+            break
+        end = m.end()
+    return text[pos:min(end, pos + 400)]
+
 
 SUPPORTED_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".docx",
@@ -188,13 +239,9 @@ def _load_json_cached(path: pathlib.Path) -> dict[str, Any]:
     return data
 
 
+@functools.lru_cache(maxsize=512)
 def _compile_cached(pattern: str, flags: int) -> re.Pattern[str]:
-    key = (pattern, flags)
-    rx = _COMPILED_REGEX_CACHE.get(key)
-    if rx is None:
-        rx = re.compile(pattern, flags)
-        _COMPILED_REGEX_CACHE[key] = rx
-    return rx
+    return re.compile(pattern, flags)
 
 
 def load_rules(rules_path: pathlib.Path | None = None) -> dict[str, Any]:
@@ -578,6 +625,7 @@ def _match_regex_rules(
     allowlist: set[str],
     disabled: set[str],
     extra_rules: list[dict[str, Any]],
+    skipped_rules: list[dict[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     genre_cfg = rules_data["genres"][genre]
     plan = _get_rule_plan(rules_data, genre, lang)
@@ -596,11 +644,28 @@ def _match_regex_rules(
             return
         if allowlist and rule.get("severity", "warn") != "error" and rule.get("dimension") != "artifacts":
             ml = matched.lower()
-            if ml in allowlist or any(len(p) >= 3 and p in ml for p in allowlist):
+            if ml in allowlist or any(
+                len(p) >= 3 and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", ml)
+                for p in allowlist
+            ):
                 return
         if admin_exempts and rule["dimension"] in {"lexical", "syntax"}:
             if _is_exempt_span(low, m.start(), m.end(), admin_exempts):
                 return
+        # Câu mở bài đã có mốc cụ thể (số, giờ, địa điểm, lời thoại) trong 2 câu đầu thì không phải mở bài phiếm chỉ rỗng,
+        # trừ khi phần còn lại của 2 câu đầu vẫn xưng ngôi 2 chung chung ("bạn", "mọi người", "ai cũng") kiểu thuyết giáo/vỗ về
+        if rid in G3_ANCHOR_EXEMPT_RULES:
+            win = _opening_window(text, m.start())
+            win_start = m.start() + (len(text[m.start():m.end()]) - len(text[m.start():m.end()].lstrip()))
+            tail = win[max(0, m.end() - win_start):]
+            if _has_concrete_anchor(win) and not GENERIC_SECOND_PERSON_RE.search(tail):
+                return
+        # Con số % tròn nhưng có phép tính đầu-cuối ("từ 5 tiếng còn 1 tiếng") là số đo thật
+        if rid == "G3_EMPTY_ROUND_PCT":
+            ctx = text[max(0, m.start() - 80): m.end() + 80]
+            for fm in ROUND_PCT_FROM_TO_RE.finditer(ctx):
+                if _has_concrete_anchor(fm.group(1)) and _has_concrete_anchor(fm.group(2)):
+                    return
         line, col = line_col_from_offset(text, m.start())
         # Miễn phạt lời thoại trích dẫn trực tiếp trong thân bài storytelling cho LEX_IMAGINE_OPENER
         if rid == "LEX_IMAGINE_OPENER" and line > 2:
@@ -655,9 +720,15 @@ def _match_regex_rules(
             if rlang != "any" and rlang != lang:
                 continue
             flags = FLAGS_U if rule.get("case_sensitive") else FLAGS_IU
+            if persona_mod.has_unbounded_nested_quant(str(rule.get("pattern", ""))):
+                if skipped_rules is not None:
+                    skipped_rules.append({"rule_id": rid, "reason": "nested_unbounded_quantifier"})
+                continue
             try:
                 rx = _compile_cached(rule["pattern"], flags)
             except re.error:
+                if skipped_rules is not None:
+                    skipped_rules.append({"rule_id": rid, "reason": "invalid_regex"})
                 continue
             for m in rx.finditer(text):
                 _record(rule, m)
@@ -693,14 +764,15 @@ def _analyze_cadence(
     findings: list[dict[str, Any]] = []
     lengths = [s["word_count"] for s in sentences]
     mean_len = _fast_mean(lengths)
-    sd_len = _fast_pstdev(lengths)
+    sd_len = _fast_pstdev(lengths, sample=True)
     cv = (sd_len / mean_len) if mean_len > 0 else 0.0
     min_len = min(lengths) if lengths else 0
     max_len = max(lengths) if lengths else 0
     ratio = (max_len / max(1, min_len)) if lengths else 0.0
+    total_sent_words = sum(lengths)
 
-    # 1. Nhịp câu đều tăm tắp (dài đều hoặc đều nhịp toàn bài)
-    if len(lengths) >= 5 and not genre_cfg.get("exempt_short_steps"):
+    # 1. Nhịp câu đều tăm tắp (chỉ bật khi đủ độ dài >= 120 từ hoặc >= 8 câu để tránh phạt oan caption 55-110 từ)
+    if (len(lengths) >= 8 or (len(lengths) >= 5 and total_sent_words >= 120)) and not genre_cfg.get("exempt_short_steps"):
         min_cv = float(voice_profile.get("min_cv_cadence", genre_cfg.get("min_cv_cadence", 0.22)))
         min_sd = float(genre_cfg.get("min_sd_cadence", 3.0))
         if cv < min_cv and sd_len < min_sd:
@@ -1368,7 +1440,12 @@ def analyze_text(
     if genre not in rules["genres"]:
         raise ValueError(f"Thể loại không hợp lệ: {genre!r}. Chọn một trong: {', '.join(rules['genres'])}")
 
+    if len(text) > MAX_TEXT_CHARS:
+        raise ValueError(f"Văn bản vượt giới hạn an toàn {MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi kiểm định.")
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
+    # Có chủ đích: `analysis_text` (đã bóc thẻ màu Zalo) chỉ dùng cho thống kê từ/đoạn/câu/ngôn ngữ;
+    # các luật regex, cadence, redundancy và formatting chạy trên `normalized` để line/col khớp văn bản gốc người dùng.
+    analysis_text = ZALO_COLOR_TAG_RE.sub("", normalized)
     genre_cfg = dict(rules["genres"][genre])
     if genre == "social":
         eff_arch = (target_archetype or "").strip().upper()
@@ -1378,10 +1455,10 @@ def analyze_text(
             p_max_para = int(persona.get("voice_metrics", {}).get("max_para_words") or 0)
             if 45 < p_max_para <= 68:
                 genre_cfg["max_words_per_paragraph"] = max(int(genre_cfg.get("max_words_per_paragraph", 45)), p_max_para)
-    lang = "en" if genre == "english" else detect_language(normalized)
-    words = WORD_RE.findall(normalized)
-    paragraphs = split_paragraphs(normalized)
-    sentences = split_sentences(normalized)
+    lang = "en" if genre == "english" else detect_language(analysis_text)
+    words = WORD_RE.findall(analysis_text)
+    paragraphs = split_paragraphs(analysis_text)
+    sentences = split_sentences(analysis_text)
 
     allowlist = {w.lower() for w in cfg.get("allowlist", [])} | {w.lower() for w in vp.get("allowlist", [])}
     if persona:
@@ -1426,13 +1503,15 @@ def analyze_text(
             "total_findings": 0,
             "dimensions": {d: 0 for d in ("artifacts", "lexical", "syntax", "cadence", "redundancy", "formatting", "human_counterweight")},
             "findings": [],
+            "skipped_rules": [],
             "human_signals": [],
             "metrics": {"total_words": 0, "sentence_count": 0, "paragraph_count": 0},
             "platform_hint": _infer_platform([], rules),
         }
 
     findings: list[dict[str, Any]] = []
-    findings.extend(_match_regex_rules(normalized, rules, genre, lang, allowlist, disabled, extra_rules))
+    skipped_rules: list[dict[str, str]] = []
+    findings.extend(_match_regex_rules(normalized, rules, genre, lang, allowlist, disabled, extra_rules, skipped_rules))
 
     dialect_stats: dict[str, Any] = {"dialect": eff_dialect, "clash_count": 0, "caricature_flags": 0}
     if eff_dialect and lang == "vi":
@@ -1569,6 +1648,7 @@ def analyze_text(
         "dimensions": dimensions,
         "score_breakdown": score_breakdown,
         "findings": findings,
+        "skipped_rules": skipped_rules,
         "human_signals": human_signals,
         "metrics": metrics,
         "platform_hint": _infer_platform(findings, rules),
@@ -1580,10 +1660,14 @@ def check_persona_alignment(
     persona_profile: dict[str, Any],
     *,
     genre: str = "social",
+    include_custom_tells: bool = True,
+    precomputed_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Blind Voice Check: đối chiếu văn bản với hồ sơ Living Persona trên 5 tiêu chí bản sắc."""
     persona = persona_mod.normalize_persona(persona_profile)
-    rep = analyze_text(text, genre=genre, persona_profile=persona)
+    rep = precomputed_report or analyze_text(
+        text, genre=genre, persona_profile=persona, include_custom_tells=include_custom_tells
+    )
     low = unicodedata.normalize("NFC", text).lower()
 
     never_hits = [f for f in rep["findings"] if f["rule_id"].startswith("PERSONA_NEVER_SAY_")]
@@ -1600,7 +1684,7 @@ def check_persona_alignment(
     emoji_ok = emoji_cnt <= persona["emoji_budget"]
 
     # Kiểm có gắn chi tiết cụ thể / Story & Proof Bank
-    has_concrete = bool(NUMBER_UNIT_RE.search(text) or TIME_DATE_RE.search(text) or QUOTE_RE.search(text))
+    has_concrete = _has_concrete_anchor(text)
     proof_matches: list[str] = []
     for sp in persona.get("story_proof_bank", []):
         tokens = [w.lower() for w in WORD_RE.findall(sp.get("fact", "")) if len(w) >= 4 and w.lower() not in _NARRATIVE_STOPWORDS]
@@ -1658,8 +1742,14 @@ def run_publish_gate(
     dialect: str | None = None,
     include_custom_tells: bool = True,
     target_archetype: str | None = None,
+    corpus_label: str | None = None,
+    humanness_model: str | bool | None = None,
 ) -> dict[str, Any]:
-    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype."""
+    """Chạy 5 Cổng Xuất Bản + kiểm tra 3 Vùng Đỏ + tùy chọn Living Persona, Phương ngữ 3 miền & Archetype.
+
+    Khi truyền `corpus_label` và/hoặc `humanness_model` (True = mô hình mặc định, hoặc đường dẫn tệp),
+    thêm Cổng 6 "Văn phong người thật" (độ khớp corpus, rủi ro chép nguyên văn, p_human).
+    """
     rules = rules_data or load_rules()
     normalized = unicodedata.normalize("NFC", text).replace("\r\n", "\n").replace("\r", "\n")
     fail_threshold = 25 if genre in {"social", "micro_social", "sales", "script", "visual_text"} else 35
@@ -1704,12 +1794,16 @@ def run_publish_gate(
             ],
             "report": report,
         }
+        if corpus_label or humanness_model:
+            empty_out["gates"].append(
+                {"gate": 6, "name": "Văn phong người thật", "passed": False, "detail": "Không có nội dung để đối chiếu văn phong."}
+            )
         return empty_out
 
-    # Cổng 1: Nguyên liệu thật (hỗ trợ micro_social / AR-12 status nền màu FB 4-45 từ không bắt ép nhồi số liệu)
+    # Cổng 1: Nguyên liệu thật (hỗ trợ cả chữ số lẫn số từ & mốc đời thật tiếng Việt)
     h1_hits = [f for f in findings if f["rule_id"] == "H1_PLACEHOLDER"]
     total_w = report["metrics"].get("total_words", 0)
-    has_concrete = bool(NUMBER_UNIT_RE.search(normalized) or TIME_DATE_RE.search(normalized) or QUOTE_RE.search(normalized))
+    has_concrete = _has_concrete_anchor(normalized)
     short_visual_ok = (genre == "visual_text" and 4 <= total_w <= 60)
     micro_social_ok = (
         (genre == "micro_social" and 4 <= total_w <= 45)
@@ -1725,10 +1819,18 @@ def run_publish_gate(
     # Cổng 2: Bộ lọc slop 7 chiều
     slop_hard = [f for f in findings if f["severity"] == "error"]
     warn_count = sum(1 for f in findings if f["severity"] == "warn")
-    too_many_warns = (genre in {"social", "micro_social", "sales", "script"} and warn_count >= 5)
+    many_warns = genre in {"social", "micro_social", "sales", "script"} and warn_count >= 5
+    # Chế độ corpus (docs/decisions/2026-12-15-gate2-corpus-mode.md): "≥ 5 cảnh báo" làm trượt 45,1% bài người thật
+    # (AI 18,6%) nên không còn là tiêu chí trượt; vẫn giữ lỗi cứng & trần SlopScore, Cổng 6 đo văn phong.
+    too_many_warns = many_warns and not corpus_label
     gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns)
     gate2_reason = (
         f"SlopScore {report['slop_score']}/100 (≤ {fail_threshold}), 0 lỗi cứng."
+        + (
+            f" Chế độ corpus: {warn_count} cảnh báo chỉ để tham khảo, không làm trượt (văn phong do Cổng 6 đo)."
+            if many_warns and corpus_label
+            else ""
+        )
         if gate2_ok
         else (
             f"Còn dồn {warn_count} cảnh báo cần gọt (SlopScore {report['slop_score']}/100, {len(slop_hard)} lỗi cứng)."
@@ -1745,7 +1847,11 @@ def run_publish_gate(
     opening_max_line = max(2, first_para_end_line)
     hook_hits = [
         f for f in findings
-        if f["rule_id"] in {"GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL"}
+        if f["rule_id"] in {
+            "GATE_WEAK_HOOK_3S", "SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK",
+            "LEX_IMAGINE_OPENER", "FMT_HEADING_ALLCAPS_SOCIAL",
+            "G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER",
+        }
         and f.get("line", 99) <= opening_max_line
     ]
     vis_head_hits = [f for f in findings if f["rule_id"] in {"VIS_HEADLINE_TOO_LONG", "VIS_ALL_CAPS_SCREAM"}]
@@ -1790,10 +1896,34 @@ def run_publish_gate(
         else "; ".join(f"{t['code']}: {t['label']}" for t in tech_issues[:4])
     )
 
-    # Cổng 5: Phán quyết
+    persona_align = (
+        check_persona_alignment(
+            normalized,
+            persona_profile,
+            genre=genre,
+            include_custom_tells=include_custom_tells,
+            precomputed_report=report,
+        )
+        if persona_profile
+        else None
+    )
+    persona_hard_fail = bool(
+        persona_align
+        and (
+            persona_align["checks"].get("never_say_violations")
+            or persona_align["checks"].get("dialect_issues")
+        )
+    )
+
+    # Cổng 5: Phán quyết (bắt buộc không vi phạm never_say / lệch phương ngữ của Persona nếu đã nạp)
     passed_count = sum([gate1_ok, gate2_ok, gate3_ok, gate4_ok])
-    gate5_ok = passed_count == 4
-    verdict = "XUẤT BẢN (PASS 5/5)" if gate5_ok else f"SỬA TIẾP (ĐẠT {passed_count}/4 CỔNG TRƯỚC PHÁN QUYẾT)"
+    gate5_ok = (passed_count == 4) and (not persona_hard_fail)
+    if gate5_ok:
+        verdict = "XUẤT BẢN (PASS 5/5)"
+    elif passed_count == 4 and persona_hard_fail:
+        verdict = "SỬA TIẾP (TRƯỢT BẢN SẮC PERSONA: NEVER_SAY / PHƯƠNG NGỮ)"
+    else:
+        verdict = f"SỬA TIẾP (ĐẠT {passed_count}/4 CỔNG TRƯỚC PHÁN QUYẾT)"
 
     out: dict[str, Any] = {
         "label": label,
@@ -1816,9 +1946,57 @@ def run_publish_gate(
     }
     if target_archetype:
         out["archetype_match"] = match_archetype(normalized, target_id=target_archetype)
-    if persona_profile:
-        out["persona_alignment"] = check_persona_alignment(normalized, persona_profile, genre=genre)
+    if persona_align is not None:
+        out["persona_alignment"] = persona_align
+    if corpus_label or humanness_model:
+        gate6, style = _corpus_style_gate(normalized, corpus_label, humanness_model)
+        out["gates"].append(gate6)
+        out["corpus_style"] = style
+        if gate5_ok:
+            out["gates"][4]["detail"] = "ĐẠT 5 CỔNG NỀN — phán quyết cuối theo Cổng 6"
+        if not gate6["passed"]:
+            out["passed"] = False
+            if gate5_ok:
+                out["verdict"] = "SỬA TIẾP (TRƯỢT CỔNG 6: VĂN PHONG NGƯỜI THẬT)"
+        elif gate5_ok:
+            out["verdict"] = "XUẤT BẢN (PASS 6/6)"
     return out
+
+
+# Chỗ giữ chỗ do người/AI để lại ("[cần bổ sung: …]", "[...]", "[Tên…]"): cấm xuất bản ở chế độ Cổng 6
+PLACEHOLDER_SLOT_RE = re.compile(
+    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\](?!\()"
+    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\](?!\()",
+    re.IGNORECASE,
+)
+
+
+def _corpus_style_gate(
+    text: str, corpus_label: str | None, humanness_model: str | bool | None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Cổng 6: độ khớp corpus ≥ ngưỡng, không chép nguyên văn quá ngưỡng, p_human ≥ ngưỡng mô hình."""
+    import unslop_corpus as corpus_mod  # noqa: PLC0415 — nạp muộn tránh vòng import
+
+    style: dict[str, Any] = {}
+    parts: list[str] = []
+    slots = [m.group(0)[:60] for m in PLACEHOLDER_SLOT_RE.finditer(text)]
+    ok = not slots
+    if slots:
+        style["placeholders"] = slots
+        parts.append(f"còn {len(slots)} chỗ giữ chỗ chưa điền (VD: {slots[0]}) — điền dữ kiện thật hoặc bỏ câu")
+    if corpus_label:
+        fit = corpus_mod.corpus_fit(text, corpus_label)
+        risk = corpus_mod.copy_risk(text, corpus_label)
+        style.update({"corpus_label": fit["label"], "fit": fit, "copy_risk": risk})
+        ok = ok and fit["passed"] and not risk["flagged"]
+        parts.append(f"Khớp corpus '{fit['label']}' {fit['fit_score']}/100 (≥ {fit['threshold']})")
+        parts.append(f"trùng nguyên văn {risk['share']:.0%}" + (" — QUÁ NGƯỠNG" if risk["flagged"] else ""))
+    if humanness_model:
+        hm = corpus_mod.score_humanness(text, model_path=None if humanness_model is True else str(humanness_model))
+        style["humanness"] = hm
+        ok = ok and hm["passed"]
+        parts.append(f"p_human {hm['p_human']:.2f} (≥ {hm['threshold']:.2f})")
+    return {"gate": 6, "name": "Văn phong người thật", "passed": ok, "detail": " · ".join(parts)}, style
 
 
 def export_content_bundle(
@@ -1830,8 +2008,9 @@ def export_content_bundle(
     persona_profile: dict[str, Any] | None = None,
     visual_style: str | None = None,
     target_archetype: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
-    """Đóng gói ContentBundle v1 từ văn bản gốc kèm kiểm định 5 cổng & kiểm định headline visual_text."""
+    """Đóng gói ContentBundle v1.1 từ văn bản gốc kèm kiểm định 5 cổng & kiểm định headline visual_text."""
     eff_dialect = dialect or (persona_profile.get("dialect") if persona_profile else None) or "neutral"
     gate_res = run_publish_gate(
         text,
@@ -1840,11 +2019,18 @@ def export_content_bundle(
         dialect=eff_dialect,
         persona_profile=persona_profile,
         target_archetype=target_archetype,
+        include_custom_tells=include_custom_tells,
     )
     return research_mod.build_content_bundle(
         text,
         gate_result=gate_res,
-        visual_gate_fn=lambda vis_txt: run_publish_gate(vis_txt, label="bundle-visual", genre="visual_text", dialect=eff_dialect),
+        visual_gate_fn=lambda vis_txt: run_publish_gate(
+            vis_txt,
+            label="bundle-visual",
+            genre="visual_text",
+            dialect=eff_dialect,
+            include_custom_tells=include_custom_tells,
+        ),
         topic=topic,
         dialect=eff_dialect,
         persona=persona_profile,
@@ -2080,9 +2266,10 @@ def format_report_markdown(report: dict[str, Any]) -> str:
 
 
 def format_gate_markdown(res: dict[str, Any]) -> str:
-    status = "PASS 5/5" if res["passed"] else "FAIL"
+    n_gates = len(res["gates"])
+    status = f"PASS {n_gates}/{n_gates}" if res["passed"] else "FAIL"
     lines = [
-        f"## 5 Cổng Xuất Bản `unslop-text` — `{res['label']}` ({status})",
+        f"## {n_gates} Cổng Xuất Bản `unslop-text` — `{res['label']}` ({status})",
         "",
         f"- **Thể loại:** `{res['genre']}` · **SlopScore:** `{res['slop_score']}/100` · **HumanityScore:** `{res['humanity_score']}/100`",
     ]
@@ -2314,6 +2501,7 @@ def learn_from_corpus(
     archetype_id: str | None = None,
     max_sample_slop: int = 45,
     genre: str = "social",
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """
     Chưng cất ẩn danh 100% DNA văn phong, spacing, nhịp câu, phân tầng TOP vs BOTTOM
@@ -2324,6 +2512,7 @@ def learn_from_corpus(
     total_redactions = 0
     skipped_short = 0
     skipped_slop = 0
+    skipped_long = 0
     analyzed: list[dict[str, Any]] = []
     clean_texts: list[str] = []
 
@@ -2333,11 +2522,14 @@ def learn_from_corpus(
             continue
         sanitized, red = sanitize_for_learning(norm["text"])
         total_redactions += red
+        if len(sanitized) > MAX_TEXT_CHARS:
+            skipped_long += 1
+            continue
         words = WORD_RE.findall(sanitized)
         if len(words) < 12:
             skipped_short += 1
             continue
-        rep = analyze_text(sanitized, label="sample", genre=genre, rules_data=rules)
+        rep = analyze_text(sanitized, label="sample", genre=genre, rules_data=rules, include_custom_tells=include_custom_tells)
         if rep["slop_score"] > max_sample_slop:
             skipped_slop += 1
             continue
@@ -2370,7 +2562,7 @@ def learn_from_corpus(
 
     if not analyzed:
         raise ValueError(
-            f"Không đủ bài mẫu hợp lệ để học (đầu vào={total_input}, quá ngắn={skipped_short}, bị lọc do slop>{max_sample_slop}={skipped_slop})."
+            f"Không đủ bài mẫu hợp lệ để học (đầu vào={total_input}, quá ngắn={skipped_short}, quá dài>{MAX_TEXT_CHARS:,} ký tự={skipped_long}, bị lọc do slop>{max_sample_slop}={skipped_slop})."
         )
 
     def _summarize(group: list[dict[str, Any]]) -> dict[str, Any]:
@@ -2502,6 +2694,7 @@ def learn_from_corpus(
             "kept_clean": len(analyzed),
             "skipped_short": skipped_short,
             "skipped_high_slop": skipped_slop,
+            "skipped_long": skipped_long,
             "max_sample_slop": max_sample_slop,
         },
         "overall_metrics": overall,
@@ -2612,10 +2805,11 @@ def compare_before_after(
     voice_profile: dict[str, Any] | None = None,
     persona_profile: dict[str, Any] | None = None,
     dialect: str | None = None,
+    include_custom_tells: bool = True,
 ) -> dict[str, Any]:
     """Đối chiếu Trước → Sau: đo delta SlopScore 7 chiều + bảo toàn số liệu, số lần xuất hiện và ghép cặp chủ thể cục bộ."""
-    rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect)
-    rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect)
+    rep_before = analyze_text(before_text, label="before", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect, include_custom_tells=include_custom_tells)
+    rep_after = analyze_text(after_text, label="after", genre=genre, voice_profile=voice_profile, persona_profile=persona_profile, dialect=dialect, include_custom_tells=include_custom_tells)
 
     occ_before = _extract_fact_occurrences(before_text)
     occ_after = _extract_fact_occurrences(after_text)

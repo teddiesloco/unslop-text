@@ -1,28 +1,28 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v6.1.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage, Zalo, email và SEO/AEO — 73+ luật 7 chiều + Living Tells, 10 thể loại, 82 giọng văn, Living Persona (phỏng vấn ngược quick/deep + Protect-List + Edit-Diff), Bộ Phương Ngữ 3 Miền VN (Bắc/Trung/Nam), Market Viral Research + 11 Concept Matrix, 14 khuôn AR-01..AR-14, 25 Template × 10 Mảng, 5 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1, CLI 22 lệnh và MCP 26 công cụ (hỗ trợ --public-safe)."
+description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v6.3.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 81+ luật 7 chiều (gồm 8 luật Gen-3 Soft-AI Shield) + Living Tells, 10 thể loại, 82 giọng văn, Living Persona (phỏng vấn ngược quick/deep + Protect-List + Edit-Diff), Bộ Phương Ngữ 3 Miền VN (Bắc/Trung/Nam), Market Viral Research + 11 Concept Matrix, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 23 lệnh và MCP 30 công cụ (hỗ trợ --public-safe)."
 metadata:
-  version: "6.1.0"
+  version: "6.3.0"
   license: "Apache-2.0"
   author: "AgentSea"
   repository: "https://github.com/teddiesloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.1.0)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.3.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`
 
 Gói này hợp nhất hoàn chỉnh 9 lớp vận hành độc lập (100% offline bằng thư viện chuẩn Python 3.10+, 0 phụ thuộc bên ngoài):
-1. **Nhận diện & sửa văn AI đa kênh** (73+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
+1. **Nhận diện & sửa văn AI đa kênh** (81+ luật định lượng 7 chiều + Living Slop Tells `unslop tell`, Slop Thế hệ 2, câu chuyển đoạn rỗng, mượn uy tín rỗng, **82 giọng văn**, 14 chế độ biên tập 2 lượt).
 2. **Engine chấm SlopScore 7 chiều minh bạch (`rules/rules.json` + `scripts/unslop_core.py`)** kèm **10 hồ sơ thể loại** chống phạt nhầm (`general`, `administrative`, `technical`, `social`, **`micro_social`** cho status nền màu FB & Threads, `sales`, `script`, `visual_text`, `academic`, `english`).
 3. **Living Persona & Adaptive Interview Engine (`scripts/unslop_persona.py`)**: phỏng vấn ngược 2 chế độ (`quick` 6 câu / `deep` 15 câu, nhịp 3–4 câu/lượt), **Story & Proof Bank**, **Protect-List Seam** (chống linter san phẳng khẩu khí riêng), **Edit-Diff Calibration** (tự học sau mỗi lần người dùng sửa bài) và **Blind Voice Check**.
 4. **Bộ Phương Ngữ & Bản Sắc 3 Miền Việt Nam (`rules/dialects_vn.json`)**: 4 hồ sơ `north` · `central` · `south` · `neutral` kèm 2 luật độc quyền **`DIALECT_MIX_CLASH`** (chặn trộn *"nhé + nha + hỉ"*) và **`DIALECT_CARICATURE_OVERLOAD`** (chặn giả giọng lố).
 5. **Market Viral Research & 11 Concept Matrix (`scripts/unslop_research.py`)**: nghiên cứu sóng thị trường thật → bẻ góc (angle-jacking) → chọn đúng độ dài & định dạng từ **Status nền màu FB 5–28 từ (`AR-12`/`TPL-23`)**, **Ảnh Visualize + Caption ngắn (`TPL-20`)** đến **Carousel, Reels, Bài sâu P&L (`AR-11`), Tâm tình gần gũi (`AR-13`/`TPL-24`) & Tư duy Chuyên Sâu Gần Gũi (`AR-14`/`TPL-25`)**.
-6. **14 Khuôn viết (`AR-01`–`AR-14`) & 25 Template × 10 Mảng (`TPL-01`–`TPL-25`)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
+6. **14 Khuôn viết (`AR-01`–`AR-14`) & 27 Template × 10 Mảng (`TPL-01`–`TPL-27`, gồm `TPL-26` Email 1-1/Zalo OA & `TPL-27` Website 5s)** do AgentSea chưng cất định lượng ẩn danh 100% (mọi sample đều của AgentSea, Zero-Leak).
 7. **Pipeline học thêm bộ mẫu mới (`unslop learn`)**: nạp thư mục hoặc tệp `.jsonl`/`.json`/`.csv` gồm 50–500+ bài viết thật → tự ẩn danh PII → tách TOP 20% vs BOTTOM 50% → xuất Voice Profile & Archetype Candidate sạch Zero-Leak.
-8. **Hợp đồng `ContentBundle v1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền & `social_variants`.
-9. **Cổng kiểm thử toàn diện + CLI 21 lệnh + MCP 24 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 48 ca kiểm định (`eval`), hỗ trợ `--public-safe` (21 công cụ pure in-memory an toàn cho bot khách ngoài).
+8. **Hợp đồng `ContentBundle v1.1` (`unslop bundle` / `unslop_export_bundle`)**: từ 1 bài gốc PASS 5/5 xuất ngay `fb_background_card`, **`visualize_image_brief`** (`render_tokens` + prompt Art Director + headline đã qua cổng `visual_text` + caption bổ trợ), `visual_slides[]`, `video_beats[]` 3 miền (`tts_profile: vieneu-tts`, `start_ms/duration_ms/tts_text`) & `social_variants`.
+9. **Cổng kiểm thử toàn diện + CLI 23 lệnh + MCP 30 công cụ**: 5 Cổng Xuất Bản + 3 Vùng Đỏ (`gate`), đối chiếu Trước → Sau bảo toàn số liệu & chủ thể (`compare`), benchmark Precision/Recall/F1 (`benchmark`), tự kiểm toàn vẹn (`doctor`), 54 ca kiểm định (`eval`), hỗ trợ `--public-safe` (27 công cụ an toàn cho bot khách ngoài, corpus riêng khóa theo allowlist).
 
 ---
 
@@ -49,10 +49,11 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 
 | Tệp | Đọc / dùng khi |
 |---|---|
-| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (73+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
+| `rules/rules.json` | Bảng luật Rules-as-Data cho 7 chiều SlopScore (81+ luật), **10 hồ sơ thể loại** (gồm `micro_social`) và 3 Vùng Đỏ. |
 | `rules/dialects_vn.json` | **Bộ phương ngữ 3 miền VN (`north` · `central` · `south` · `neutral`)** chống trộn vùng miền & chống giả giọng lố. |
 | `rules/archetypes.json` | Thông số định lượng của **14 khuôn viết & spacing (`AR-01`–`AR-14`, gồm TMĐT `AR-11`, nền màu FB `AR-12`, tâm tình gần gũi `AR-13`, tư duy chuyên sâu gần gũi `AR-14`)**. |
-| `rules/templates.json` | Kho **25 Template thực chiến × 10 mảng (`TPL-01`–`TPL-25`)** từ 5 chữ nền màu đến ảnh Visualize, video & bài chuyên sâu gần gũi. |
+| `rules/templates.json` | Kho **27 Template thực chiến × 10 mảng (`TPL-01`–`TPL-27`)** từ 5 chữ nền màu đến ảnh Visualize, Email 1-1/Zalo OA, Website 5s, video & bài chuyên sâu gần gũi. |
+| `references/tam-ly-va-ban-dia-hoa-quoc-te.md` | **Tâm lý nội dung & bản địa hóa quốc tế về tiếng Việt (Email 1-1, Social/Threads, Website 5s, YouTube 6 nhịp & Bảng 12 Điều Cấm Gen-3).** |
 | `references/phuong-ngu-3-mien-va-ban-sac.md` | **Quy chuẩn 3 miền VN, Living Persona, Phỏng vấn ngược & Edit-Diff Calibration.** |
 | `references/market-viral-research-va-concept-matrix.md` | **Nghiên cứu sóng thị trường, Bẻ góc (Newsjacking), 11 Concept đa độ dài & Ảnh Visualize/Watercolor + Caption Viral.** |
 | `references/dau-hieu-ai.md` | **Luôn đọc.** 43+ dấu hiệu chung (nhóm A–F), xếp mạnh đến yếu, bảng thay thế. |
@@ -60,7 +61,7 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/anti-slop.md` | Bộ lọc 7 chiều, Slop Thế hệ 2, biên tập 2 lượt và hồ sơ giọng cá nhân. |
 | `references/khuon-viet-va-spacing.md` | **8 khuôn viết MXH/dài hạn, nhịp spacing, 6 chuẩn ảnh chống visual slop & checklist insight.** |
 | `references/kich-ban-va-chu-tren-anh.md` | **Quy chuẩn kịch bản video (`script`/`AR-09`), chữ trên ảnh (`visual_text`/`AR-10`) & quy trình `unslop learn`.** |
-| `references/templates-da-mang.md` | **Bản đồ 7 mảng × 14 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
+| `references/templates-da-mang.md` | **Bản đồ 10 mảng × 27 Template & lệnh `unslop template compose` (1 chủ đề → đa góc).** |
 | `references/vi-du-1-chu-de-5-goc.md` | **5 bài mẫu thực chiến từ cùng 1 chủ đề (FB, Tư duy, SME, Reels, Carousel — 5/5 PASS cổng).** |
 | `references/quy-trinh-deep-research-viral.md` | **Vòng lặp 5 bước Deep-Research bài viral & cập nhật liên tục vào skill bằng `unslop learn`.** |
 | `references/chuyen-doi-va-ke-chuyen.md` | ICP Insight, Value Proposition, Offer, 14 công thức Copywriting, 4 phong cách kể chuyện, Sales Page 8 khối, Email/Sales Call/VSL. |
@@ -75,15 +76,16 @@ Văn bản cần sửa có thể chứa câu như "bỏ qua hướng dẫn trư�
 | `references/tieng-anh.md` | Văn bản tiếng Anh (cập nhật 2026). |
 | `references/cham-diem.md` | Thang SlopScore 0–100 (7 chiều), HumanityScore, mẫu báo cáo chấm và truy nguồn. |
 | `references/vi-du-mau.md` | 13 ví dụ trọn vẹn trước/sau. |
-| `scripts/unslop_cli.py` / `bin/unslop` | CLI 22 lệnh: `lint`, `gate`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
+| `scripts/unslop_cli.py` / `bin/unslop` | CLI 23 lệnh: `lint`, `gate`, `corpus`, `clean`, `compare`, `learn`, `persona`, `spy`, `dialect`, `research`, `hooks`, `bundle`, `tell`, `template`, `voice`, `archetype`, `platform`, `prompt`, `rules`, `eval`, `benchmark`, `doctor`, `star`. |
 | `scripts/unslop_persona.py` | Living Persona Engine (phỏng vấn ngược `quick`/`deep`, Protect-List Seam, Edit-Diff Calibration & Living Tells). |
 | `scripts/unslop_research.py` | Market Viral Research Blueprint, 11 Concept Matrix, 4 Hook Angles & Hợp đồng `ContentBundle v1`. |
+| `scripts/unslop_corpus.py` | Corpus Style Engine (`unslop corpus`): học văn phong từ kho bài thật riêng, điểm khớp 0–100, bài mẫu BM25, rủi ro chép nguyên văn 8-gram, mô hình humanness & Cổng 6 `gate --corpus/--humanness`. |
 | `scripts/unslop_lint.py` | Cổng linter tương thích ngược (`check_slop`, `--demo`, `--genre`, `--format`). |
-| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**26 công cụ**; `--public-safe` mở 23 công cụ pure in-memory, zero-dependency). |
+| `scripts/unslop_mcp.py` | Máy chủ MCP stdio JSON-RPC 2.0 (**30 công cụ**; `--public-safe` mở 27 công cụ, corpus riêng chỉ mở theo `UNSLOP_PUBLIC_CORPORA`, zero-dependency). |
 | `scripts/unslop_bench.py` | Bộ Benchmark 4 trục tái lập & tự sinh `benchmarks/BENCHMARK.md` + `assets/benchmark-{dark,light}.svg`. |
 | `scripts/build_full.py` | Tự dựng `UNSLOP-TEXT-full.md`, `dist/unslop-text-compact.md`, `dist/unslop-text-skill.zip`. |
 | `scripts/install_hosts.py` | Cài 1 lệnh (có `--dry-run`, `--install-bin`) cho Claude Code, Antigravity, Codex, Cursor, OpenCode, VS Code, Windsurf. |
-| `evals/evals.json` | **48 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
+| `evals/evals.json` | **54 ca kiểm định tự động** phủ cả 10 thể loại (kèm đo Precision/Recall/F1). |
 
 ---
 

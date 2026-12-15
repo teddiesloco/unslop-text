@@ -160,11 +160,15 @@ class TestCLIAndClean(unittest.TestCase):
 
             r_tlist = run_py(CLI, ["template", "list", "--json"])
             self.assertEqual(r_tlist.returncode, 0)
-            self.assertEqual(json.loads(r_tlist.stdout)["count"], 25)
+            self.assertEqual(json.loads(r_tlist.stdout)["count"], 27)
 
             r_tcmp = run_py(CLI, ["template", "compose", "--topic", "Kiểm sổ quỹ 18 phút", "--facts", "12 người;4 tiếng xuống 18 phút", "--json"])
             self.assertEqual(r_tcmp.returncode, 0)
             self.assertEqual(json.loads(r_tcmp.stdout)["angle_count"], 5)
+
+            r_bm = run_py(CLI, ["benchmark"])
+            self.assertEqual(r_bm.returncode, 0, msg=r_bm.stderr)
+            self.assertIn("KET LUAN BENCHMARK: PASS", r_bm.stdout)
 
 
 if __name__ == "__main__":
