@@ -759,6 +759,39 @@
       "expect": [
         "Địa điểm thật (chợ Kim Biên, sạp số 12) là mốc cụ thể nên không phạt mở bài"
       ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-voi-thang-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui chạy 3 đơn với thằng bạn, về tới nhà là 11 giờ đêm.",
+      "expect": [
+        "'thằng bạn' là danh từ, không phải xưng ngôi 2 chung chung"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-ban-hang-cho-ben-thanh",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi với bạn hàng ở chợ Bến Thành tới 9 giờ tối.",
+      "expect": [
+        "'bạn hàng' là danh từ và có địa danh, giờ cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-khong-biet-tu-bao-gio-thang-3-2026",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
+      "expect": [
+        "Mốc 'tháng 3/2026' là thời điểm cụ thể nên không phạt mở bài"
+      ]
     }
   ]
 }

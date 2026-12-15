@@ -527,6 +527,25 @@ class TestV6Features(unittest.TestCase):
         # "chợ" + chữ thường không phải địa danh
         self.assertFalse(core._has_concrete_anchor("ra chợ nào cũng thấy đông"))
         self.assertTrue(core._has_concrete_anchor("quầy ở đường Nguyễn Huệ, tầng 2"))
+        # Địa danh cần ≥2 âm tiết viết hoa liền nhau; "chợ Tết" và tiêu đề Title Case không phải mốc
+        self.assertTrue(core._has_concrete_anchor("ngồi ở chợ Bến Thành"))
+        self.assertTrue(core._has_concrete_anchor("quầy ở chợ Kim Biên"))
+        self.assertFalse(core._has_concrete_anchor("sắp tới chợ Tết rồi"))
+        self.assertFalse(core._has_concrete_anchor("Ra Đường Thấy Đông"))
+        # Ngày tháng dạng "tháng 3/2026" là mốc thời gian
+        self.assertTrue(core._has_concrete_anchor("bảng sang nhượng dán từ tháng 3/2026"))
+
+        # "bạn" danh từ (thằng bạn, bạn hàng) không phải ngôi 2 chung chung; "bạn" ngôi 2 thì vẫn bị bắt
+        for s in (
+            "Có những ngày tui chạy 3 đơn với thằng bạn, về tới nhà là 11 giờ đêm.",
+            "Có những ngày tui ngồi với bạn hàng ở chợ Bến Thành tới 9 giờ tối.",
+            "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
+        ):
+            r = core.run_publish_gate(s, genre="social")
+            self.assertEqual([f["rule_id"] for f in r["report"]["findings"] if f["rule_id"].startswith("G3_")], [], msg=s)
+            self.assertTrue(r["gates"][2]["passed"], msg=s)
+        self.assertIsNotNone(core.GENERIC_SECOND_PERSON_RE.search("hôm nay bạn mệt chưa"))
+        self.assertIsNone(core.GENERIC_SECOND_PERSON_RE.search("đi với thằng bạn và bạn bè"))
 
     def test_15_global_vn_psychology_guide_and_tpl26_tpl27(self) -> None:
         guide = ROOT / "references" / "tam-ly-va-ban-dia-hoa-quoc-te.md"

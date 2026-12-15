@@ -8158,7 +8158,11 @@ DEC_PROTECT_RE = re.compile(r"(\d)\.(\d)")
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
 SENT_LEAD_STRIP_RE = re.compile(r"^[\s\-–—•*>\d.)]+")
 PROSE_COLON_RE = re.compile(r"^[^\n:#]{12,140}:[ \t]+[^\n]{8,}$", re.MULTILINE)
-GENERIC_SECOND_PERSON_RE = re.compile(r"\b(?:bạn|mọi người|ai cũng)\b", re.IGNORECASE)
+# "bạn" là ngôi 2 chung chung, trừ khi là danh từ ("thằng bạn", "bạn hàng", "bạn bè", "bạn tôi"…)
+GENERIC_SECOND_PERSON_RE = re.compile(
+    r"(?<!thằng )(?<!con )(?<!đứa )(?<!mấy )\bbạn\b(?!\s+(?:bè|hàng|thân|học|cũ|đời|gái|trai|tui|tôi|mình|của))|\bmọi người\b|\bai cũng\b",
+    re.IGNORECASE,
+)
 OPENING_SENT_END_RE = re.compile(r"[.!?…]+(?=\s|$)|\n")
 G3_ANCHOR_EXEMPT_RULES = frozenset({"G3_FAKE_NOSTALGIA_OPENER", "G3_PHANTOM_CROWD_OPENER"})
 ROUND_PCT_FROM_TO_RE = re.compile(r"\btừ\s+([^.\n]{1,40}?)\s+(?:xuống|còn)\s+([^.\n]{1,30})", re.IGNORECASE)
@@ -8280,7 +8284,8 @@ VI_CONCRETE_RE = re.compile(
     r"(?:\b(?:\d+|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|chục|trăm|nghìn|ngàn|triệu|tỷ|nửa|đôi)\s+"
     r"(?:năm|tháng|tuần|ngày|giờ|tiếng|phút|lần|ca|đơn|đơn hàng|khách|người|nhân sự|nhân viên|phần mềm|công cụ|bước|dòng|chiếc|sàn|kênh|quy định|sự cố|cuộc gọi|cây số|tờ|thẻ|bài|shop|quán|xưởng|triệu|tỷ|ngàn|nghìn|phần trăm)\b"
     r"|\b(?:sạp|số nhà|hẻm|kiot|phòng|tầng|lô)\s*(?:số\s*)?\d+\b"
-    r"|\b(?:chợ|quận|phường|đường|huyện)\s+(?-i:[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ])\w*"
+    r"|(?-i:\b(?:chợ|quận|phường|đường|huyện)\s+(?!Tết\b)[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*\s+[A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĨŨƠƯ]\w*)"
+    r"|\b(?:tháng|ngày)\s+\d{1,2}(?:/\d{1,2})?(?:/(?:19|20)\d{2})?"
     r"|\b(?:năm|tháng|quý)\s+20\d{2}\b"
     r"|\b(?:tối qua|hôm qua|sáng nay|trưa nay|chiều nay|tuần trước|tuần rồi|tháng rồi|quý vừa rồi|nửa đêm|rạng sáng)\b)",
     re.IGNORECASE,
@@ -14619,6 +14624,39 @@ def build_content_bundle(
       "input": "Mấy tháng nay anh em hay hỏi tui chỗ mua giấy in nhiệt, đây nè: chợ Kim Biên, sạp số 12.",
       "expect": [
         "Địa điểm thật (chợ Kim Biên, sạp số 12) là mốc cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-voi-thang-ban",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui chạy 3 đơn với thằng bạn, về tới nhà là 11 giờ đêm.",
+      "expect": [
+        "'thằng bạn' là danh từ, không phải xưng ngôi 2 chung chung"
+      ]
+    },
+    {
+      "id": "gen3-sach-co-nhung-ngay-ban-hang-cho-ben-thanh",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Có những ngày tui ngồi với bạn hàng ở chợ Bến Thành tới 9 giờ tối.",
+      "expect": [
+        "'bạn hàng' là danh từ và có địa danh, giờ cụ thể nên không phạt mở bài"
+      ]
+    },
+    {
+      "id": "gen3-sach-khong-biet-tu-bao-gio-thang-3-2026",
+      "mode": "Sửa",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["G3_FAKE_NOSTALGIA_OPENER", "GATE_WEAK_HOOK_3S"],
+      "input": "Không biết từ bao giờ quán phở đầu hẻm đóng cửa, chỉ còn tấm bảng sang nhượng dán từ tháng 3/2026.",
+      "expect": [
+        "Mốc 'tháng 3/2026' là thời điểm cụ thể nên không phạt mở bài"
       ]
     }
   ]
