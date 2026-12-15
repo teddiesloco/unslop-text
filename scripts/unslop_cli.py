@@ -10,7 +10,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.0 (
   learn      Học DNA từ tập 10–500+ bài mẫu (.jsonl/.json/.csv/thư mục) ẩn danh 100%
   persona    Living Persona Engine: interview (quick/deep), init, show, list, calibrate, check
   spy        Giải phẫu DNA kênh công khai (.jsonl/.csv/thư mục/URL) → báo cáo + Living Persona
-  corpus     Corpus Style Engine: ingest, list, remove, fit, exemplars, copy-risk, train/score-humanness
+  corpus     Corpus Style Engine: ingest, list, remove, calibrate, fit, exemplars, copy-risk, train/score-humanness
   dialect    Bộ phương ngữ 3 miền VN (Bắc · Trung · Nam · Trung Tính): list, show, check
   research   Market Viral Research Blueprint + 10 Concept Matrix (từ 5 từ nền màu FB đến Ảnh & Dài)
   hooks      Sinh 4 góc mở bài khác tâm lý + biến thể Status nền màu Facebook
@@ -282,14 +282,28 @@ def cmd_corpus(args: argparse.Namespace) -> int:
             f"Trùng nguyên văn với corpus '{res['label']}': {res['share']:.1%} ({res['matched_shingles']}/{res['draft_shingles']} cụm 8 chữ, "
             f"đoạn chép dài nhất {res['longest_copied_words']} chữ) → {'⚠️ QUÁ NGƯỠNG' if res['flagged'] else 'an toàn'}"
         )
+    elif c == "calibrate":
+        res = corpus_mod.calibrate(args.label, args.negatives, args.others, text_field=args.text_field)
+        rc = 0
+        m = res["metrics"]
+        msg = "\n".join(
+            [
+                f"✅ Đã calibrate corpus '{res['label']}': AUC held-out {m['auc']} · bài của nhãn đạt ≥60: "
+                f"{m['self']['share_fit_ge_60']:.0%} (trung vị {m['self']['median_fit']})"
+            ]
+            + [
+                f"   {name}: AUC {s['auc']} · trung vị fit {s['median_fit']} · đạt ≥60 {s['share_fit_ge_60']:.0%} (n={s['n_test']})"
+                for name, s in m["sources"].items() if s["n_test"]
+            ]
+        )
     elif c == "train-humanness":
         res = corpus_mod.train_humanness(args.human, args.ai, out=args.out, text_field=args.text_field)
         rc = 0
         m = res["metrics"]
         msg = (
             f"✅ Đã huấn luyện mô hình humanness → {res['model_path']}\n"
-            f"   Held-out: AUC {m['auc']} · FPR {m['fpr']:.1%} (người thật bị gắn AI) · TPR {m['tpr']:.1%} (bài AI bị bắt) · "
-            f"ngưỡng p_human {res['threshold']:.4f}"
+            f"   Test riêng: AUC {m['auc']} · FPR {m['fpr']:.1%} (người thật bị gắn AI) · TPR {m['tpr']:.1%} (bài AI bị bắt) · "
+            f"ngưỡng p_human {res['threshold']:.4f} (chọn trên validation, FPR val {m['val_fpr']:.1%})"
         )
     elif c == "score-humanness":
         plain, _, _ = _read_target(args.target)
@@ -1504,7 +1518,12 @@ def build_parser() -> argparse.ArgumentParser:
     c_cr.add_argument("label")
     c_cr.add_argument("target", nargs="?", default="-")
     c_cr.add_argument("--threshold", type=float, default=corpus_mod.DEFAULT_COPY_THRESHOLD)
-    c_tr = csub.add_parser("train-humanness", parents=[common], help="Huấn luyện mô hình người thật/AI (FPR held-out ≤ 5%%)")
+    c_cal = csub.add_parser("calibrate", parents=[common], help="Huấn luyện mô hình đúng giọng riêng cho LABEL (vs bài AI + corpus khác)")
+    c_cal.add_argument("label")
+    c_cal.add_argument("--negatives", nargs="*", default=[], help="Tệp JSONL bài AI làm đối chứng")
+    c_cal.add_argument("--others", nargs="*", default=[], help="Nhãn các corpus tác giả khác làm đối chứng")
+    c_cal.add_argument("--text-field", default="text")
+    c_tr = csub.add_parser("train-humanness", parents=[common], help="Huấn luyện mô hình người thật/AI (ngưỡng chọn trên validation, FPR ≤ 5%%)")
     c_tr.add_argument("--human", nargs="+", required=True, help="Tệp JSONL bài người thật")
     c_tr.add_argument("--ai", nargs="+", required=True, help="Tệp JSONL bài AI viết")
     c_tr.add_argument("--out", default=None, help="Mặc định $UNSLOP_HOME/models/humanness.json")
@@ -1512,7 +1531,7 @@ def build_parser() -> argparse.ArgumentParser:
     c_sc = csub.add_parser("score-humanness", parents=[common], help="Chấm p_human của bản nháp")
     c_sc.add_argument("target", nargs="?", default="-")
     c_sc.add_argument("--model", default=None)
-    for c_p in (c_ing, c_list, c_rm, c_fit, c_ex, c_cr, c_tr, c_sc):
+    for c_p in (c_ing, c_list, c_rm, c_fit, c_ex, c_cr, c_cal, c_tr, c_sc):
         c_p.add_argument("--json", action="store_true")
     p_cor.set_defaults(func=cmd_corpus)
 

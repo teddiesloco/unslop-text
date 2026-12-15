@@ -572,18 +572,35 @@ def _fmt(x: float) -> str:
 
 
 def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOLD) -> dict[str, Any]:
-    """Điểm khớp văn phong 0–100 so với hồ sơ top 20% tương tác + Burrows Delta, kèm gợi ý sửa."""
+    """Điểm khớp văn phong 0–100 kèm gợi ý sửa.
+
+    Corpus đã `calibrate`: điểm = xác suất "đúng giọng" của mô hình phân biệt riêng cho nhãn, hiệu chỉnh để
+    ~90% bài held-out của chính nhãn đạt ≥ 60; gợi ý ưu tiên đặc trưng có trọng số lớn.
+    Chưa calibrate: điểm theo khoảng cách phân vị top 20% + Burrows Delta.
+    """
     profile = load_profile(label)
     norm = _nfc(text)
     feats = extract_features(norm)
-    dist = _distance(feats, _function_freqs(_tokens(norm)), profile)
-    fit = round(_fit_from_distance(dist["distance"], profile["calibration"]), 1)
+    freqs = _function_freqs(_tokens(norm))
+    dist = _distance(feats, freqs, profile)
+    clf = profile.get("classifier")
+    importance: dict[str, float] = {}
+    p_style = None
+    if clf:
+        p_style = _predict(clf, [feats[f] for f in FEATURE_NAMES] + freqs)
+        fit = round(_fit_from_probability(p_style, clf["p_ref"]), 1)
+        max_w = max(abs(w) for w in clf["weights"]) or 1.0
+        importance = {name: abs(w) / max_w for name, w in zip(clf["feature_names"], clf["weights"])}
+    else:
+        fit = round(_fit_from_distance(dist["distance"], profile["calibration"]), 1)
     ref_q = profile["quantiles"][profile["reference"]]
 
     gaps: list[dict[str, Any]] = []
-    for name, d in sorted(dist["per_feature"].items(), key=lambda kv: (-kv[1], kv[0])):
-        if d < 0.5 or len(gaps) >= 5:
-            break
+    feature_rank = sorted(
+        ((name, d) for name, d in dist["per_feature"].items() if d >= 0.5),
+        key=lambda kv: (-kv[1] * importance.get(kv[0], 1.0), kv[0]),
+    )
+    for name, d in feature_rank[:5]:
         x = feats[name]
         lo, hi = ref_q[name][1], ref_q[name][3]
         direction = "tăng" if x < lo else "giảm"
@@ -597,11 +614,12 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         })
     b = profile["burrows"]
     fw_gaps: list[dict[str, Any]] = []
-    fw_rank = sorted(range(len(dist["z"])), key=lambda i: (-abs(dist["z"][i]), i))
+    fw_rank = sorted(
+        (i for i, z in enumerate(dist["z"]) if abs(z) >= 1.5),
+        key=lambda i: (-abs(dist["z"][i]) * importance.get(f"fw:{b['words'][i]}", 1.0), i),
+    )
     for i in fw_rank[:3]:
         z = dist["z"][i]
-        if abs(z) < 1.5:
-            break
         word = b["words"][i]
         fw_gaps.append({
             "word": word,
@@ -613,6 +631,8 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         "fit_score": fit,
         "threshold": threshold,
         "passed": fit >= threshold,
+        "method": "classifier" if clf else "distance",
+        "p_style": None if p_style is None else round(p_style, 4),
         "distance": round(dist["distance"], 4),
         "feature_distance": round(dist["feature_distance"], 4),
         "burrows_delta": round(dist["burrows_delta"], 4),
@@ -736,13 +756,165 @@ def _auc(pos: list[float], neg: list[float]) -> float:
     return (rank_sum - n_p * (n_p + 1) / 2.0) / (n_p * n_n)
 
 
-def _predict(model: dict[str, Any], feats: dict[str, float]) -> float:
-    x = [(feats[f] - m) / s for f, m, s in zip(model["feature_names"], model["mean"], model["std"])]
+def _predict(model: dict[str, Any], vec: list[float]) -> float:
+    x = [(v - m) / s for v, m, s in zip(vec, model["mean"], model["std"])]
     return _sigmoid(model["bias"] + sum(map(mul, model["weights"], x)))
+
+
+def _logit(p: float) -> float:
+    p = min(max(p, 1e-9), 1.0 - 1e-9)
+    return math.log(p / (1.0 - p))
+
+
+def _fit_from_probability(p: float, p_ref: float) -> float:
+    """Dịch logit để p_ref (phân vị 10% của bài held-out đúng giọng) rơi đúng mốc 60 điểm."""
+    return 100.0 * _sigmoid(_logit(p) - _logit(p_ref) + _logit(0.6))
+
+
+def _style_vector(text: str) -> list[float]:
+    norm = _nfc(text)
+    feats = extract_features(norm)
+    return [feats[f] for f in FEATURE_NAMES] + _function_freqs(_tokens(norm))
+
+
+def _split_indices(n: int, rng: random.Random, ratios: tuple[float, ...]) -> list[list[int]]:
+    """Xáo trộn rồi cắt [phần train, *các phần theo ratios]; mỗi phần theo ratios ≥ 1 mẫu."""
+    idx = list(range(n))
+    rng.shuffle(idx)
+    parts: list[list[int]] = []
+    start = 0
+    for r in ratios:
+        size = max(1, round(n * r))
+        parts.append(idx[start:start + size])
+        start += size
+    return [idx[start:], *parts]
+
+
+def _fit_logistic(
+    xs: list[list[float]], ys: list[int], sample_w: list[float], *, iterations: int, learning_rate: float, l2: float
+) -> dict[str, Any]:
+    """Hồi quy logistic có trọng số mẫu trên đặc trưng chuẩn hóa (gradient toàn lô, tất định)."""
+    cols = [list(c) for c in zip(*xs)]
+    mean = [statistics.fmean(c) for c in cols]
+    std = [statistics.pstdev(c) or 1.0 for c in cols]
+    zs = [[(v - m) / s for v, m, s in zip(x, mean, std)] for x in xs]
+    z_cols = [list(c) for c in zip(*zs)]
+    n = len(zs)
+    weights = [0.0] * len(cols)
+    bias = 0.0
+    for _ in range(iterations):
+        err = [sw * (_sigmoid(bias + sum(map(mul, weights, z))) - y) for z, y, sw in zip(zs, ys, sample_w)]
+        bias -= learning_rate * sum(err) / n
+        for j, col in enumerate(z_cols):
+            weights[j] -= learning_rate * (sum(map(mul, err, col)) / n + l2 * weights[j])
+    return {
+        "mean": [round(m, 8) for m in mean],
+        "std": [round(s, 8) for s in std],
+        "weights": [round(w, 8) for w in weights],
+        "bias": round(bias, 8),
+    }
 
 
 def _training_texts(paths: Iterable[str | os.PathLike[str]], text_field: str) -> list[str]:
     return [t for t in (_record_text(obj, text_field) for obj in _read_jsonl(paths)) if t and core.WORD_RE.search(t)]
+
+
+def calibrate(
+    label: str,
+    negative_paths: Iterable[str | os.PathLike[str]],
+    other_labels: Iterable[str] = (),
+    *,
+    text_field: str = "text",
+    folds: int = 5,
+    seed: int = 1337,
+    iterations: int = 400,
+    learning_rate: float = 0.5,
+    l2: float = 1e-3,
+) -> dict[str, Any]:
+    """Huấn luyện mô hình riêng cho `label`: bài của nhãn vs bài AI (negatives) + bài các corpus khác.
+
+    Đặc trưng = ~43 đặc trưng văn phong + tần suất hư từ (Burrows), chuẩn hóa theo mean/std gộp mọi tác giả
+    trong tập train. Kiểm định chéo K-fold phân tầng theo từng nguồn (seed cố định): dự đoán out-of-fold
+    (bài held-out của từng fold) dùng để báo AUC và chọn p_ref = phân vị 10% của bài đúng giọng; mô hình cuối
+    huấn luyện trên toàn bộ dữ liệu. Lưu trọng số + p_ref vào profile.json (không chứa văn bản gốc).
+    """
+    label = validate_label(label)
+    profile = load_profile(label)
+    groups: list[tuple[str, list[str]]] = [(label, [d["text"] for d in _load_docs(label)])]
+    for path in negative_paths:
+        groups.append((pathlib.Path(path).stem, _training_texts([path], text_field)))
+    for other in other_labels:
+        other = validate_label(other)
+        if other == label:
+            raise ValueError(f"--others không được chứa chính nhãn '{label}'.")
+        groups.append((f"corpus:{other}", [d["text"] for d in _load_docs(other)]))
+    neg_groups = [(name, texts) for name, texts in groups[1:] if texts]
+    if sum(len(texts) for _, texts in neg_groups) < 2:
+        raise ValueError("Cần ít nhất 2 bài đối chứng (--negatives hoặc --others) có nội dung hợp lệ.")
+    if len(groups[0][1]) < 8:
+        raise ValueError(f"Corpus '{label}' cần tối thiểu 8 bài để calibrate.")
+
+    rng = random.Random(seed)
+    # (vector, chỉ số nguồn, fold) — nguồn 0 là chính nhãn; chia fold xoay vòng sau khi xáo trộn trong từng nguồn
+    all_groups = [groups[0], *neg_groups]
+    data: list[tuple[list[float], int, int]] = []
+    for gi, (_, texts) in enumerate(all_groups):
+        vecs = [_style_vector(t) for t in texts]
+        order = list(range(len(vecs)))
+        rng.shuffle(order)
+        data += [(vecs[i], gi, (len(data) + rank) % folds) for rank, i in enumerate(order)]
+
+    def fit_on(rows: list[tuple[list[float], int, int]]) -> dict[str, Any]:
+        # Cân bằng: lớp đúng giọng nặng 1/2 tổng trọng số, mỗi nguồn đối chứng có mặt chia đều 1/2 còn lại
+        counts = Counter(g for _, g, _ in rows)
+        n_neg_groups = len(counts) - 1
+        n = len(rows)
+        sample_w = [n * (0.5 / counts[g] if g == 0 else 0.5 / n_neg_groups / counts[g]) for _, g, _ in rows]
+        return _fit_logistic(
+            [v for v, _, _ in rows], [int(g == 0) for _, g, _ in rows], sample_w,
+            iterations=iterations, learning_rate=learning_rate, l2=l2,
+        )
+
+    oof: list[list[float]] = [[] for _ in all_groups]
+    for fold in range(folds):
+        fold_model = fit_on([row for row in data if row[2] != fold])
+        for vec, gi, f in data:
+            if f == fold:
+                oof[gi].append(_predict(fold_model, vec))
+    model = fit_on(data)
+    model["feature_names"] = list(FEATURE_NAMES) + [f"fw:{w}" for w in FUNCTION_WORDS]
+    p_pos = sorted(oof[0])
+    p_ref = _quantile(p_pos, 0.1)
+    model["p_ref"] = p_ref
+
+    def fit_stats(ps: list[float]) -> dict[str, Any]:
+        fits = [_fit_from_probability(p, p_ref) for p in ps]
+        return {
+            "n_test": len(fits),
+            "median_fit": round(statistics.median(fits), 1),
+            "share_fit_ge_60": round(sum(f >= DEFAULT_FIT_THRESHOLD for f in fits) / len(fits), 4),
+        }
+
+    sources = {
+        name: {"auc": round(_auc(p_pos, oof[gi]), 4), **fit_stats(oof[gi])}
+        for gi, (name, _) in enumerate(all_groups) if gi
+    }
+    metrics = {
+        "auc": round(_auc(p_pos, [p for ps in oof[1:] for p in ps]), 4),
+        "folds": folds,
+        "n_train": len(data),
+        "self": fit_stats(p_pos),
+        "sources": sources,
+    }
+    model.update({
+        "seed": seed,
+        "negatives": [name for name, _ in neg_groups],
+        "metrics": metrics,
+        "calibrated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    })
+    profile["classifier"] = model
+    _atomic_write(_corpus_dir(label) / "profile.json", (json.dumps(profile, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    return {"label": label, "p_ref": round(p_ref, 6), "metrics": metrics}
 
 
 def train_humanness(
@@ -751,69 +923,60 @@ def train_humanness(
     out: str | os.PathLike[str] | None = None,
     *,
     text_field: str = "text",
-    test_ratio: float = 0.25,
+    val_ratio: float = 0.2,
+    test_ratio: float = 0.2,
     max_fpr: float = DEFAULT_MAX_FPR,
     seed: int = 1337,
     iterations: int = 400,
     learning_rate: float = 0.5,
     l2: float = 1e-3,
 ) -> dict[str, Any]:
-    """Huấn luyện hồi quy logistic chuẩn hóa (thuần Python) phân biệt bài người thật / bài AI."""
+    """Huấn luyện hồi quy logistic chuẩn hóa (thuần Python) phân biệt bài người thật / bài AI.
+
+    Tách phân tầng train / validation / test (seed cố định): ngưỡng p_human chọn trên validation sao cho
+    FPR (người thật bị gắn AI) ≤ max_fpr; AUC/FPR/TPR báo trên test riêng (khách quan, không dùng để chọn ngưỡng).
+    """
     human = [extract_features(t) for t in _training_texts(human_paths, text_field)]
     ai = [extract_features(t) for t in _training_texts(ai_paths, text_field)]
-    if len(human) < 4 or len(ai) < 4:
-        raise ValueError(f"Cần tối thiểu 4 bài mỗi lớp (đang có {len(human)} bài người thật, {len(ai)} bài AI).")
+    if len(human) < 8 or len(ai) < 8:
+        raise ValueError(f"Cần tối thiểu 8 bài mỗi lớp (đang có {len(human)} bài người thật, {len(ai)} bài AI).")
 
     rng = random.Random(seed)
-    train: list[tuple[dict[str, float], int]] = []
-    test: list[tuple[dict[str, float], int]] = []
+    train: list[tuple[list[float], int]] = []
+    val: dict[int, list[list[float]]] = {}
+    test: dict[int, list[list[float]]] = {}
     for rows, y in ((human, 1), (ai, 0)):
-        idx = list(range(len(rows)))
-        rng.shuffle(idx)
-        n_test = min(len(rows) - 2, max(2, round(len(rows) * test_ratio)))
-        test += [(rows[i], y) for i in idx[:n_test]]
-        train += [(rows[i], y) for i in idx[n_test:]]
-
-    names = list(FEATURE_NAMES)
-    cols = [[r[f] for r, _ in train] for f in names]
-    mean = [statistics.fmean(c) for c in cols]
-    std = [statistics.pstdev(c) or 1.0 for c in cols]
-    xs = [[(r[f] - m) / s for f, m, s in zip(names, mean, std)] for r, _ in train]
-    ys = [y for _, y in train]
-    n = len(xs)
-    n_pos = sum(ys)
+        vecs = [[r[f] for f in FEATURE_NAMES] for r in rows]
+        tr_idx, va_idx, te_idx = _split_indices(len(vecs), rng, (val_ratio, test_ratio))
+        train += [(vecs[i], y) for i in tr_idx]
+        val[y] = [vecs[i] for i in va_idx]
+        test[y] = [vecs[i] for i in te_idx]
+    n = len(train)
+    n_pos = sum(y for _, y in train)
     w_pos, w_neg = n / (2.0 * n_pos), n / (2.0 * (n - n_pos))
-    sample_w = [w_pos if y else w_neg for y in ys]
-    x_cols = [list(c) for c in zip(*xs)]
-    weights = [0.0] * len(names)
-    bias = 0.0
-    for _ in range(iterations):
-        err = [sw * (_sigmoid(bias + sum(map(mul, weights, x))) - y) for x, y, sw in zip(xs, ys, sample_w)]
-        bias -= learning_rate * sum(err) / n
-        for j, col in enumerate(x_cols):
-            weights[j] -= learning_rate * (sum(map(mul, err, col)) / n + l2 * weights[j])
-
     model: dict[str, Any] = {
         "schema": "unslop.humanness_model.v1",
         "schema_version": core.VERSION,
-        "feature_names": names,
-        "mean": [round(m, 8) for m in mean],
-        "std": [round(s, 8) for s in std],
-        "weights": [round(w, 8) for w in weights],
-        "bias": round(bias, 8),
+        "feature_names": list(FEATURE_NAMES),
+        **_fit_logistic(
+            [x for x, _ in train], [y for _, y in train], [w_pos if y else w_neg for _, y in train],
+            iterations=iterations, learning_rate=learning_rate, l2=l2,
+        ),
     }
-    p_h = sorted(_predict(model, r) for r, y in test if y == 1)
-    p_ai = [_predict(model, r) for r, y in test if y == 0]
-    threshold = p_h[int(math.floor(max_fpr * len(p_h)))]
-    fpr = sum(1 for p in p_h if p < threshold) / len(p_h)
-    tpr = sum(1 for p in p_ai if p < threshold) / len(p_ai)
+    val_h = sorted(_predict(model, v) for v in val[1])
+    threshold = val_h[int(math.floor(max_fpr * len(val_h)))]
+    p_h = [_predict(model, v) for v in test[1]]
+    p_ai = [_predict(model, v) for v in test[0]]
     metrics = {
         "auc": round(_auc(p_h, p_ai), 4),
-        "fpr": round(fpr, 4),
-        "tpr": round(tpr, 4),
+        "fpr": round(sum(1 for p in p_h if p < threshold) / len(p_h), 4),
+        "tpr": round(sum(1 for p in p_ai if p < threshold) / len(p_ai), 4),
+        "val_fpr": round(sum(1 for p in val_h if p < threshold) / len(val_h), 4),
         "n_human": len(human),
         "n_ai": len(ai),
         "n_train": n,
+        "n_val_human": len(val[1]),
+        "n_val_ai": len(val[0]),
         "n_test_human": len(p_h),
         "n_test_ai": len(p_ai),
     }
@@ -836,7 +999,8 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có mô hình humanness tại {path}. Chạy: unslop corpus train-humanness --human … --ai …")
     model = json.loads(path.read_text(encoding="utf-8"))
-    p = _predict(model, extract_features(text))
+    feats = extract_features(text)
+    p = _predict(model, [feats[f] for f in model["feature_names"]])
     return {
         "p_human": round(p, 4),
         "threshold": round(model["threshold"], 4),

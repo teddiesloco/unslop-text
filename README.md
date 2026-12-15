@@ -161,6 +161,7 @@ Nạp hàng nghìn bài thật (JSONL: `text` + `likes`/`comments`/`shares`) và
 
 ```bash
 unslop corpus ingest my-voice ./posts.jsonl              # profile.json chỉ chứa thống kê, không chứa văn bản gốc
+unslop corpus calibrate my-voice --negatives ai.jsonl --others other-voice   # mô hình đúng giọng riêng (khuyên dùng)
 unslop corpus fit my-voice draft.md                      # điểm khớp 0–100 + gợi ý sửa ngắn
 unslop corpus exemplars my-voice "chốt đơn cuối tuần" -k 3  # bài mẫu thật gần chủ đề (BM25 + tương tác)
 unslop corpus copy-risk my-voice draft.md                # tỷ lệ chép nguyên văn 8-gram
@@ -168,7 +169,7 @@ unslop corpus train-humanness --human human.jsonl --ai ai.jsonl   # hồi quy lo
 unslop gate draft.md --corpus my-voice --humanness       # thêm Cổng 6 "Văn phong người thật"
 ```
 
-- ~43 đặc trưng văn phong tiếng Việt (nhịp câu, dòng/đoạn, dấu câu, emoji/hashtag, đại từ, trợ từ, viết tắt đời thường, từ nối văn AI) + Burrows Delta hư từ; điểm 60 ≈ mức xa hồ sơ của 90% bài thật chưa dùng để dựng hồ sơ.
+- ~43 đặc trưng văn phong tiếng Việt (nhịp câu, dòng/đoạn, dấu câu, emoji/hashtag, đại từ, trợ từ, viết tắt đời thường, từ nối văn AI) + Burrows Delta hư từ. Sau `calibrate`, điểm là xác suất "đúng giọng" so với bài AI và tác giả khác (60 ≈ mức của 10% bài out-of-fold kém nhất của chính bạn); chưa calibrate thì điểm theo khoảng cách phân vị.
 - MCP `--public-safe`: corpus chỉ mở khi nhãn có trong `UNSLOP_PUBLIC_CORPORA`, `persona_slug` chỉ nạp khi có trong `UNSLOP_PUBLIC_PERSONAS` (mặc định khóa cả hai).
 
 ---

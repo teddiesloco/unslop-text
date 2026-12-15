@@ -465,7 +465,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_fit",
-        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (phân vị đặc trưng nhóm top 20% tương tác + Burrows Delta hư từ), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram.",
+        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (mô hình đúng giọng riêng nếu đã `unslop corpus calibrate`, ngược lại theo phân vị đặc trưng top 20% + Burrows Delta), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram.",
         "inputSchema": {
             "type": "object",
             "properties": {

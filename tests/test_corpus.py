@@ -71,6 +71,21 @@ AI_FRAGMENTS = [
     "Mặt khác, đội ngũ nhân sự chuyên nghiệp đóng vai trò then chốt trong việc hiện thực hóa mục tiêu.",
 ]
 
+OTHER_AUTHOR_FRAGMENTS = [
+    "Mình vừa hoàn thành dự án sửa căn bếp cho gia đình sau ba tuần làm việc buổi tối.",
+    "Điều mình học được là nên đo đạc kỹ trước khi đặt mua bất cứ thứ gì.",
+    "Tổng chi phí hết khoảng mười hai triệu, cao hơn dự tính ban đầu một chút.",
+    "Nếu bạn định tự làm, hãy chuẩn bị tinh thần là sẽ mất nhiều thời gian hơn bạn nghĩ nhé.",
+    "Mình sẽ viết tiếp phần hai về cách chọn vật liệu chống ẩm vào cuối tuần.",
+    "Cảm ơn mọi người đã theo dõi và góp ý cho mình trong suốt thời gian qua.",
+    "Hôm trước có bạn hỏi mình dùng loại keo nào, mình sẽ trả lời chi tiết ở bài sau.",
+    "Thật ra phần khó nhất không phải tay nghề mà là sự kiên nhẫn.",
+    "Mình chụp lại toàn bộ quá trình, ai cần xem thì để lại bình luận nhé.",
+    "Ban đầu mình định thuê thợ, nhưng sau khi tính toán thì quyết định tự làm.",
+    "Gia đình mình khá hài lòng với kết quả, dù vẫn còn vài chỗ chưa thật hoàn hảo.",
+    "Mình nghĩ ai cũng có thể làm được nếu chịu khó tìm hiểu từ những việc nhỏ.",
+]
+
 IN_STYLE_DRAFT = (
     "sáng nay tui ngồi tính lại sổ sách, mới thấy tháng rồi lời được chút xíu\n\n"
     "bán online gần 2 năm mà giờ mới chịu ghi chép đàng hoàng... nói ra cũng hơi quê á\n"
@@ -100,6 +115,11 @@ def _human_posts(seed: int, n: int) -> list[str]:
     return [_compose(rng, CASUAL_FRAGMENTS, 3, 6, ["\n\n", "\n"]) for _ in range(n)]
 
 
+def _other_author_posts(seed: int, n: int) -> list[str]:
+    rng = random.Random(seed)
+    return [_compose(rng, OTHER_AUTHOR_FRAGMENTS, 3, 5, [" ", "\n\n"]) for _ in range(n)]
+
+
 def _ai_posts(seed: int, n: int) -> list[str]:
     rng = random.Random(seed)
     return [_compose(rng, AI_FRAGMENTS, 4, 7, [" ", "\n\n", "\n"]) for _ in range(n)]
@@ -125,8 +145,8 @@ class TestCorpusStyleEngine(unittest.TestCase):
         ]
         cls.corpus_file = _write_jsonl(cls.tmp / "posts.jsonl", rows)
         cls.ingest_res = corpus.ingest("mau", [cls.corpus_file])
-        cls.human_file = _write_jsonl(cls.tmp / "human.jsonl", [{"text": t} for t in _human_posts(11, 60)])
-        cls.ai_file = _write_jsonl(cls.tmp / "ai.jsonl", [{"text": t} for t in _ai_posts(13, 60)])
+        cls.human_file = _write_jsonl(cls.tmp / "human.jsonl", [{"text": t} for t in _human_posts(11, 200)])
+        cls.ai_file = _write_jsonl(cls.tmp / "ai.jsonl", [{"text": t} for t in _ai_posts(13, 200)])
         cls.model_path = cls.tmp / "humanness.json"
         cls.train_res = corpus.train_humanness([cls.human_file], [cls.ai_file], out=cls.model_path)
 
@@ -201,15 +221,42 @@ class TestCorpusStyleEngine(unittest.TestCase):
 
     def test_humanness_train_and_score(self) -> None:
         m = self.train_res["metrics"]
+        self.assertLessEqual(m["val_fpr"], 0.05)
         self.assertLessEqual(m["fpr"], 0.05)
         self.assertGreaterEqual(m["auc"], 0.95)
         self.assertGreaterEqual(m["tpr"], 0.8)
-        self.assertEqual(m["n_test_human"], 15)
+        self.assertEqual((m["n_val_human"], m["n_test_human"], m["n_val_ai"], m["n_test_ai"]), (40, 40, 40, 40))
+        self.assertEqual(m["n_train"], 240)
         self.assertTrue(self.model_path.is_file())
         self.assertTrue(corpus.score_humanness(IN_STYLE_DRAFT, model_path=self.model_path)["passed"])
         ai = corpus.score_humanness(AI_DRAFT, model_path=self.model_path)
         self.assertFalse(ai["passed"])
         self.assertLess(ai["p_human"], ai["threshold"])
+
+    def test_calibrate_separates_author_from_ai_and_other_authors(self) -> None:
+        corpus.ingest("khac", [_write_jsonl(self.tmp / "khac.jsonl", [{"text": t} for t in _other_author_posts(21, 40)])])
+        corpus.ingest("cal", [self.corpus_file])
+        try:
+            res = corpus.calibrate("cal", [self.ai_file], ["khac"])
+            self.assertGreaterEqual(res["metrics"]["auc"], 0.95)
+            self.assertGreaterEqual(res["metrics"]["self"]["share_fit_ge_60"], 0.85)
+            self.assertEqual(set(res["metrics"]["sources"]), {"ai", "corpus:khac"})
+            raw_profile = (pathlib.Path(self.ingest_res["path"]).parent / "cal" / "profile.json").read_text(encoding="utf-8")
+            for frag in CASUAL_FRAGMENTS + AI_FRAGMENTS + OTHER_AUTHOR_FRAGMENTS:
+                self.assertNotIn(frag, raw_profile)
+            good = corpus.corpus_fit(IN_STYLE_DRAFT, "cal")
+            self.assertEqual(good["method"], "classifier")
+            self.assertTrue(good["passed"])
+            self.assertFalse(corpus.corpus_fit(AI_DRAFT, "cal")["passed"])
+            self.assertFalse(corpus.corpus_fit(_other_author_posts(99, 1)[0], "cal")["passed"])
+            self.assertEqual(corpus.corpus_fit(IN_STYLE_DRAFT, "mau")["method"], "distance")
+            with self.assertRaises(ValueError):
+                corpus.calibrate("cal", [], [])
+            with self.assertRaises(ValueError):
+                corpus.calibrate("cal", [], ["cal"])
+        finally:
+            corpus.remove("khac")
+            corpus.remove("cal")
 
     def test_gate_without_corpus_is_unchanged(self) -> None:
         text = "Tuần trước mình giảm thời gian nhập liệu từ 3 tiếng xuống 20 phút nhờ bỏ 2 bước thừa."
