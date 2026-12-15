@@ -10059,10 +10059,18 @@ def run_publish_gate(
     # Cổng 2: Bộ lọc slop 7 chiều
     slop_hard = [f for f in findings if f["severity"] == "error"]
     warn_count = sum(1 for f in findings if f["severity"] == "warn")
-    too_many_warns = (genre in {"social", "micro_social", "sales", "script"} and warn_count >= 5)
+    many_warns = genre in {"social", "micro_social", "sales", "script"} and warn_count >= 5
+    # Chế độ corpus (docs/decisions/2026-12-15-gate2-corpus-mode.md): "≥ 5 cảnh báo" làm trượt 45,1% bài người thật
+    # (AI 18,6%) nên không còn là tiêu chí trượt; vẫn giữ lỗi cứng & trần SlopScore, Cổng 6 đo văn phong.
+    too_many_warns = many_warns and not corpus_label
     gate2_ok = (len(slop_hard) == 0) and (report["slop_score"] <= fail_threshold) and (not too_many_warns)
     gate2_reason = (
         f"SlopScore {report['slop_score']}/100 (≤ {fail_threshold}), 0 lỗi cứng."
+        + (
+            f" Chế độ corpus: {warn_count} cảnh báo chỉ để tham khảo, không làm trượt (văn phong do Cổng 6 đo)."
+            if many_warns and corpus_label
+            else ""
+        )
         if gate2_ok
         else (
             f"Còn dồn {warn_count} cảnh báo cần gọt (SlopScore {report['slop_score']}/100, {len(slop_hard)} lỗi cứng)."

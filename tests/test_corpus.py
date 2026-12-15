@@ -104,6 +104,26 @@ AI_DRAFT = (
 )
 
 
+_LONG_PARA = (
+    "Hồi đó tui mở shop ở quận 8 với 3 triệu vốn, sáng đi lấy hàng ở chợ Bình Tây, trưa về chụp hình bằng cái điện thoại cũ, "
+    "chiều ngồi trả lời tin nhắn tới tối mịt, có bữa bán được 2 đơn, có bữa không đơn nào, mà tui vẫn cứ làm vì thấy vui, "
+    "rồi tới tháng thứ 4 thì có mấy chị khách quen giới thiệu thêm bạn bè, tháng thứ 6 thì tui thuê thêm một bạn phụ gói hàng, "
+    "tới cuối năm thì đếm lại được hơn 600 đơn, ko tin nổi luôn á."
+)
+_NEUTRAL = (
+    "hôm qua chị Ba ở Cần Thơ đặt 4 cái áo size M, tui gửi xe khách lúc 5h chiều, tối 9h chị nhắn đã nhận rồi\n\n"
+    "tuần này mưa quá nên đơn giảm còn 7 đơn/ngày, bù lại khách hỏi nhiều về mẫu len mới về hôm thứ 3"
+)
+# Bài người viết: 6 cảnh báo, 0 lỗi cứng, SlopScore ≤ 25 → chế độ thường trượt Cổng 2 vì "≥ 5 cảnh báo"
+WARN_HEAVY_HUMAN = (
+    _LONG_PARA + "\n\n"
+    "Tui gói hàng.\nTui ship hàng.\nTui trả lời khách.\nTui ghi sổ.\nTui nghỉ trưa.\n\n"
+    "Bán hàng không phải chuyện một ngày mà là chuyện cả năm. Không phải tui giỏi, mà là tui lì.\n\n"
+    "bán hàng online cực mà vui, bán hàng online cực mà vui thiệt, bán hàng online cực mà vui lắm — vậy đó — mai bán tiếp — mỏi tay ghê.\n\n"
+    + _LONG_PARA.replace("Hồi đó", "Năm nay") + "\n\n" + _NEUTRAL + "\n\n" + _NEUTRAL
+)
+
+
 def _compose(rng: random.Random, frags: list[str], lo: int, hi: int, seps: list[str]) -> str:
     picks = rng.sample(frags, rng.randint(lo, hi))
     out = picks[0]
@@ -333,6 +353,22 @@ class TestCorpusStyleEngine(unittest.TestCase):
         )
         self.assertEqual([g["gate"] for g in default["gates"]], [1, 2, 3, 4, 5])
         self.assertEqual(default["verdict"], "XUẤT BẢN (PASS 5/5)")
+
+    def test_gate2_warning_count_only_fails_outside_corpus_mode(self) -> None:
+        plain = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social")
+        warns = sum(f["severity"] == "warn" for f in plain["report"]["findings"])
+        self.assertGreaterEqual(warns, 5)
+        self.assertLessEqual(plain["slop_score"], 25)
+        self.assertFalse(plain["gates"][1]["passed"])
+        self.assertIn("cảnh báo cần gọt", plain["gates"][1]["detail"])
+
+        in_corpus = core.run_publish_gate(WARN_HEAVY_HUMAN, genre="social", corpus_label="mau")
+        self.assertTrue(in_corpus["gates"][1]["passed"])
+        self.assertIn(f"Chế độ corpus: {warns} cảnh báo", in_corpus["gates"][1]["detail"])
+        self.assertEqual(plain["report"]["findings"], in_corpus["report"]["findings"])
+
+        hard = core.run_publish_gate(IN_STYLE_DRAFT + "\n\nGửi [Tên của bạn] nha", genre="social", corpus_label="mau")
+        self.assertFalse(hard["gates"][1]["passed"])
 
     def test_gate_with_corpus_adds_gate_6(self) -> None:
         res = core.run_publish_gate(IN_STYLE_DRAFT, genre="social", corpus_label="mau", humanness_model=str(self.model_path))
