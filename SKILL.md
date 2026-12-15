@@ -1,14 +1,14 @@
 ---
 name: unslop-text
-description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v6.3.1 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 81+ luật 7 chiều (gồm 14 luật Gen-3 Soft-AI Shield) + Living Tells, 10 thể loại, 82 giọng văn, Living Persona (phỏng vấn ngược quick/deep + Protect-List + Edit-Diff), Bộ Phương Ngữ 3 Miền VN (Bắc/Trung/Nam), Market Viral Research + 11 Concept Matrix, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 23 lệnh và MCP 30 công cụ (hỗ trợ --public-safe)."
+description: "Bộ công cụ và nền tảng gốc rễ Content Base triệt tận gốc văn phong AI (AI slop) cho tiếng Việt & tiếng Anh (v6.4.0 · Apache-2.0 · AgentSea · zero-dependency). Dùng cho MỌI tác vụ có chữ: chat, status nền màu Facebook siêu ngắn (micro_social), bài MXH/fanpage, Threads, caption kèm Visualize Image, kịch bản video/Reels/YouTube, chữ trên ảnh/carousel, bài tư duy chuyên sâu gần gũi (AR-14/TPL-25), salepage/website 5s (TPL-27), Zalo, email 1-1 (TPL-26) và SEO/AEO — 81+ luật 7 chiều (gồm 17 luật Gen-3 Soft-AI Shield) + Living Tells, 10 thể loại, 82 giọng văn, Living Persona (phỏng vấn ngược quick/deep + Protect-List + Edit-Diff), Bộ Phương Ngữ 3 Miền VN (Bắc/Trung/Nam), Market Viral Research + 11 Concept Matrix, 14 khuôn AR-01..AR-14, 27 Template × 10 Mảng, 5 cổng xuất bản + 3 Vùng Đỏ, ContentBundle v1.1, CLI 23 lệnh và MCP 30 công cụ (hỗ trợ --public-safe)."
 metadata:
-  version: "6.3.1"
+  version: "6.4.0"
   license: "Apache-2.0"
   author: "AgentSea"
   repository: "https://github.com/teddiesloco/unslop-text"
 ---
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.3.1)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.4.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`

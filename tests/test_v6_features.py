@@ -624,5 +624,22 @@ class TestV6Features(unittest.TestCase):
         self.assertEqual(by_id["TPL-27"]["domain"], "sales-offer-conversion")
 
 
+    def test_21_v64_diary_opener_vague_people_and_tidy_wrapup_rules(self) -> None:
+        bad = (
+            "Chiều nay mình mở lại cuốn sổ khách hàng cũ.\n\n"
+            "Có người từng hỏi rất kỹ rồi im lặng. Có người mua xong rồi quên luôn.\n\n"
+            "Một cuốn sổ gọn gàng giúp công việc trôi chảy hơn mỗi ngày."
+        )
+        ids = {f["rule_id"] for f in core.analyze_text(bad, genre="social")["findings"]}
+        self.assertTrue({"G3_SAFE_DIARY_OPENER", "G3_VAGUE_PEOPLE_ANAPHORA", "G3_SAFE_TIDY_WRAPUP"} <= ids, msg=ids)
+
+        good = (
+            "Lọc 48 số khách cũ từ tháng 5, 19 người nhắn lại đúng 1 câu: tưởng nghỉ bán rồi.\n\n"
+            "Anh Hùng ở Bình Chánh chụp cái bill cũ 1tr450 hỏi mẫu mới."
+        )
+        gids = {f["rule_id"] for f in core.analyze_text(good, genre="social")["findings"] if f["rule_id"].startswith("G3_")}
+        self.assertEqual(gids, set())
+
+
 if __name__ == "__main__":
     unittest.main()

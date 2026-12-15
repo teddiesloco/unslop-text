@@ -578,5 +578,64 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertEqual(r_bad.returncode, 2)
 
 
+    def test_v64_style_blueprint_and_exemplar_g3_penalty(self) -> None:
+        card = corpus.style_card("mau")
+        bp = card.get("writing_blueprint")
+        self.assertIsInstance(bp, dict)
+        self.assertTrue({"format_archetype", "hook_rule", "layout_rule", "rhythm_rule", "voice_rule", "closing_rule", "avoid_list"} <= set(bp))
+        self.assertIsInstance(card.get("structure_dna"), dict)
+
+        rows = [
+            {"text": "Có những ly cà phê muối làm buổi sáng trôi qua chậm rãi nhẹ nhàng", "likes": 2000},
+            {"text": "Pha cà phê muối chuẩn 3 bước: đánh kem 40 giây, thêm 2g muối", "likes": 120},
+        ]
+        corpus.ingest("g3filter", [_write_jsonl(self.tmp / "g3filter.jsonl", rows)])
+        try:
+            ex = corpus.retrieve_exemplars("cà phê muối", "g3filter", k=2)
+            self.assertEqual(ex["exemplars"][0]["text"], rows[1]["text"])
+            # MCP unslop_corpus_list summary_only & label filter
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "g3filter"}):
+                sum_res = json.loads(self._call("unslop_corpus_list", {"summary_only": True}, True)["content"][0]["text"])
+                self.assertEqual(sum_res["count"], 1)
+                self.assertIsNone(sum_res["corpora"][0]["style_card"])
+                self.assertTrue(sum_res["corpora"][0]["format_archetype"])
+                one_res = json.loads(self._call("unslop_corpus_list", {"label": "g3filter"}, True)["content"][0]["text"])
+                self.assertIsInstance(one_res["corpora"][0]["style_card"]["writing_blueprint"], dict)
+        finally:
+            corpus.remove("g3filter")
+
+    def test_v64_mcp_gate_with_corpus_and_humanness_public_safe(self) -> None:
+        corpus.ingest("pub", [self.corpus_file])
+        default_model = pathlib.Path(os.environ["UNSLOP_HOME"]) / "models" / "humanness.json"
+        default_model.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(self.model_path, default_model)
+        try:
+            diary_slop = (
+                "Chiều nay mình mở lại cuốn sổ khách hàng cũ.\n\n"
+                "Có người từng hỏi rất kỹ rồi im lặng. Có người mua xong rồi quên.\n\n"
+                "Một cuốn sổ gọn gàng giúp mình làm việc hiệu quả hơn mỗi ngày."
+            )
+            with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub"}):
+                # Public-safe without exemplars must strip copy_risk & model_path, and block forbidden corpus
+                self.assertTrue(self._call("unslop_gate", {"text": IN_STYLE_DRAFT, "corpus_label": "mau", "check_humanness": True}, True)["isError"])
+                res_ok = self._call("unslop_gate", {"text": IN_STYLE_DRAFT, "genre": "social", "corpus_label": "pub", "check_humanness": True}, True)
+                self.assertFalse(res_ok["isError"])
+                p_ok = json.loads(res_ok["content"][0]["text"])
+                self.assertEqual(len(p_ok["gates"]), 6)
+                self.assertIn("corpus_style", p_ok)
+                self.assertNotIn("copy_risk", p_ok["corpus_style"])
+                self.assertNotIn("model_path", p_ok["corpus_style"]["humanness"])
+                self.assertNotIn("trùng nguyên văn", p_ok["gates"][5]["detail"])
+
+                res_bad = self._call("unslop_gate", {"text": diary_slop, "genre": "social", "corpus_label": "pub", "check_humanness": True}, True)
+                p_bad = json.loads(res_bad["content"][0]["text"])
+                self.assertFalse(p_bad["passed"])
+                self.assertFalse(p_bad["gates"][5]["passed"])
+                self.assertTrue(p_bad["corpus_style"]["fit"]["structure_alerts"])
+        finally:
+            default_model.unlink(missing_ok=True)
+            corpus.remove("pub")
+
+
 if __name__ == "__main__":
     unittest.main()

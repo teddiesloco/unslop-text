@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -136,6 +136,8 @@ TOOLS: list[dict[str, Any]] = [
                 "persona_profile": {"type": "object"},
                 "is_html": {"type": "boolean", "default": False},
                 "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-12 (tùy chọn)."},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
+                "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
             },
             "required": ["text"],
         },
@@ -462,8 +464,14 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_list",
-        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác) kèm `style_card`: thẻ mô tả giọng ≤ 25 dòng chỉ gồm số liệu (dải p25–p75 nhóm top 20%, đặc trưng phân biệt với bài AI), không có văn bản gốc. Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "description": "Liệt kê các corpus văn phong riêng đã nạp kèm `style_card` & `writing_blueprint` (không chứa văn bản gốc). Truyền `label` để lấy chi tiết 1 corpus; truyền `summary_only=true` để chỉ lấy tóm tắt gọn tiết kiệm token.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string", "description": "Lọc đúng 1 nhãn corpus cần xem full writing_blueprint (tùy chọn)."},
+                "summary_only": {"type": "boolean", "default": False, "description": "Chỉ trả tóm tắt format_archetype thay vì full style_card."},
+            },
+        },
     },
     {
         "name": "unslop_corpus_fit",
@@ -487,6 +495,7 @@ TOOLS: list[dict[str, Any]] = [
                 "query": {"type": "string"},
                 "label": {"type": "string"},
                 "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10},
+                "target_words": {"type": "integer", "minimum": 5, "description": "Ưu tiên bài mẫu gần độ dài mục tiêu (tùy chọn)."},
             },
             "required": ["query", "label"],
         },
@@ -564,16 +573,41 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         is_html = bool(arguments.get("is_html", False))
         plain = core.extract_plain_text_from_html(raw) if is_html else raw
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
-        res = core.run_publish_gate(
-            plain,
-            label="mcp-input",
-            genre=str(arguments.get("genre", "social")),
-            dialect=arguments.get("dialect"),
-            persona_profile=persona,
-            include_custom_tells=(not public_safe),
-            raw_html=(raw if is_html else None),
-            target_archetype=arguments.get("target_archetype"),
+        raw_corpus = arguments.get("corpus_label")
+        resolved_corpus = (
+            _corpus_label_arg({"label": raw_corpus}, public_safe=public_safe)
+            if raw_corpus not in (None, "")
+            else None
         )
+        check_hum = bool(arguments.get("check_humanness", False))
+        try:
+            res = core.run_publish_gate(
+                plain,
+                label="mcp-input",
+                genre=str(arguments.get("genre", "social")),
+                dialect=arguments.get("dialect"),
+                persona_profile=persona,
+                include_custom_tells=(not public_safe),
+                raw_html=(raw if is_html else None),
+                target_archetype=arguments.get("target_archetype"),
+                corpus_label=resolved_corpus,
+                humanness_model=(True if check_hum else None),
+            )
+        except FileNotFoundError:
+            if public_safe and check_hum:
+                raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
+            raise
+        if public_safe and isinstance(res.get("corpus_style"), dict):
+            hm = res["corpus_style"].get("humanness")
+            if isinstance(hm, dict):
+                hm.pop("model_path", None)
+            if resolved_corpus and resolved_corpus not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+                res["corpus_style"].pop("copy_risk", None)
+                for g in res.get("gates", []):
+                    if g.get("gate") == 6 and isinstance(g.get("detail"), str):
+                        g["detail"] = " · ".join(
+                            p for p in g["detail"].split(" · ") if not p.startswith("trùng nguyên văn")
+                        )
         if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
         return res
@@ -782,14 +816,26 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             return persona_mod.remove_custom_tell(str(arguments["tell_id"]))
         raise ValueError(f"action không hợp lệ: {act}")
     if name == "unslop_corpus_list":
+        filter_label = _corpus_label_arg({"label": arguments["label"]}, public_safe=public_safe) if arguments.get("label") else None
+        summary_only = bool(arguments.get("summary_only", False))
         items = corpus_mod.list_corpora()
         if public_safe:
             allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
             items = [it for it in items if it["label"] in allowed]
+        if filter_label is not None:
+            items = [it for it in items if it["label"] == filter_label]
+            if not items:
+                raise FileNotFoundError(f"Chưa có corpus '{filter_label}'.")
         for it in items:
             try:
-                it["style_card"] = corpus_mod.style_card(it["label"])
+                card = corpus_mod.style_card(it["label"])
                 it["stale"] = False
+                if summary_only:
+                    bp = card.get("writing_blueprint") or {}
+                    it["format_archetype"] = bp.get("format_archetype")
+                    it["style_card"] = None
+                else:
+                    it["style_card"] = card
             except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
                 it["style_card"] = None
                 it["stale"] = True
@@ -807,7 +853,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
             raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
         k = min(10, max(1, int(arguments.get("k", 3))))
-        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
+        tw = arguments.get("target_words")
+        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k, target_words=int(tw) if tw else None)
     if name == "unslop_humanness_score":
         model_path = arguments.get("model_path")
         if not public_safe:

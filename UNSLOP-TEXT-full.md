@@ -1,4 +1,4 @@
-# UNSLOP-TEXT v6.3.1 — bản gộp một tệp (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v6.4.0 — bản gộp một tệp (AgentSea · Apache-2.0)
 
 
 ---
@@ -10,7 +10,7 @@ Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text
 
 # FILE: SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.3.1)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.4.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`
@@ -4036,7 +4036,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 ```json
 {
   "schema_version": "6.2.0",
-  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.3.1 (AgentSea · Apache-2.0): 87 luật định lượng 7 chiều (gồm 14 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
+  "description": "Bộ luật chống văn AI (Rules-as-Data) cho unslop-text v6.4.0 (AgentSea · Apache-2.0): 90 luật định lượng 7 chiều (gồm 17 luật lá chắn Soft-AI Slop Thế hệ 3 tiếng Việt G3_*) + 2 luật phương ngữ 3 miền + Living Tells, 10 hồ sơ thể loại (gồm micro_social cho status nền màu FB & Threads, script video & chữ trên ảnh), bộ lọc Slop Thế hệ 2 & 3, Protect-List Seam và kiểm tra 3 Vùng Đỏ.",
   "genres": {
     "general": {
       "label": "Chung (mặc định)",
@@ -4174,7 +4174,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "check_red_zones": false,
       "exempt_admin_formulas": true,
       "exempt_short_steps": false,
-      "min_cv_cadence": 0.20,
+      "min_cv_cadence": 0.2,
       "min_sd_cadence": 2.6,
       "max_emoji_total": 0,
       "max_emoji_bullet_lines": 0,
@@ -4296,7 +4296,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["administrative"],
+      "genres_only": [
+        "administrative"
+      ],
       "label": "Đơn vị cấp huyện có thể đã lỗi thời (từ 01/7/2025 áp dụng chính quyền 2 cấp)",
       "pattern": "(?:ủy ban nhân dân|ubnd|hội đồng nhân dân|hđnd|chủ tịch|cấp)\\s+huyện\\b",
       "suggestion": "Không tự sửa tên cơ quan; đánh dấu [cần kiểm tra: mô hình chính quyền 2 cấp tỉnh - xã từ 01/7/2025]."
@@ -4308,7 +4310,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["administrative"],
+      "genres_only": [
+        "administrative"
+      ],
       "label": "Căn cứ Hướng dẫn 36-HD/VPTW đã được thay thế từ 27/5/2026",
       "pattern": "36-HD/VPTW",
       "suggestion": "Đánh dấu [cần kiểm tra: văn bản ban hành sau 27/5/2026 đối chiếu Hướng dẫn 05-HD/VPTW và Quy định 399-QĐ/TW]."
@@ -4628,7 +4632,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 5,
       "lang": "vi",
-      "genres_only": ["social", "sales"],
+      "genres_only": [
+        "social",
+        "sales"
+      ],
       "label": "CTA thúc ép kiểu quảng cáo thô",
       "pattern": "inbox ngay(?: để được tư vấn)?|số lượng có hạn(?: hãy nhanh tay)?|nhanh tay đăng ký kẻo lỡ",
       "suggestion": "Nêu rõ cách nhận hỗ trợ, khung giờ làm việc hoặc lý do giới hạn thật có căn cứ."
@@ -4662,7 +4669,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales", "script", "general"],
+      "genres_only": [
+        "social",
+        "sales",
+        "script",
+        "general"
+      ],
       "label": "Khuôn tương phản AI 2026 xuyên câu ('không nằm ở X. Nó nằm ở Y' / 'Câu hỏi không phải là X. Câu hỏi là Y')",
       "pattern": "(?:không\\s+(?:nằm\\s+ở|đến\\s+từ|bắt\\s+đầu\\s+bằng|dừng\\s+ở)[^.!?\\n]{3,65}[.!?]\\s*(?:nó\\s+(?:nằm\\s+ở|đến\\s+từ|chỉ|là)|câu\\s+hỏi\\s+(?:đáng\\s+tiền|quan\\s+trọng|đúng)\\s+hơn\\s+là)|câu\\s+hỏi\\s+[^.!?\\n]{0,35}không\\s+phải(?:\\s+là)?\\s+[^.!?\\n]{3,65}[.!?]\\s*câu\\s+hỏi\\s+(?:thật\\s+sự\\s+|cốt\\s+lõi\\s+|đáng\\s+tiền\\s+hơn\\s+)?là\\b|không\\s+giúp[^.!?\\n]{3,55}[.!?]\\s*nó\\s+chỉ\\b|trước\\s+khi\\s+hỏi[^.!?\\n]{3,65},\\s*(?:có\\s+lẽ\\s+)?nên\\s+hỏi|thay\\s+vì\\s+chỉ\\s+(?:được\\s+|hỏi\\s+|trả\\s+lời\\s+))",
       "suggestion": "Nói thẳng vế cốt lõi muốn nhấn mạnh; bỏ thói quen bẻ hai vế đối xứng lặp khuôn AI."
@@ -4674,7 +4686,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
       "label": "Câu rào đón pháp chế sáo rỗng kiểu AI trong bài chia sẻ/bán hàng",
       "pattern": "(?:đây\\s+là\\s+ví\\s+dụ\\s+minh\\s+họa,?\\s*không\\s+phải\\s+cam\\s+kết|con\\s+số\\s+khảo\\s+sát\\s+không\\s+phải\\s+lời\\s+bảo\\s+đảm|không\\s+phải\\s+lời\\s+bảo\\s+đảm\\s+cho|không\\s+chứng\\s+minh\\s+rằng\\s+mọi|không\\s+đồng\\s+nghĩa\\s+hệ\\s+thống\\s+sẽ\\s+đạt)",
       "suggestion": "Bỏ câu rào đón cứng kiểu pháp chế; nêu rõ phạm vi thật của con số trong 1 cụm ngắn tự nhiên."
@@ -4686,7 +4702,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "sales",
+        "script"
+      ],
       "label": "Mở cảnh dàn dựng kiểu AI ('Giờ hãy thử tưởng tượng' / 'Hãy hình dung')",
       "pattern": "(?:giờ\\s+)?hãy\\s+thử\\s+tưởng\\s+tượng|hãy\\s+tưởng\\s+tượng\\s+xem|hãy\\s+hình\\s+dung\\s+(?:cảnh|xem)",
       "suggestion": "Kể thẳng một tình huống có thật thay vì bảo người đọc 'hãy thử tưởng tượng'."
@@ -4698,7 +4718,10 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["social", "sales"],
+      "genres_only": [
+        "social",
+        "sales"
+      ],
       "label": "Tiêu đề/mở bài kiểu câu hỏi tu từ sáo rỗng ('Vậy con người sẽ làm gì?' / 'Bạn đã sẵn sàng chưa?')",
       "pattern": "(?:vậy\\s+(?:con\\s+người|bạn|chúng\\s+ta)\\s+sẽ\\s+làm\\s+gì\\?|bạn\\s+đã\\s+sẵn\\s+sàng\\s+(?:chưa|cho\\s+kỷ\\s+nguyên)|liệu\\s+ai\\s+có\\s+thay\\s+thế\\s+(?:được\\s+)?con\\s+người)",
       "suggestion": "Bỏ câu hỏi tu từ triết lý sáo; mở thẳng bằng một sự kiện, con số thật hoặc mâu thuẫn cụ thể ngoài đời."
@@ -4710,7 +4733,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "any",
-      "genres_only": ["social"],
+      "genres_only": [
+        "social"
+      ],
       "label": "Chèn khối 'Nguồn tham khảo: [1] https://...' dài ngay trong thân bài Facebook (dễ bị bóp reach)",
       "pattern": "(?:nguồn\\s+tham\\s+khảo\\s*:|references\\s*:)[\\s\\S]{0,160}https?://",
       "suggestion": "Trong thân bài chỉ ghi tên nguồn gọn (vd: 'McKinsey State of AI 2026'); tách link URL sang phần Comment đầu tiên."
@@ -4909,7 +4934,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales", "visual_text"],
+      "genres_only": [
+        "social",
+        "sales",
+        "visual_text"
+      ],
       "label": "Khung gạch chéo '/ ... /' kiểu poster template AI",
       "pattern": "(?:^|\\s)/[^/\\n]{8,60}/(?:\\s|$)",
       "suggestion": "Bỏ khung gạch chéo lặp khuôn; trình bày câu chữ tự nhiên."
@@ -4921,7 +4950,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "sales", "visual_text"],
+      "genres_only": [
+        "social",
+        "sales",
+        "visual_text"
+      ],
       "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
       "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
       "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
@@ -4933,7 +4966,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["script"],
+      "genres_only": [
+        "script"
+      ],
       "label": "Mở đầu kịch bản video sáo rỗng làm rớt người xem trong 3 giây đầu",
       "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|tất\\s+cả\\s+mọi\\s+người)(?:\\s+đã\\s+quay\\s+trở\\s+lại|\\s+đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này),?\\s*(?:mình|tôi|em)\\s+sẽ|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc)",
       "suggestion": "Cắt bỏ lời chào và mở bài kiểu YouTube cũ; vào thẳng hình ảnh, con số hoặc cú bẻ ngay giây đầu tiên."
@@ -4945,7 +4980,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 5,
       "lang": "vi",
-      "genres_only": ["script"],
+      "genres_only": [
+        "script"
+      ],
       "label": "Liên từ văn viết lọt vào lời thoại video (đọc thành tiếng bị sượng)",
       "pattern": "(?:^|[.!?,;\\n]\\s*)(?:bên cạnh đó|mặt khác|hơn nữa|ngoài ra|tuy nhiên|do đó|nhìn chung|tóm lại|qua đó)\\b",
       "suggestion": "Thay bằng cách chuyển ý đời thường khi nói: 'nhưng mà', 'chưa hết', 'mà khoan', 'thành ra', 'nên là'."
@@ -4957,7 +4994,9 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["script"],
+      "genres_only": [
+        "script"
+      ],
       "label": "Lời kết kêu gọi like/share/subscribe khuôn mẫu",
       "pattern": "đừng quên (?:nhấn |bấm )?(?:like|thích|chia sẻ|share|đăng ký|subscribe)|bật chuông thông báo|cảm ơn (?:các bạn|mọi người) đã (?:xem hết|theo dõi) video",
       "suggestion": "Kết bằng 1 câu chốt găm vào đầu hoặc 1 lời mời hành động gắn trực tiếp với nội dung vừa xem."
@@ -4970,7 +5009,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 5,
       "lang": "vi",
       "case_sensitive": true,
-      "genres_only": ["visual_text", "social", "micro_social", "sales"],
+      "genres_only": [
+        "visual_text",
+        "social",
+        "micro_social",
+        "sales"
+      ],
       "label": "Chuỗi chữ IN HOA quá dài trên ảnh/caption gây rối mắt",
       "pattern": "(?:^|\\n)[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}(?:\\s+[A-ZÀÁẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬĐÈÉẺẼẸÊẾỀỂỄỆÌÍỈĨỊÒÓỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÙÚỦŨỤƯỨỪỬỮỰỲÝỶỸỴ0-9]{2,}){6,}",
       "suggestion": "Chỉ viết hoa đúng 1–4 từ khóa nhấn mạnh; phần còn lại dùng chữ thường dễ đọc lướt."
@@ -5004,7 +5048,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales"
+      ],
       "label": "Câu gài tương tác máy móc kiểu khuôn mẫu MXH",
       "pattern": "bạn\\s+thuộc\\s+nhóm\\s+nào\\s+trong\\s+(?:hai|2|ba|3)\\s+nhóm\\s+(?:trên|này)\\?|hãy\\s+để\\s+lại\\s+(?:con\\s+)?số\\s+1\\s+nếu\\s+bạn\\s+(?:đồng\\s+ý|thấy\\s+đúng)|tag\\s+ngay\\s+(?:người\\s+bạn|đồng\\s+nghiệp)\\s+cần\\s+đọc\\s+(?:bài|điều)\\s+này",
       "suggestion": "Kết bằng 1 nhận định dứt khoát có chính kiến để người đọc tự muốn phản hồi thay vì mồi tương tác giả."
@@ -5016,7 +5064,13 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 12,
       "lang": "vi",
-      "genres_only": ["sales", "script", "visual_text", "social", "micro_social"],
+      "genres_only": [
+        "sales",
+        "script",
+        "visual_text",
+        "social",
+        "micro_social"
+      ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
       "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
@@ -5028,7 +5082,15 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 15,
       "lang": "any",
-      "genres_only": ["technical", "sales", "script", "visual_text", "social", "micro_social", "general"],
+      "genres_only": [
+        "technical",
+        "sales",
+        "script",
+        "visual_text",
+        "social",
+        "micro_social",
+        "general"
+      ],
       "label": "Vùng Đỏ 3 — Nghi lộ khóa bí mật/API token trong nội dung",
       "pattern": "\\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\\-_]{30,})\\b",
       "suggestion": "DỪNG NGAY (Vùng Đỏ 3): gỡ bỏ khóa bí mật khỏi văn bản trước khi chia sẻ hoặc xuất bản."
@@ -5040,7 +5102,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Mở đầu phiếm chỉ giả tâm sự / hoài niệm rỗng",
       "pattern": "(?:^|\\n)\\s*(?:có những ngày\\b|có những lúc\\b|có một chuyện khá ngược đời|dạo gần đây (?:mình|tui|tôi) nhận ra|hôm nay (?:mình|tui|tôi) muốn trải lòng|không biết từ bao giờ|gửi đến những ai đang mệt|thú thật với mọi người là|mình từng là một người rất)",
       "suggestion": "Xóa câu mở đầu tản văn AI mòn vẹt; vào thẳng hiện trường vật lý, câu thoại thật hoặc con số/sự cố cụ thể."
@@ -5052,7 +5119,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Ẩn dụ đạo cụ gượng ép kiểu GPT",
       "pattern": "(?:bạn cứ hình dung một\\b|cứ tưởng tượng (?:bạn|một)\\b|hãy thử tưởng tượng một\\b|nó giống hệt cái\\b|căn bếp bật (?:gas )?lửa)",
       "suggestion": "Bỏ đạo cụ ẩn dụ kịch bản (căn bếp, cái cân, chùm chìa khóa, ly cà phê...); mô tả thẳng cơ chế vận hành ngoài đời thật."
@@ -5064,7 +5136,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Câu chuyển đoạn giả kịch tính / cảm thán rỗng",
       "pattern": "(?:nghe thì (?:thấy )?(?:lạ lắm|nghịch lý)|nghe có vẻ hơi ngược đời|tự nhiên (?:mình|tui|tôi) nhớ tới|nghĩ lại thấy cũng hay\\.?|nghe nó buồn cười thiệt chớ)",
       "suggestion": "Cắt câu đệm cảm thán rỗng; nối thẳng sang dữ kiện hoặc cú lật thực địa."
@@ -5076,7 +5153,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 7,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Câu chốt triết lý đóng khung đối lập kiểu GPT",
       "pattern": "(?:(?:chưa bao giờ|không) nằm ở [^.\\n]{3,55} mà nằm ở (?:chỗ )?(?:cách|tư duy|thái độ|tâm thế|sự|lòng|tấm lòng|con người|niềm tin|chữ tín|giá trị|trải nghiệm)\\b[^.\\n\\d]{0,40}[.!?…]*[ \\t]*(?:\\n[ \\t]*\\n|\\n?\\Z)|không (?:còn )?thắng ở chỗ [^.\\n]{3,55} mà thắng ở chỗ|đó là cách giữ cho [^.\\n]{3,40} còn nóng)",
       "suggestion": "Nói thẳng nguyên nhân hoặc hành động cụ thể; bỏ khuôn triết lý đối lập hai vế kiểu máy."
@@ -5088,7 +5170,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 7,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Câu thảo mai dịch từ chatbot dán trợ từ Việt",
       "pattern": "(?:nỗi lo đó hoàn toàn có lý|điều bạn lo hoàn toàn dễ hiểu|giữa guồng quay hối hả|đừng vội lướt qua bài này)",
       "suggestion": "Xóa câu vỗ về thảo mai dịch từ AI; phản hồi thẳng bằng trải nghiệm hoặc cách làm cụ thể."
@@ -5100,7 +5187,11 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales"
+      ],
       "label": "Soft-AI Gen-3 — Mở bài mượn miệng đám đông vô danh",
       "pattern": "(?:^|\\n)\\s*(?:(?:mấy tháng|mấy tuần) nay (?:nhiều |mấy )?(?:anh em|bạn|chủ shop|chủ doanh nghiệp) (?:hay |cứ )?hỏi|mấy tuần nay lướt mạng(?: xã hội)? đâu cũng thấy)",
       "suggestion": "Thay nhân vật rơm 'nhiều anh em hay hỏi' bằng một tình huống thật, ngành hàng thật hoặc câu hỏi nguyên văn."
@@ -5112,7 +5203,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Cụm dịch máy xa khẩu ngữ nghề Việt Nam",
       "pattern": "(?:cái sự rối đó|chèn đủ loại biểu tượng|đứng chung một dòng báo động|hãy luôn nhớ một điều rằng)",
       "suggestion": "Dùng đúng tiếng nghề đời thường (nhét icon, quy trình rối nùi, chung cột báo lỗ) và bỏ giọng chỉ bảo bề trên."
@@ -5124,7 +5220,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Con số phần trăm ước lệ rỗng không phép tính gốc",
       "pattern": "(?:(?:giảm|tiết kiệm) (?:tới |đến )?80% (?:thời gian|công sức|công gõ)|tránh được 90% tình trạng)",
       "suggestion": "Thay số % ước lệ bằng số đo thật có đầu-cuối (vd: từ 45 phút xuống 10 phút, từ 5 bước chép tay còn 2 bước)."
@@ -5136,7 +5237,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Câu mở bài phiếm chỉ 'Có những (cái tên/người/thứ…)…'",
       "pattern": "^\\s*có những (?:cái tên|con người|người|thứ|câu|điều|khoảnh khắc|cuộc|lần|buổi|đêm|chiều|tin nhắn|khách|câu chuyện|chuyện|mối|việc|nỗi|cảm giác|ký ức|kỷ niệm|giai đoạn|mùa|con số|quyết định|sai lầm|bài học|cái|nơi)\\b",
       "suggestion": "Mở bằng một người/việc cụ thể đã xảy ra (tên khách, ngày, câu họ nói) thay vì 'Có những cái tên…'."
@@ -5148,7 +5254,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 7,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Dựng cảnh giả định 'Hình dung một buổi chiều…'",
       "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*(?:(?:hãy|thử|cứ|bạn|mình|bạn hãy|hãy thử|bạn cứ)\\s+)?(?:hình dung|tưởng tượng)\\s+(?:một|1)\\s",
       "suggestion": "Kể cảnh đã thật sự xảy ra (hôm nào, ở đâu, ai nói gì) thay vì bảo người đọc hình dung."
@@ -5160,7 +5271,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 7,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — So sánh giải thích 'X giống như… Có thứ…, có thứ…'",
       "pattern": "\\b(?:giống như|cũng giống như|giống hệt như|chẳng khác gì)\\s+[^.!?\\n]{3,80}[.!?]\\s+có (thứ|cái|người|việc|lúc|khi|chỗ|món|lần|ngày)\\s[^.!?\\n,]{2,50},\\s*(?:có|cũng có|còn) \\1\\b",
       "suggestion": "Bỏ phép so sánh minh họa; nói thẳng mình đã bỏ gì, giữ gì và vì sao."
@@ -5172,7 +5288,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 7,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Câu chốt răn dạy đối xứng 'Còn …, hãy để … tự …'",
       "pattern": "(?:^|(?<=\\n)|(?<=[.!?…] ))[ \\t]*còn\\s+[^.!?\\n,]{3,80},\\s*(?:hãy|cứ|thì cứ|xin|thì hãy)\\s+(?:để|cho|nhường)\\s+[^.!?\\n]{2,40}\\btự\\b[^.!?\\n]{0,40}[.!?…]*[ \\t]*(?=\\n[ \\t]*\\n|\\n?\\Z)",
       "suggestion": "Kết bằng việc mình sẽ làm tiếp hoặc một chi tiết thật; bỏ câu khuyên hai vế cân đối."
@@ -5184,7 +5305,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 6,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales", "script"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
       "label": "Soft-AI Gen-3 — Tự sửa giả kịch tính 'Lúc đầu mình định… Nhưng…'",
       "pattern": "\\b(?:lúc đầu|ban đầu|thoạt đầu|mới đầu),?\\s+(?:mình|tôi|tui|em)\\s+(?:định|tính|muốn|đã định|nghĩ là|nghĩ sẽ)\\b[^\\n]{5,220}?\\bnhưng\\b[^\\n]{0,150}?\\b(?:mình|tôi|tui|em)\\s+(?:thấy|nhận ra|hiểu ra|chợt thấy|mới thấy)\\b",
       "suggestion": "Nếu thật sự đổi ý, kể chi tiết làm mình đổi ý (tin nhắn nào, khách nào); không thì bỏ cú lật dựng sẵn."
@@ -5196,59 +5322,196 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 10,
       "lang": "vi",
-      "genres_only": ["social", "micro_social", "sales"],
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales"
+      ],
       "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
       "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
       "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
+    },
+    {
+      "id": "G3_SAFE_DIARY_OPENER",
+      "code": "G3O",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 7,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "label": "Soft-AI Gen-3 — Mở đầu kiểu nhật ký an toàn 'Chiều nay mình mở lại…'",
+      "pattern": "(?:^|(?<=\\n))[ \\t]*(?:chiều|tối|sáng|trưa|đêm|hôm|cuối tuần)\\s+(?:nay|qua|kia|trước),?\\s+(?:mình|tôi|tui|em)\\s+(?:mở lại|ngồi lại|lục lại|nhìn lại|dọn lại|lật lại|đọc lại|ngẫm lại)\\b",
+      "suggestion": "Vào thẳng tình huống va chạm, câu nói của khách hoặc con số cụ thể thay vì mở bài kiểu nhật ký an toàn."
+    },
+    {
+      "id": "G3_VAGUE_PEOPLE_ANAPHORA",
+      "code": "G3P",
+      "dimension": "syntax",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "label": "Soft-AI Gen-3 — Lặp liệt kê phiếm chỉ 'Có người… Có người…' không nhân vật thật",
+      "pattern": "(?:^|(?<=[.!?\\n]))\\s*(?:có người|người thì|có chị|có anh|có khách)\\s+[^.\\n\"“”\\d]{6,60}[.!?]\\s*(?:cũng\\s+|lại\\s+)?(?:có người|người thì|có anh|có chị|có khách)\\b[^.\\n\"“”\\d]{4,60}",
+      "suggestion": "Thay cụm liệt kê 'Có người… Có người…' bằng 1 nhân vật/sự việc cụ thể có chi tiết hoặc con số thật."
+    },
+    {
+      "id": "G3_SAFE_TIDY_WRAPUP",
+      "code": "G3Q",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": [
+        "social",
+        "micro_social",
+        "sales",
+        "script"
+      ],
+      "label": "Soft-AI Gen-3 — Câu chốt tản văn răn dạy êm ái kiểu 'Một … gọn gàng giúp…'",
+      "pattern": "(?:^|(?<=\\n))[ \\t]*(?:một\\s+[^\\W\\d_][^.\\n]{2,45}\\s+(?:gọn gàng|rõ ràng|tử tế|tươm tất|chỉn chu|đủ đầy)\\s+(?:giúp|sẽ giúp|không chỉ)\\b|đôi khi chỉ cần\\s+[^.\\n]{5,60}\\s+(?:là đủ|cũng đủ)\\b)",
+      "suggestion": "Chốt bằng 1 kết quả cụ thể hoặc 1 câu ngắn dứt khoát; bỏ lời kết tản văn êm ái."
     }
   ],
   "platform_signatures": {
     "N1": {
       "name": "Kiểu N1 — Hội thoại đa dụng",
-      "signals": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING", "SYN_NEG_PARALLEL_VI", "EN_SLOP_WORDS", "FMT_EMOJI_BULLETS", "FMT_EM_DASH"]
+      "signals": [
+        "H4_ASSISTANT_OPENING",
+        "H4_ASSISTANT_CLOSING",
+        "SYN_NEG_PARALLEL_VI",
+        "EN_SLOP_WORDS",
+        "FMT_EMOJI_BULLETS",
+        "FMT_EM_DASH"
+      ]
     },
     "N2": {
       "name": "Kiểu N2 — Gắn tìm kiếm, nặng bảng/danh sách",
-      "signals": ["C2_AMPLIFIER_STACK", "FMT_BOLD_LABEL_BULLETS", "A4_NOTEWORTHY"]
+      "signals": [
+        "C2_AMPLIFIER_STACK",
+        "FMT_BOLD_LABEL_BULLETS",
+        "A4_NOTEWORTHY"
+      ]
     },
     "N3": {
       "name": "Kiểu N3 — Thiên tranh luận, câu cụt kịch tính",
-      "signals": ["CAD_BRO_POETRY", "SYN_PSEUDO_PROFOUND_A3", "A4_DELVE_INTO"]
+      "signals": [
+        "CAD_BRO_POETRY",
+        "SYN_PSEUDO_PROFOUND_A3",
+        "A4_DELVE_INTO"
+      ]
     },
     "N4": {
       "name": "Kiểu N4 — Văn xuôi dài, rào đón hai mặt",
-      "signals": ["SYN_STRAWMAN_A5", "SYN_CORRECTIVE_FRAME_2026", "A4_NOTEWORTHY"]
+      "signals": [
+        "SYN_STRAWMAN_A5",
+        "SYN_CORRECTIVE_FRAME_2026",
+        "A4_NOTEWORTHY"
+      ]
     },
     "N5": {
       "name": "Kiểu N5 — Trợ lý văn phòng có trích nguồn số",
-      "signals": ["H3_TOOL_CITATION", "H4_ASSISTANT_CLOSING"]
+      "signals": [
+        "H3_TOOL_CITATION",
+        "H4_ASSISTANT_CLOSING"
+      ]
     },
     "N6": {
       "name": "Kiểu N6 — Mô hình đa ngôn ngữ thiên Hán-Việt / thẻ suy luận",
-      "signals": ["H6_THINK_TAG", "H6_FOREIGN_SCRIPT_LEAK", "C1_PIVOTAL_ROLE", "C3_MOT_CACH"]
+      "signals": [
+        "H6_THINK_TAG",
+        "H6_FOREIGN_SCRIPT_LEAK",
+        "C1_PIVOTAL_ROLE",
+        "C3_MOT_CACH"
+      ]
     },
     "N8": {
       "name": "Kiểu N8 — Công cụ tìm kiếm trích nguồn",
-      "signals": ["H3_TOOL_CITATION", "C10_VAGUE_AUTHORITY"]
+      "signals": [
+        "H3_TOOL_CITATION",
+        "C10_VAGUE_AUTHORITY"
+      ]
     },
     "N9": {
       "name": "Kiểu N9 — Văn dịch máy",
-      "signals": ["SYN_MT_VI_N9", "C3_MOT_CACH", "C9_SEAMLESS", "C9_UNLOCK_HARNESS"]
+      "signals": [
+        "SYN_MT_VI_N9",
+        "C3_MOT_CACH",
+        "C9_SEAMLESS",
+        "C9_UNLOCK_HARNESS"
+      ]
     },
     "N10": {
       "name": "Kiểu N10 — Văn content SEO tự động",
-      "signals": ["A7_DIGITAL_ERA", "A7_ERA_40", "C6_OPTIMIZE_ALL", "A8_CLICHE_ENDING", "A8_INBOX_URGENCY"]
+      "signals": [
+        "A7_DIGITAL_ERA",
+        "A7_ERA_40",
+        "C6_OPTIMIZE_ALL",
+        "A8_CLICHE_ENDING",
+        "A8_INBOX_URGENCY"
+      ]
     }
   },
   "human_signals": {
     "vi_final_particles": [
-      "nhỉ", "đấy", "nhé", "chứ", "nha", "nè", "ạ", "hả", "kìa", "thôi", "mà", "đâu", "lận", "ha", "hen", "hén", "nghen", "nghe", "nhen", "hỉ", "chớ", "á"
+      "nhỉ",
+      "đấy",
+      "nhé",
+      "chứ",
+      "nha",
+      "nè",
+      "ạ",
+      "hả",
+      "kìa",
+      "thôi",
+      "mà",
+      "đâu",
+      "lận",
+      "ha",
+      "hen",
+      "hén",
+      "nghen",
+      "nghe",
+      "nhen",
+      "hỉ",
+      "chớ",
+      "á"
     ],
     "vi_reduplicatives": [
-      "lấm tấm", "lục cục", "lơ mơ", "chênh vênh", "chông chênh", "lủng củng",
-      "rườm rà", "lắt nhắt", "loay hoay", "lần mò", "rời rạc", "đều tăm tắp",
-      "mập mờ", "nhấp nhổm", "lầm bầm", "cặm cụi", "khô khốc", "cụt lủn",
-      "trơ trọi", "tỉnh táo", "bỡ ngỡ", "ngờ ngợ", "vội vã", "thong thả"
+      "lấm tấm",
+      "lục cục",
+      "lơ mơ",
+      "chênh vênh",
+      "chông chênh",
+      "lủng củng",
+      "rườm rà",
+      "lắt nhắt",
+      "loay hoay",
+      "lần mò",
+      "rời rạc",
+      "đều tăm tắp",
+      "mập mờ",
+      "nhấp nhổm",
+      "lầm bầm",
+      "cặm cụi",
+      "khô khốc",
+      "cụt lủn",
+      "trơ trọi",
+      "tỉnh táo",
+      "bỡ ngỡ",
+      "ngờ ngợ",
+      "vội vã",
+      "thong thả"
     ]
   },
   "three_red_zones": [
@@ -6117,7 +6380,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
 #!/usr/bin/env python3
 """
 unslop_bench.py — Bộ Benchmark toàn diện & tự sinh biểu đồ SVG (Dark/Light) từ phép đo thật
-cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
+cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
 4 trục đo lường tái lập 100% trên mọi máy (zero external dependencies):
   1. Accuracy & False-Positive Protection: Keyword-Only Baseline vs Single-Genre vs 7-Dim + 10-Genre
@@ -6304,7 +6567,7 @@ def _eval_accuracy_comparison(cases: list[dict[str, Any]], rules: dict[str, Any]
                 fp += 1
     methods["single_genre"] = _summarize_clf("7-Dim Single-Genre (general)", tp, fp, tn, fn, slop_s, clean_s)
 
-    # 3. unslop-text v6.3.1 (7-Dim + 10-Genre)
+    # 3. unslop-text v6.4.0 (7-Dim + 10-Genre)
     bm = core.run_benchmark()
     cm = bm["confusion_matrix"]
     methods["unslop_v52"] = {
@@ -6727,7 +6990,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
+unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
 23 lệnh chính:
   lint       Chấm SlopScore 0–100 trên 7 chiều, 10 thể loại, phương ngữ 3 miền & Living Persona
@@ -7695,7 +7958,7 @@ def cmd_spy(args: argparse.Namespace) -> int:
             records = persona_mod.fetch_public_apify_facebook(src, apify_token=token, max_posts=args.max_posts)
         else:
             import urllib.request
-            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.3.1"})
+            req = urllib.request.Request(src, headers={"User-Agent": "unslop-text/6.4.0"})
             with urllib.request.urlopen(req, timeout=25) as resp:
                 html_raw = resp.read(2 * 1024 * 1024).decode("utf-8", errors="replace")
             plain = core.extract_plain_text_from_html(html_raw)
@@ -8322,7 +8585,7 @@ unslop_core.py — Lõi phân tích, chấm điểm 7 chiều, 10 hồ sơ thể
 script, visual_text), Living Persona + Protect-List Seam, bộ phương ngữ 3 miền VN,
 Living Slop Tells, cổng xuất bản 5 bước, dọn rác kỹ thuật an toàn, học corpus định lượng,
 đối chiếu trước/sau bảo toàn dữ kiện, Market Viral Research & ContentBundle v1
-cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
+cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
 Chạy 100% bằng thư viện chuẩn Python 3.10+ (zero external dependencies).
 """
@@ -8351,7 +8614,7 @@ if str(_THIS_DIR) not in sys.path:
 import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
-VERSION = "6.3.1"
+VERSION = "6.4.0"
 BRAND_NAME = "AgentSea"
 REPO_SLUG = "teddiesloco/unslop-text"
 REPO_URL = "https://github.com/teddiesloco/unslop-text"
@@ -8460,6 +8723,9 @@ RULE_PREFILTERS: dict[str, tuple[str, ...]] = {
     "G3_SYMMETRIC_MORAL_CLOSE": ("hãy để", "hãy cho", "hãy nhường", "cứ để", "cứ cho", "cứ nhường", "xin để", "xin cho", "xin nhường"),
     "G3_FAKE_SELF_CORRECTION": ("lúc đầu", "ban đầu", "thoạt đầu", "mới đầu"),
     "G3_IMAGE_NOTE_LEAK": ("gợi ý ảnh", "gợi ý hình", "ý tưởng ảnh", "ý tưởng hình", "prompt ảnh", "prompt hình", "mô tả ảnh", "mô tả hình", "ảnh gợi ý", "hình gợi ý"),
+    "G3_SAFE_DIARY_OPENER": ("mở lại", "ngồi lại", "lục lại", "nhìn lại", "dọn lại", "lật lại", "đọc lại", "ngẫm lại"),
+    "G3_VAGUE_PEOPLE_ANAPHORA": ("có người", "người thì", "có chị", "có anh", "có khách"),
+    "G3_SAFE_TIDY_WRAPUP": ("gọn gàng", "rõ ràng", "tử tế", "tươm tất", "chỉn chu", "đủ đầy", "đôi khi chỉ cần"),
 }
 
 
@@ -11308,7 +11574,7 @@ def run_benchmark(eval_path: pathlib.Path | None = None) -> dict[str, Any]:
 ```python
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -11395,6 +11661,16 @@ THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
 SIMILE_RE = re.compile(r"(?<![^\W_])(?:giống như|giống hệt|chẳng khác gì|như thể|tựa như|y như)(?![^\W_])")
 IMAGINE_RE = re.compile(r"(?<![^\W_])(?:hình dung|tưởng tượng)(?![^\W_])")
 VAGUE_OPEN_RE = re.compile(r"(?:có những|có một|có lúc|có khi|đôi khi|hình dung|tưởng tượng)(?![^\W_])")
+DIARY_OPEN_RE = re.compile(
+    r"^(?:chiều|tối|sáng|trưa|đêm|hôm|cuối tuần)\s+(?:nay|qua|kia|trước),?\s+"
+    r"(?:mình|tôi|tui|em)\s+(?:mở lại|ngồi lại|lục lại|nhìn lại|dọn lại|lật lại|đọc lại|ngẫm lại)(?![^\W_])"
+)
+VAGUE_PEOPLE_CLAUSE_RE = re.compile(
+    r"(?:^|(?<=[.!?\n])|\s)(?:có (?:người|anh|chị|em|bạn|bữa|lúc|khi)|cũng có (?:người|những người|cuộc)|người thì)\s+[^.!?\n]{4,70}"
+)
+DIALOGUE_LINE_RE = re.compile(
+r'^\s*(?:["“\'—–-]|(?:anh|chị|em|bạn|khách|sếp|thầy|cô|bà|ông|tui|mình)\s+(?:nói|hỏi|nhắn|kêu|bảo)\s*:)'
+)
 
 PRON_TUI = frozenset({"tui"})
 PRON_TOI = frozenset({"tôi"})
@@ -11491,6 +11767,14 @@ STORY_FEATURE_LABELS: dict[str, str] = {
     "imagine_p100": "Dựng cảnh 'hình dung/tưởng tượng' /100 chữ",
     "vague_opener": "Câu mở phiếm chỉ (Có những/Có một/Đôi khi/Hình dung…)",
     "two_sided_close": "Đoạn cuối 2–3 câu có vế 'Còn …' đối xứng",
+    "hook_words": "Số chữ dòng mở đầu (hook)",
+    "wall_para_ratio": "Tỷ lệ đoạn dài ≥ 45 chữ ('viết cục')",
+    "short_para_ratio": "Tỷ lệ đoạn ngắn ≤ 18 chữ",
+    "para_len_cv": "Độ biến thiên độ dài đoạn (CV)",
+    "dialogue_ratio": "Tỷ lệ dòng thoại / trích dẫn",
+    "diary_opener": "Mở bài kiểu nhật ký an toàn ('Chiều nay mình mở lại…')",
+    "vague_people_anaphora_p100": "Lặp liệt kê phiếm chỉ 'Có người… Có người…' /100 chữ",
+    "concrete_anchor_p100": "Mốc/số liệu cụ thể /100 chữ",
 }
 STORY_FEATURE_NAMES: tuple[str, ...] = tuple(STORY_FEATURE_LABELS)
 HUMANNESS_FEATURES: tuple[str, ...] = FEATURE_NAMES + STORY_FEATURE_NAMES
@@ -11762,14 +12046,31 @@ def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
     names = FEATURE_NAMES
     if story:
         last_sents = core.split_sentences(paras[-1]) if paras else []
+        first_line_low = lines[0].lower().strip() if lines else ""
+        first_sent_low = sents[0]["text"].lower() if sents else ""
+        para_mean = statistics.fmean(para_words) if para_words else 0.0
+        vague_people_hits = len(VAGUE_PEOPLE_CLAUSE_RE.findall(low))
+        anchor_hits = (
+            len(core.NUMBER_UNIT_RE.findall(norm))
+            + len(core.TIME_DATE_RE.findall(norm))
+            + len(core.QUOTE_RE.findall(norm))
+        )
         feats.update({
             "multi_sent_para_ratio": multi_sent_paras / len(paras) if paras else 0.0,
             "simile_p100": len(SIMILE_RE.findall(low)) * per100,
             "imagine_p100": len(IMAGINE_RE.findall(low)) * per100,
-            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(sents[0]["text"].lower()) else 0.0,
+            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(first_sent_low) else 0.0,
             "two_sided_close": 1.0 if 2 <= len(last_sents) <= 3 and any(
                 s["words"][0].lower() == "còn" for s in last_sents[1:]
             ) else 0.0,
+            "hook_words": float(len(core.WORD_RE.findall(lines[0]))) if lines else 0.0,
+            "wall_para_ratio": sum(1 for pw in para_words if pw >= 45) / len(para_words) if para_words else 0.0,
+            "short_para_ratio": sum(1 for pw in para_words if pw <= 18) / len(para_words) if para_words else 0.0,
+            "para_len_cv": (statistics.pstdev(para_words) / para_mean) if len(para_words) >= 2 and para_mean > 0 else 0.0,
+            "dialogue_ratio": sum(1 for ln in lines if DIALOGUE_LINE_RE.match(ln)) / n_lines if n_lines else 0.0,
+            "diary_opener": 1.0 if (DIARY_OPEN_RE.match(first_line_low) or DIARY_OPEN_RE.match(first_sent_low)) else 0.0,
+            "vague_people_anaphora_p100": (vague_people_hits * per100) if vague_people_hits >= 2 else 0.0,
+            "concrete_anchor_p100": anchor_hits * per100,
         })
         names = HUMANNESS_FEATURES
     return {name: round(float(feats[name]), 6) for name in names}
@@ -11777,7 +12078,92 @@ def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
 
 # ---------------------------------------------------------------- hồ sơ văn phong
 
-_Row = tuple[dict[str, float], list[float], float]
+_Row = tuple[dict[str, float], list[float], float, dict[str, Any]]
+
+
+def _doc_structure_meta(text: str, feats: dict[str, float]) -> dict[str, Any]:
+    """Tóm tắt nhãn cấu trúc 1 bài (không giữ text thô) để tổng hợp structure_dna của corpus."""
+    norm = _nfc(text).strip()
+    lines = [ln for ln in norm.split("\n") if ln.strip()]
+    paras = [blk for blk in BLANK_SPLIT_RE.split(norm) if blk.strip()] if norm else []
+    para_ws = [len(core.WORD_RE.findall(p)) for p in paras]
+    n_words = len(core.WORD_RE.findall(norm))
+    if n_words <= 35:
+        fmt = "micro"
+    elif n_words <= 120:
+        fmt = "short_caption"
+    elif n_words <= 320:
+        fmt = "medium_post"
+    else:
+        fmt = "longform"
+
+    first_ln = lines[0].strip() if lines else ""
+    hook_w = len(core.WORD_RE.findall(first_ln))
+    if first_ln.endswith("?"):
+        hook_type = "question"
+    elif DIALOGUE_LINE_RE.match(first_ln):
+        hook_type = "dialogue_quote"
+    elif core.NUMBER_UNIT_RE.search(first_ln) or core.TIME_DATE_RE.search(first_ln) or NUMBER_RE.search(first_ln):
+        hook_type = "number_time"
+    elif hook_w <= 11:
+        hook_type = "direct_punch"
+    else:
+        hook_type = "narrative"
+
+    last_para = paras[-1].strip() if paras else ""
+    last_w = len(core.WORD_RE.findall(last_para))
+    if last_para.endswith("?") or CTA_RE.search(last_para.lower()):
+        close_type = "question_cta"
+    elif MORAL_RE.search(last_para.lower()):
+        close_type = "moral"
+    elif last_para.endswith(("...", "…")) or last_w <= 8:
+        close_type = "open_cut"
+    elif last_w <= 16:
+        close_type = "short_punch"
+    else:
+        close_type = "wrap_up"
+
+    n_para = len(para_ws) or 1
+    return {
+        "fmt": fmt,
+        "hook_words": float(hook_w),
+        "hook_type": hook_type,
+        "close_type": close_type,
+        "short_para_ratio": sum(1 for pw in para_ws if pw <= 18) / n_para if para_ws else 0.0,
+        "wall_para_ratio": sum(1 for pw in para_ws if pw >= 45) / n_para if para_ws else 0.0,
+        "has_bullet": 1.0 if feats["bullet_line_ratio"] > 0 else 0.0,
+        "has_numbered": 1.0 if feats["numbered_line_ratio"] > 0 else 0.0,
+        "has_dialogue": 1.0 if any(DIALOGUE_LINE_RE.match(ln) for ln in lines) else 0.0,
+    }
+
+
+def _aggregate_structure_dna(metas: list[dict[str, Any]], ref_q: dict[str, list[float]]) -> dict[str, Any]:
+    n = len(metas) or 1
+    def dist(key: str, buckets: tuple[str, ...]) -> dict[str, float]:
+        c = Counter(m[key] for m in metas)
+        return {b: round(c[b] / n, 3) for b in buckets}
+
+    hook_qs = _quantiles(m["hook_words"] for m in metas)
+    return {
+        "format_mix": dist("fmt", ("micro", "short_caption", "medium_post", "longform")),
+        "hook_profile": {
+            "hook_words_p25_p50_p75": [round(hook_qs[1], 1), round(hook_qs[2], 1), round(hook_qs[3], 1)],
+            "fast_hook_pct": round(sum(1 for m in metas if m["hook_words"] <= 11) / n, 3),
+            "types_pct": dist("hook_type", ("direct_punch", "question", "number_time", "dialogue_quote", "narrative")),
+        },
+        "layout_profile": {
+            "one_line_para_p50": round(ref_q["one_line_para_ratio"][2], 3),
+            "short_para_ratio": round(statistics.fmean(m["short_para_ratio"] for m in metas), 3),
+            "wall_para_ratio": round(statistics.fmean(m["wall_para_ratio"] for m in metas), 3),
+            "bullet_post_pct": round(sum(m["has_bullet"] for m in metas) / n, 3),
+            "numbered_post_pct": round(sum(m["has_numbered"] for m in metas) / n, 3),
+            "dialogue_post_pct": round(sum(m["has_dialogue"] for m in metas) / n, 3),
+            "para_words_p50": round(ref_q["para_words_mean"][2], 1),
+            "para_words_p90": round(ref_q["para_words_max"][3], 1),
+            "blank_line_ratio_p50": round(ref_q["blank_line_ratio"][2], 3),
+        },
+        "closing_profile": dist("close_type", ("short_punch", "open_cut", "question_cta", "moral", "wrap_up")),
+    }
 
 
 def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> dict[str, Any]:
@@ -11792,7 +12178,8 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
         text = _nfc(d.get("text", "")).strip()
         if not text:
             continue
-        rows.append((extract_features(text), _function_freqs(_tokens(text)), _engagement(d)))
+        feats_doc = extract_features(text)
+        rows.append((feats_doc, _function_freqs(_tokens(text)), _engagement(d), _doc_structure_meta(text, feats_doc)))
     if not rows:
         raise ValueError("Corpus rỗng: cần ít nhất 1 bài có trường văn bản.")
     profile, top_idx = _profile_stats(rows, label)
@@ -11800,15 +12187,15 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
     if profile["reference"] == "top":
         method = "non_top_holdout"
         top_set = set(top_idx)
-        dists = [_distance(f, fr, profile)["distance"] for i, (f, fr, _) in enumerate(rows) if i not in top_set]
+        dists = [_distance(f, fr, profile)["distance"] for i, (f, fr, _, _) in enumerate(rows) if i not in top_set]
     elif len(rows) >= SPLIT_HALF_MIN_DOCS:
         method = "split_half"
         for part in (0, 1):
             half, _ = _profile_stats([r for i, r in enumerate(rows) if i % 2 != part], label)
-            dists += [_distance(f, fr, half)["distance"] for i, (f, fr, _) in enumerate(rows) if i % 2 == part]
+            dists += [_distance(f, fr, half)["distance"] for i, (f, fr, _, _) in enumerate(rows) if i % 2 == part]
     else:
         method = "in_sample"
-        dists = [_distance(f, fr, profile)["distance"] for f, fr, _ in rows]
+        dists = [_distance(f, fr, profile)["distance"] for f, fr, _, _ in rows]
     dists.sort()
     profile["calibration"] = {
         "method": method,
@@ -11839,6 +12226,7 @@ def _profile_stats(rows: list[_Row], label: str | None) -> tuple[dict[str, Any],
         "std": [round(statistics.pstdev(col), 6) for col in fw_cols],
         "ref_mean": [round(statistics.fmean(col[i] for i in ref_idx), 6) for col in fw_cols],
     }
+    structure_dna = _aggregate_structure_dna([rows[i][3] for i in ref_idx], quantiles[reference])
     return {
         "schema": "unslop.corpus_profile.v1",
         "schema_version": core.VERSION,
@@ -11852,6 +12240,7 @@ def _profile_stats(rows: list[_Row], label: str | None) -> tuple[dict[str, Any],
         "quantile_levels": [int(q * 100) for q in QUANTILE_LEVELS],
         "quantiles": quantiles,
         "burrows": burrows,
+        "structure_dna": structure_dna,
     }, top_idx
 
 
@@ -12029,6 +12418,103 @@ def _feature_label(name: str) -> str:
     return f"Hư từ '{name[3:]}'" if name.startswith("fw:") else FEATURE_LABELS[name]
 
 
+def _build_writing_blueprint(
+    profile: dict[str, Any], q: dict[str, list[float]], main_pron: list[str], particles: list[str], distinctive: list[dict[str, Any]]
+) -> dict[str, Any]:
+    sd = profile.get("structure_dna") or {}
+    fmt_mix = sd.get("format_mix") or {}
+    hook_p = sd.get("hook_profile") or {}
+    lay_p = sd.get("layout_profile") or {}
+    close_p = sd.get("closing_profile") or {}
+
+    words_lo, words_med, words_hi = (round(math.expm1(q["words_log"][i])) for i in (1, 2, 3))
+    one_line_p50 = lay_p.get("one_line_para_p50", q["one_line_para_ratio"][2])
+    wall_ratio = lay_p.get("wall_para_ratio", 0.0)
+    bullet_pct = lay_p.get("bullet_post_pct", 0.0)
+
+    if words_med <= 90 and one_line_p50 >= 0.65:
+        fmt_arch = f"Status/Caption ngắn gãy gọn ({words_lo}–{words_hi} chữ, xuống dòng liên tục)"
+    elif words_med <= 220 and one_line_p50 >= 0.5:
+        fmt_arch = f"Bài MXH nhịp thoáng 1–2 dòng ({words_lo}–{words_hi} chữ)"
+    elif bullet_pct >= 0.35:
+        fmt_arch = f"Bài chia bước/checklist cấu trúc ({words_lo}–{words_hi} chữ)"
+    elif words_med >= 350:
+        fmt_arch = f"Bài phân tích / kể chuyện sâu ({words_lo}–{words_hi} chữ)"
+    else:
+        fmt_arch = f"Bài kể chuyện / chia sẻ đời thực ({words_lo}–{words_hi} chữ)"
+
+    hw_qs = hook_p.get("hook_words_p25_p50_p75") or [6, 11, 17]
+    types_pct = hook_p.get("types_pct") or {}
+    top_hook = max(types_pct.items(), key=lambda kv: kv[1])[0] if types_pct else "direct_punch"
+    hook_desc = {
+        "direct_punch": "tuyên bố trực diện/va chạm ngay",
+        "question": "câu hỏi gãi đúng chỗ ngứa",
+        "number_time": "con số/mốc thời gian thật",
+        "dialogue_quote": "câu thoại hoặc cảnh va chạm thật",
+        "narrative": "vào thẳng tình huống có nhân vật/hành động",
+    }.get(top_hook, "vào thẳng ý chính")
+    hook_rule = (
+        f"Dòng mở {int(round(hw_qs[0]))}–{int(round(hw_qs[2]))} chữ ({hook_desc}); "
+        "TRÁNH mở nhật ký an toàn hay mở phiếm chỉ."
+    )
+
+    para_lo, para_hi = round(q["para_words_mean"][1], 1), round(q["para_words_mean"][3], 1)
+    pmax_hi = round(q["para_words_max"][3])
+    if wall_ratio <= 0.12:
+        wall_warn = f"tuyệt đối tránh viết đoạn cục >{max(35, min(pmax_hi, 45))} chữ"
+    else:
+        wall_warn = f"đoạn dài nhất ≤ {max(35, pmax_hi)} chữ, xen kẽ câu chuyển 1 dòng"
+    list_note = f", dùng gạch đầu dòng ({bullet_pct:.0%} bài có list)" if bullet_pct >= 0.25 else ""
+    layout_rule = (
+        f"Đoạn trung bình {para_lo}–{para_hi} chữ, tỷ lệ đoạn 1 dòng ~{one_line_p50:.0%}, "
+        f"tách đoạn bằng dòng trống ({q['blank_line_ratio'][2]:.0%} dòng trống){list_note}; {wall_warn}."
+    )
+
+    rhythm_rule = (
+        f"Câu trung vị {q['sent_len_median'][2]:.0f} chữ ({q['short_sent_ratio'][2]:.0%} câu ≤5 chữ, "
+        f"mở chữ thường {q['lowercase_start_ratio'][2]:.0%}); dấu câu/100 chữ: "
+        f"'...' {q['ellipsis_p100'][2]:.1f}, '!' {q['exclaim_p100'][2]:.1f}, '?' {q['question_p100'][2]:.1f}."
+    )
+
+    voice_rule = (
+        f"Xưng hô: {', '.join(w.split(' (')[0] for w in main_pron) or 'giữ giọng trung tính/ngôi 1 gọn'}"
+        f" · gọi người đọc: {q['pron_audience_p100'][2]:.1f}/100 chữ"
+        + (f" · tiểu từ: {', '.join(particles[:4])}" if particles else "")
+        + (f" · nha/nè/hen/á: {q['particle_south_p100'][2]:.1f}/100 chữ" if q['particle_south_p100'][3] > 0 else "")
+        + "."
+    )
+
+    top_close = max(close_p.items(), key=lambda kv: kv[1])[0] if close_p else "short_punch"
+    close_map = {
+        "short_punch": "Chốt 1 câu ngắn sắc ≤15 chữ, không răn dạy",
+        "open_cut": "Kết gọn hoặc bỏ lửng, không giải thích thừa",
+        "question_cta": "Kết bằng 1 câu hỏi thật hoặc lời mời bình luận gọn",
+        "moral": "Đúc kết ngắn thực tế bằng giọng trải nghiệm, tránh văn răn dạy đối xứng",
+        "wrap_up": "Chốt vừa đủ ý bằng hành động cụ thể tiếp theo",
+    }
+    closing_rule = close_map.get(top_close, "Kết gọn bằng 1 ý sắc") + "."
+
+    avoid = []
+    for d_item in distinctive:
+        if d_item["d"] <= -0.35:
+            avoid.append(f"Giảm {d_item['label'].lower()} (corpus TB {d_item['label_mean']} < AI {d_item['negative_mean']})")
+        if len(avoid) >= 4:
+            break
+    if not avoid:
+        avoid = ["Tránh đoạn văn dày chữ và câu chuyển 'tuy nhiên/bên cạnh đó/vì vậy'."]
+
+    return {
+        "format_archetype": fmt_arch,
+        "format_mix": fmt_mix,
+        "hook_rule": hook_rule,
+        "layout_rule": layout_rule,
+        "rhythm_rule": rhythm_rule,
+        "voice_rule": voice_rule,
+        "closing_rule": closing_rule,
+        "avoid_list": avoid,
+    }
+
+
 def style_card(label: str) -> dict[str, Any]:
     """Thẻ mô tả giọng (≤ 25 dòng, tiếng Việt) sinh từ profile.json — chỉ số liệu, không có văn bản gốc.
 
@@ -12100,12 +12586,21 @@ def style_card(label: str) -> dict[str, Any]:
             lines.append(f"  (không có đặc trưng nào chênh d ≥ {CARD_MIN_EFFECT})")
     else:
         lines.append("Chưa calibrate: chạy `unslop corpus calibrate` để thêm đặc trưng phân biệt với bài AI.")
+    blueprint = _build_writing_blueprint(profile, q, main_pron, particles, distinctive)
+    lines.extend([
+        f"Khuôn bài chủ lực: {blueprint['format_archetype']}.",
+        f"Khuôn mở bài: {blueprint['hook_rule']}",
+        f"Khuôn bố cục: {blueprint['layout_rule']}",
+        f"Khuôn kết bài: {blueprint['closing_rule']}",
+    ])
     return {
         "label": profile["label"],
         "reference": ref,
         "calibrated": bool(clf),
         "lines": lines,
         "distinctive": distinctive,
+        "structure_dna": profile.get("structure_dna"),
+        "writing_blueprint": blueprint,
     }
 
 
@@ -12113,6 +12608,49 @@ def style_card(label: str) -> dict[str, Any]:
 
 def _fmt(x: float) -> str:
     return f"{x:.2f}".rstrip("0").rstrip(".")
+
+
+def _gap_action(name: str, val: float, lo: float, hi: float, direction: str) -> str:
+    if name in {"one_line_para_ratio", "blank_line_ratio"} and direction == "tăng":
+        return "Tách các đoạn dài thành câu/đoạn 1 dòng ngăn bởi dòng trống cho thoáng mắt."
+    if name in {"para_words_mean", "para_words_max"} and direction == "giảm":
+        return f"Cắt bớt các đoạn dày quá {max(20, round(hi))} chữ, không viết 1 cục."
+    if name in {"sent_len_mean", "sent_len_median"} and direction == "giảm":
+        return f"Rút ngắn câu xuống tầm {max(5, round(lo))}–{round(hi)} chữ, ngắt nhịp dứt khoát."
+    if name == "short_sent_ratio" and direction == "tăng":
+        return "Chêm thêm câu ngắn ≤5 chữ để tạo nhịp đấm."
+    if name == "ai_connector_p100" and direction == "giảm":
+        return "Xóa bớt từ nối văn viết (bên cạnh đó/tuy nhiên/hơn nữa/vì vậy)."
+    if name == "moral_ending" and direction == "giảm":
+        return "Bỏ câu chốt khuyên đời/bài học đạo lý; đổi sang chi tiết thực hoặc câu ngắn sắc."
+    if name == "ellipsis_p100" and direction == "tăng":
+        return "Thêm nhịp ngắt '...' tự nhiên kiểu văn nói."
+    if name == "lowercase_start_ratio" and direction == "tăng":
+        return "Có thể mở vài câu phụ/cảm thán tự nhiên bằng chữ thường theo đúng giọng mẫu."
+    return f"Nên {direction} về dải {_fmt(lo)}–{_fmt(hi)}."
+
+
+def _structural_alerts(norm: str, feats: dict[str, float], profile: dict[str, Any]) -> list[str]:
+    alerts: list[str] = []
+    lines = [ln.strip() for ln in norm.split("\n") if ln.strip()]
+    paras = [blk for blk in BLANK_SPLIT_RE.split(norm) if blk.strip()] if norm else []
+    para_ws = [len(core.WORD_RE.findall(p)) for p in paras]
+    first_low = lines[0].lower() if lines else ""
+    if first_low and DIARY_OPEN_RE.match(first_low):
+        alerts.append("Dòng mở đầu dính khuôn nhật ký an toàn ('Chiều nay mình mở lại…'): thay bằng tình huống va chạm hoặc con số thật.")
+    if len(VAGUE_PEOPLE_CLAUSE_RE.findall(norm.lower())) >= 2:
+        alerts.append("Lặp liệt kê phiếm chỉ ('Có người… Có người…'): thay bằng 1–2 chuyện cụ thể có tên việc/mốc giờ.")
+    sd = profile.get("structure_dna") or {}
+    hook_qs = (sd.get("hook_profile") or {}).get("hook_words_p25_p50_p75")
+    if lines and hook_qs:
+        hw = len(core.WORD_RE.findall(lines[0]))
+        if hw > max(15, round(hook_qs[2] * 1.4)) and hook_qs[1] <= 12:
+            alerts.append(f"Câu mở bài hơi dài ({hw} chữ vs mẫu thường ≤{round(hook_qs[2])} chữ): rút dòng 1 gọn để giữ mắt 3 giây đầu.")
+    wall_p = (sd.get("layout_profile") or {}).get("wall_para_ratio", 0.2)
+    cur_wall = (sum(1 for w in para_ws if w >= 45) / len(para_ws)) if para_ws else 0.0
+    if cur_wall >= 0.25 and wall_p <= 0.12:
+        alerts.append("Bài còn nhiều đoạn dài ≥45 chữ ('viết cục'): chẻ xuống từng đoạn 1–2 dòng ngắn.")
+    return alerts
 
 
 def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOLD) -> dict[str, Any]:
@@ -12148,13 +12686,15 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         x = feats[name]
         lo, hi = ref_q[name][1], ref_q[name][3]
         direction = "tăng" if x < lo else "giảm"
+        action = _gap_action(name, x, lo, hi, direction)
         gaps.append({
             "feature": name,
             "label": FEATURE_LABELS[name],
             "value": round(x, 3),
             "typical": [round(lo, 3), round(hi, 3)],
             "distance": round(d, 3),
-            "suggestion": f"{FEATURE_LABELS[name]}: nháp {_fmt(x)}, bài mẫu thường {_fmt(lo)}–{_fmt(hi)} → nên {direction}.",
+            "action": action,
+            "suggestion": f"{FEATURE_LABELS[name]}: nháp {_fmt(x)}, mẫu {_fmt(lo)}–{_fmt(hi)} → {action}",
         })
     b = profile["burrows"]
     fw_gaps: list[dict[str, Any]] = []
@@ -12170,6 +12710,7 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
             "z": round(z, 2),
             "suggestion": f"Hư từ '{word}' → {'dùng tự nhiên nhiều hơn' if z < 0 else 'bớt lại'} (bài mẫu ~{_fmt(b['ref_mean'][i])}/1000 chữ).",
         })
+    structure_alerts = _structural_alerts(norm, feats, profile)
     return {
         "label": profile["label"],
         "fit_score": fit,
@@ -12181,9 +12722,10 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         "feature_distance": round(dist["feature_distance"], 4),
         "burrows_delta": round(dist["burrows_delta"], 4),
         "reference": profile["reference"],
+        "structure_alerts": structure_alerts,
         "gaps": gaps,
         "function_word_gaps": fw_gaps,
-        "suggestions": [g["suggestion"] for g in gaps] + [g["suggestion"] for g in fw_gaps],
+        "suggestions": structure_alerts + [g["suggestion"] for g in gaps] + [g["suggestion"] for g in fw_gaps],
     }
 
 
@@ -12194,7 +12736,7 @@ def _bm25_terms(tokens: list[str]) -> list[str]:
     return content + [f"{a} {b}" for a, b in zip(tokens, tokens[1:]) if a not in _BM25_STOP or b not in _BM25_STOP]
 
 
-def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1500) -> dict[str, Any]:
+def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1500, target_words: int | None = None) -> dict[str, Any]:
     """Lấy k bài mẫu gần chủ đề nhất (BM25 unigram + bigram) có cộng điểm log-tương tác."""
     docs = _load_docs(label)
     q_terms = set(_bm25_terms(_tokens(query)))
@@ -12221,6 +12763,12 @@ def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1
             if bm25 <= 0:
                 continue
             boost = 1.0 + ENGAGEMENT_BOOST * math.log1p(max(0.0, float(d.get("engagement", 0.0)))) / max_log
+            head = _nfc(d["text"]).lstrip().split("\n", 1)[0].lower()
+            if VAGUE_OPEN_RE.match(head) or IMAGINE_RE.match(head) or DIARY_OPEN_RE.match(head):
+                boost *= 0.25
+            if target_words and target_words > 0:
+                doc_w = max(1, len(core.WORD_RE.findall(d["text"])))
+                boost *= 1.0 / (1.0 + 0.35 * abs(math.log1p(doc_w) - math.log1p(target_words)))
             scored.append((bm25 * boost, bm25, i))
         scored.sort(key=lambda s: (-s[0], s[2]))
         for rank, (score, bm25, i) in enumerate(scored[: max(1, int(k))], 1):
@@ -12700,7 +13248,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 """
-unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.3.1 (AgentSea · Apache-2.0).
+unslop_mcp.py — Máy chủ MCP stdio chuẩn JSON-RPC 2.0 cho unslop-text v6.4.0 (AgentSea · Apache-2.0).
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Content-Length header.
@@ -12836,6 +13384,8 @@ TOOLS: list[dict[str, Any]] = [
                 "persona_profile": {"type": "object"},
                 "is_html": {"type": "boolean", "default": False},
                 "target_archetype": {"type": "string", "description": "Mã khuôn AR-01..AR-12 (tùy chọn)."},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus văn phong để chạy thêm Cổng 6 (tùy chọn)."},
+                "check_humanness": {"type": "boolean", "default": False, "description": "Bật mô hình kiểm văn người thật (Cổng 6)."},
             },
             "required": ["text"],
         },
@@ -13162,8 +13712,14 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_list",
-        "description": "Liệt kê các corpus văn phong riêng đã nạp (nhãn, số bài, số bài top tương tác) kèm `style_card`: thẻ mô tả giọng ≤ 25 dòng chỉ gồm số liệu (dải p25–p75 nhóm top 20%, đặc trưng phân biệt với bài AI), không có văn bản gốc. Trong --public-safe chỉ hiện nhãn có trong UNSLOP_PUBLIC_CORPORA.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "description": "Liệt kê các corpus văn phong riêng đã nạp kèm `style_card` & `writing_blueprint` (không chứa văn bản gốc). Truyền `label` để lấy chi tiết 1 corpus; truyền `summary_only=true` để chỉ lấy tóm tắt gọn tiết kiệm token.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string", "description": "Lọc đúng 1 nhãn corpus cần xem full writing_blueprint (tùy chọn)."},
+                "summary_only": {"type": "boolean", "default": False, "description": "Chỉ trả tóm tắt format_archetype thay vì full style_card."},
+            },
+        },
     },
     {
         "name": "unslop_corpus_fit",
@@ -13187,6 +13743,7 @@ TOOLS: list[dict[str, Any]] = [
                 "query": {"type": "string"},
                 "label": {"type": "string"},
                 "k": {"type": "integer", "default": 3, "minimum": 1, "maximum": 10},
+                "target_words": {"type": "integer", "minimum": 5, "description": "Ưu tiên bài mẫu gần độ dài mục tiêu (tùy chọn)."},
             },
             "required": ["query", "label"],
         },
@@ -13264,16 +13821,41 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         is_html = bool(arguments.get("is_html", False))
         plain = core.extract_plain_text_from_html(raw) if is_html else raw
         persona = _resolve_persona_arg(arguments, public_safe=public_safe)
-        res = core.run_publish_gate(
-            plain,
-            label="mcp-input",
-            genre=str(arguments.get("genre", "social")),
-            dialect=arguments.get("dialect"),
-            persona_profile=persona,
-            include_custom_tells=(not public_safe),
-            raw_html=(raw if is_html else None),
-            target_archetype=arguments.get("target_archetype"),
+        raw_corpus = arguments.get("corpus_label")
+        resolved_corpus = (
+            _corpus_label_arg({"label": raw_corpus}, public_safe=public_safe)
+            if raw_corpus not in (None, "")
+            else None
         )
+        check_hum = bool(arguments.get("check_humanness", False))
+        try:
+            res = core.run_publish_gate(
+                plain,
+                label="mcp-input",
+                genre=str(arguments.get("genre", "social")),
+                dialect=arguments.get("dialect"),
+                persona_profile=persona,
+                include_custom_tells=(not public_safe),
+                raw_html=(raw if is_html else None),
+                target_archetype=arguments.get("target_archetype"),
+                corpus_label=resolved_corpus,
+                humanness_model=(True if check_hum else None),
+            )
+        except FileNotFoundError:
+            if public_safe and check_hum:
+                raise FileNotFoundError("Chưa có mô hình humanness mặc định trên máy chủ.") from None
+            raise
+        if public_safe and isinstance(res.get("corpus_style"), dict):
+            hm = res["corpus_style"].get("humanness")
+            if isinstance(hm, dict):
+                hm.pop("model_path", None)
+            if resolved_corpus and resolved_corpus not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+                res["corpus_style"].pop("copy_risk", None)
+                for g in res.get("gates", []):
+                    if g.get("gate") == 6 and isinstance(g.get("detail"), str):
+                        g["detail"] = " · ".join(
+                            p for p in g["detail"].split(" · ") if not p.startswith("trùng nguyên văn")
+                        )
         if res["passed"] and not public_safe:
             res["support_project"] = _star_card()
         return res
@@ -13482,14 +14064,26 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             return persona_mod.remove_custom_tell(str(arguments["tell_id"]))
         raise ValueError(f"action không hợp lệ: {act}")
     if name == "unslop_corpus_list":
+        filter_label = _corpus_label_arg({"label": arguments["label"]}, public_safe=public_safe) if arguments.get("label") else None
+        summary_only = bool(arguments.get("summary_only", False))
         items = corpus_mod.list_corpora()
         if public_safe:
             allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
             items = [it for it in items if it["label"] in allowed]
+        if filter_label is not None:
+            items = [it for it in items if it["label"] == filter_label]
+            if not items:
+                raise FileNotFoundError(f"Chưa có corpus '{filter_label}'.")
         for it in items:
             try:
-                it["style_card"] = corpus_mod.style_card(it["label"])
+                card = corpus_mod.style_card(it["label"])
                 it["stale"] = False
+                if summary_only:
+                    bp = card.get("writing_blueprint") or {}
+                    it["format_archetype"] = bp.get("format_archetype")
+                    it["style_card"] = None
+                else:
+                    it["style_card"] = card
             except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
                 it["style_card"] = None
                 it["stale"] = True
@@ -13507,7 +14101,8 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         if public_safe and label not in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
             raise ValueError(f"Bài mẫu nguyên văn của corpus '{label}' bị khóa trong --public-safe (thiếu trong UNSLOP_PUBLIC_EXEMPLARS).")
         k = min(10, max(1, int(arguments.get("k", 3))))
-        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k)
+        tw = arguments.get("target_words")
+        return corpus_mod.retrieve_exemplars(str(arguments["query"]), label, k=k, target_words=int(tw) if tw else None)
     if name == "unslop_humanness_score":
         model_path = arguments.get("model_path")
         if not public_safe:
@@ -13701,7 +14296,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 unslop_persona.py — Living Identity Engine, Adaptive Onboarding Interview,
-Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.3.1.
+Protect-List Seam, Edit-Diff Calibration & Living Slop Tell Ingestion cho unslop-text v6.4.0.
 
 Zero-dependency (chỉ dùng thư viện chuẩn Python 3.10+).
 Lưu trữ cục bộ an toàn tại $UNSLOP_HOME (mặc định ~/.unslop):
@@ -13922,7 +14517,7 @@ def _as_list(val: Any) -> list[str]:
 
 
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
-    """Chuẩn hóa đối tượng Persona v6.3.1 với các giá trị mặc định sạch và an toàn."""
+    """Chuẩn hóa đối tượng Persona v6.4.0 với các giá trị mặc định sạch và an toàn."""
     resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
@@ -13978,7 +14573,7 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "slug": resolved_slug,
         "display_name": str(data.get("display_name") or resolved_slug).strip(),
         "role": str(data.get("role") or "").strip(),
@@ -14106,7 +14701,7 @@ def get_interview_step(
         selected = []
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "mode": m,
         "total_questions": len(eligible),
         "total_steps": total_steps,
@@ -14222,7 +14817,7 @@ def calibrate_persona_from_edit(
         saved_path = str(p)
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "slug": updated["slug"],
         "similarity_ratio": round(seq.ratio(), 3),
         "learned": {
@@ -14370,7 +14965,7 @@ def add_custom_tell(
     path = get_custom_tells_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"schema_version": "6.3.1", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"schema_version": "6.4.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
@@ -14385,7 +14980,7 @@ def remove_custom_tell(tell_id: str) -> dict[str, Any]:
     if removed:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps({"schema_version": "6.3.1", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"schema_version": "6.4.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
@@ -14690,7 +15285,7 @@ def clone_persona_from_records(
         saved_path = str(fp)
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
@@ -14727,7 +15322,7 @@ def fetch_public_apify_facebook(
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.3.1"},
+        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.4.0"},
         method="POST",
     )
     try:
@@ -14855,7 +15450,7 @@ def spy_analyze_records(
 
     return {
         "schema": "unslop.spy_report.v1",
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "slug": cloned["slug"],
         "privacy": cloned["privacy"],
         "stylometry_blueprint": bp,
@@ -14917,7 +15512,7 @@ def format_spy_report_markdown(res: dict[str, Any]) -> str:
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
@@ -15145,7 +15740,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -15268,7 +15863,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -15509,7 +16104,7 @@ def build_content_bundle(
     return {
         "schema": "unslop.content_bundle.v1",
         "bundle_minor": "1.1",
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "bundle_id": bundle_id,
         "export_ready": bool(gate_result["passed"]) and (not has_red3),
         "topic": topic or headline,
