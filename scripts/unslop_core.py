@@ -1965,8 +1965,8 @@ def run_publish_gate(
 
 # Chỗ giữ chỗ do người/AI để lại ("[cần bổ sung: …]", "[...]", "[Tên…]"): cấm xuất bản ở chế độ Cổng 6
 PLACEHOLDER_SLOT_RE = re.compile(
-    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\]"
-    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\]",
+    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\](?!\()"
+    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\](?!\()",
     re.IGNORECASE,
 )
 

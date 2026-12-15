@@ -232,6 +232,35 @@ class TestCorpusStyleEngine(unittest.TestCase):
         self.assertTrue(corpus.remove("ex")["removed"])
         self.assertFalse(corpus.remove("ex")["removed"])
 
+    def test_numbers_handled_as_strings_and_markdown_links_are_not_placeholders(self) -> None:
+        huge = corpus.extract_features("mã đơn " + "7" * 5000 + " đã giao")
+        self.assertEqual(huge["round_number_ratio"], 0.0)
+        self.assertEqual(corpus.extract_features("bán 15 cái, 07 cái lỗi, 1.000 đơn")["round_number_ratio"], 1.0)
+        self.assertEqual(corpus.extract_features("còn 12 cái và 05 cái")["round_number_ratio"], 0.0)
+        self.assertEqual(corpus.extract_features("8" * 5000 + "0")["round_number_ratio"], 1.0)
+        self.assertIsNone(core.PLACEHOLDER_SLOT_RE.search("[Đọc thêm…](https://example.com/bai) nha"))
+        self.assertIsNone(core.PLACEHOLDER_SLOT_RE.search("[thêm ảnh](https://example.com/anh)"))
+        self.assertIsNotNone(core.PLACEHOLDER_SLOT_RE.search("Chào [Tên…], mình gửi nha"))
+
+    def test_mcp_list_marks_stale_corpus_instead_of_failing(self) -> None:
+        corpus.ingest("cu", [self.corpus_file])
+        try:
+            prof_path = pathlib.Path(self.ingest_res["path"]).parent / "cu" / "profile.json"
+            prof = json.loads(prof_path.read_text(encoding="utf-8"))
+            prof["feature_names"] = prof["feature_names"][:-7]
+            prof_path.write_text(json.dumps(prof), encoding="utf-8")
+            res = mcp.handle_request(
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "unslop_corpus_list", "arguments": {}}},
+                public_safe=False,
+            )["result"]
+            self.assertFalse(res["isError"])
+            by_label = {c["label"]: c for c in json.loads(res["content"][0]["text"])["corpora"]}
+            self.assertEqual((by_label["cu"]["style_card"], by_label["cu"]["stale"]), (None, True))
+            self.assertFalse(by_label["mau"]["stale"])
+            self.assertIsNotNone(by_label["mau"]["style_card"])
+        finally:
+            corpus.remove("cu")
+
     def test_ingest_private_permissions_and_non_finite_engagement(self) -> None:
         src = self.tmp / "nan.jsonl"
         src.write_text(
@@ -443,7 +472,7 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 self.assertIn("UNSLOP_PUBLIC_EXEMPLARS", locked["content"][0]["text"])
                 ok = self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)
                 self.assertFalse(ok["isError"])
-                self.assertIn("copy_risk", json.loads(ok["content"][0]["text"]))
+                self.assertNotIn("copy_risk", json.loads(ok["content"][0]["text"]))
                 pub_list = json.loads(self._call("unslop_corpus_list", {}, True)["content"][0]["text"])
                 self.assertEqual([c["label"] for c in pub_list["corpora"]], ["pub"])
                 self.assertEqual(pub_list["corpora"][0]["style_card"], corpus.style_card("pub"))
@@ -451,6 +480,8 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 opened = self._call("unslop_corpus_exemplars", ex_args, True)
                 self.assertFalse(opened["isError"])
                 self.assertTrue(json.loads(opened["content"][0]["text"])["exemplars"])
+                fit_open = json.loads(self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)["content"][0]["text"])
+                self.assertIn("copy_risk", fit_open)
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "", "UNSLOP_PUBLIC_EXEMPLARS": "pub"}):
                 self.assertTrue(self._call("unslop_corpus_exemplars", ex_args, True)["isError"])
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": "pub"}):
@@ -467,7 +498,7 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 default_model.unlink()
             with mock.patch.dict(os.environ, {"UNSLOP_PUBLIC_CORPORA": ""}):
                 self.assertTrue(self._call("unslop_corpus_fit", {**fit_args, "label": "pub"}, True)["isError"])
-            self.assertFalse(self._call("unslop_corpus_fit", fit_args, False)["isError"])
+            self.assertIn("copy_risk", json.loads(self._call("unslop_corpus_fit", fit_args, False)["content"][0]["text"]))
             self.assertFalse(self._call("unslop_corpus_exemplars", ex_args, False)["isError"])
             self.assertFalse(self._call("unslop_humanness_score", {"text": AI_DRAFT, "model_path": str(self.model_path)}, False)["isError"])
 

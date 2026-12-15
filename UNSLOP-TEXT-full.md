@@ -10211,8 +10211,8 @@ def run_publish_gate(
 
 # Chỗ giữ chỗ do người/AI để lại ("[cần bổ sung: …]", "[...]", "[Tên…]"): cấm xuất bản ở chế độ Cổng 6
 PLACEHOLDER_SLOT_RE = re.compile(
-    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\]"
-    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\]",
+    r"\[\s*(?:cần bổ sung|bổ sung|cần điền|điền|chèn|thêm|todo|tbd|placeholder)[^\]\n]{0,80}\](?!\()"
+    r"|\[[^\[\]\n]{0,60}(?:\.\.\.|…)[^\[\]\n]{0,20}\](?!\()",
     re.IGNORECASE,
 )
 
@@ -11596,10 +11596,11 @@ def extract_features(text: str) -> dict[str, float]:
     for tok in NUMBER_RE.findall(norm):
         if "," in tok or ("." in tok and not THOUSANDS_RE.fullmatch(tok)):
             continue
-        value = int(tok.replace(".", ""))
-        if value >= 10:
+        # Xử lý trên chuỗi: không đổi sang int (chuỗi số > 4300 chữ số làm int() lỗi)
+        digits = tok.replace(".", "")
+        if len(digits.lstrip("0")) >= 2:
             eligible_nums += 1
-            round_nums += value % 5 == 0
+            round_nums += digits[-1] in "05"
 
     counts = Counter(toks)
     bigrams = Counter(f"{a} {b}" for a, b in zip(toks, toks[1:]))
@@ -12594,9 +12595,10 @@ Hỗ trợ cả 2 kiểu khung truyền stdio: newline-delimited JSON và Conten
 Hỗ trợ cờ `--public-safe` (hoặc biến môi trường `UNSLOP_PUBLIC_SAFE=1`) cho bot phục vụ
 khách công khai: ẩn toàn bộ tool ghi đĩa cục bộ/subprocess (`unslop_star_repo`,
 `unslop_persona_save`, `unslop_tell_manage`), ép `save=False` trên `unslop_persona_calibrate`,
-và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ mở số liệu (list + thẻ giọng, fit,
-copy-risk) khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy); bài mẫu nguyên văn
-(`unslop_corpus_exemplars`) cần thêm nhãn trong `UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
+và dùng `instructions` trung tính. Trong `--public-safe`, corpus riêng chỉ mở số liệu (list + thẻ giọng, fit)
+khi nhãn nằm trong biến môi trường `UNSLOP_PUBLIC_CORPORA` (danh sách phẩy); bài mẫu nguyên văn
+(`unslop_corpus_exemplars`) và `copy_risk` trong fit (dò được văn bản gốc) cần thêm nhãn trong
+`UNSLOP_PUBLIC_EXEMPLARS`; `persona_slug` chỉ nạp được khi nằm
 trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đều khóa.
 
 30 công cụ được mở (27 công cụ trong `--public-safe`):
@@ -13053,7 +13055,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_corpus_fit",
-        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (mô hình đúng giọng riêng nếu đã `unslop corpus calibrate`, ngược lại theo phân vị đặc trưng top 20% + Burrows Delta), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram.",
+        "description": "Chấm độ khớp văn phong 0–100 của bản nháp với corpus bài thật (mô hình đúng giọng riêng nếu đã `unslop corpus calibrate`, ngược lại theo phân vị đặc trưng top 20% + Burrows Delta), kèm gợi ý sửa ngắn và rủi ro chép nguyên văn 8-gram (`copy_risk`; trong --public-safe chỉ trả khi nhãn có trong UNSLOP_PUBLIC_EXEMPLARS vì nó dò được văn bản gốc).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -13373,13 +13375,20 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             allowed = _env_allowlist("UNSLOP_PUBLIC_CORPORA")
             items = [it for it in items if it["label"] in allowed]
         for it in items:
-            it["style_card"] = corpus_mod.style_card(it["label"])
+            try:
+                it["style_card"] = corpus_mod.style_card(it["label"])
+                it["stale"] = False
+            except ValueError:  # hồ sơ/mô hình từ phiên bản khác: vẫn liệt kê, báo cần ingest/calibrate lại
+                it["style_card"] = None
+                it["stale"] = True
         return {"count": len(items), "corpora": items}
     if name == "unslop_corpus_fit":
         label = _corpus_label_arg(arguments, public_safe=public_safe)
         text = str(arguments["text"])
         res = corpus_mod.corpus_fit(text, label, threshold=float(arguments.get("threshold", corpus_mod.DEFAULT_FIT_THRESHOLD)))
-        res["copy_risk"] = corpus_mod.copy_risk(text, label)
+        # copy_risk (kể cả chỉ cờ flagged) cho phép dò từng 8-gram để dựng lại bài gốc → chỉ trả khi được xem nguyên văn
+        if not public_safe or label in _env_allowlist("UNSLOP_PUBLIC_EXEMPLARS"):
+            res["copy_risk"] = corpus_mod.copy_risk(text, label)
         return res
     if name == "unslop_corpus_exemplars":
         label = _corpus_label_arg(arguments, public_safe=public_safe)

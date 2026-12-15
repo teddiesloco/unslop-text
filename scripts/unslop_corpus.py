@@ -367,10 +367,11 @@ def extract_features(text: str) -> dict[str, float]:
     for tok in NUMBER_RE.findall(norm):
         if "," in tok or ("." in tok and not THOUSANDS_RE.fullmatch(tok)):
             continue
-        value = int(tok.replace(".", ""))
-        if value >= 10:
+        # Xử lý trên chuỗi: không đổi sang int (chuỗi số > 4300 chữ số làm int() lỗi)
+        digits = tok.replace(".", "")
+        if len(digits.lstrip("0")) >= 2:
             eligible_nums += 1
-            round_nums += value % 5 == 0
+            round_nums += digits[-1] in "05"
 
     counts = Counter(toks)
     bigrams = Counter(f"{a} {b}" for a, b in zip(toks, toks[1:]))
