@@ -3165,7 +3165,7 @@ def humanize_line_audit(
                     flags.append(f"{rid}: {f.get('label', '')}")
                     if f.get("fix"):
                         cuts.append(str(f["fix"]))
-        if genre in ("social", "micro_social") and wc > 32 and (corpus_label in ("web5", "bantron", "hormozi", "butcher", None)):
+        if genre in ("social", "micro_social") and wc > 32 and len(WORD_RE.findall(text)) < 260:
             flags.append(f"dòng dài ({wc} chữ) khó thở trên mobile")
             cuts.append("chẻ thành 2 câu ngắn hoặc cắt bỏ 25% chữ giải thích")
         if flags:
@@ -3182,13 +3182,13 @@ def humanize_line_audit(
     tui_cnt = len(re.findall(r"\btui\b", low_all))
     alive_cnt = len(_COLLOQUIAL_ALIVE_RE.findall(text))
     global_flags: list[str] = []
-    if tui_cnt >= 1 and alive_cnt == 0 and (corpus_label == "web5" or genre == "social"):
+    if tui_cnt >= 1 and alive_cnt == 0 and genre in ("social", "micro_social"):
         global_flags.append(
             "Fake colloquial cosplay: có gắn chữ 'tui' nhưng 0 khẩu ngữ sống/tự giễu/ngoặc đơn/cười nhẹ — đọc vẫn như văn giáo trình dịch."
         )
-    if corpus_label == "lpfb" and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
+    if genre in ("social", "editorial", "longform") and re.search(r"(?:^|\n)\s*(?:chị|anh|cô)\s+chủ\s+(?:shop|quán|tiệm)", low_all):
         global_flags.append(
-            "Sai bản chất lpfb: đang bịa truyện ngắn ngôi 3 ('Chị chủ shop...') thay vì nêu luận điểm gai góc + góc nhìn trực diện ngôi 1."
+            "Tránh bịa truyện ngắn ngôi 3 ('Chị chủ shop...') trong bài chia sẻ chuyên sâu — dùng luận điểm gai góc + góc nhìn trực diện ngôi 1."
         )
 
     g5 = gen5_depolish_scan(text, raw_notes=raw_notes)

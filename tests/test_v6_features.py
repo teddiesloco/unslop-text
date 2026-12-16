@@ -665,19 +665,19 @@ class TestV6Features(unittest.TestCase):
         self.assertEqual(res_hum["gen5_count"], 0)
         self.assertTrue(res_hum["raw_note_grounding"]["grounded"])
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_gen4_and_humanize_line_audit(self):
         import unslop_core as core
         fictional = "Chị chủ shop lật từng trang sổ, mép giấy đã cong lên.\n\nChị nhìn màn hình một lúc rồi đặt điện thoại xuống cạnh cuốn sổ."
-        aud = core.humanize_line_audit(fictional, genre="social", corpus_label="lpfb")
+        aud = core.humanize_line_audit(fictional, genre="social", corpus_label="editorial_demo")
         self.assertFalse(aud["passed"])
         self.assertGreaterEqual(aud["flagged_lines"], 1)
-        self.assertTrue(any("lpfb" in g for g in aud["global_flags"]))
+        self.assertTrue(any("ngôi 3" in g for g in aud["global_flags"]))
 
         cosplay = "Tui thấy bạn nên bắt đầu bằng việc xem lại đơn hàng.\n\nAds cứ chạy đều, còn sổ khách cũ thì lấy ra chăm đi."
-        aud2 = core.humanize_line_audit(cosplay, genre="social", corpus_label="web5")
+        aud2 = core.humanize_line_audit(cosplay, genre="social", corpus_label="casual_demo")
         self.assertFalse(aud2["passed"])
         self.assertTrue(any("Fake colloquial" in g for g in aud2["global_flags"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

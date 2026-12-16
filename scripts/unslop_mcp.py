@@ -520,7 +520,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "text": {"type": "string", "description": "Nội dung bản nháp cần rà từng dòng"},
                 "genre": {"type": "string", "default": "social"},
-                "corpus_label": {"type": "string", "description": "Nhãn corpus mục tiêu (tuỳ chọn, vd web5, lpfb)"},
+                "corpus_label": {"type": "string", "description": "Nhãn corpus cá nhân mục tiêu đã nạp (tuỳ chọn)"},
                 "raw_notes": {"type": "string", "description": "Ghi chú thô / voice-note gốc của tác giả (tuỳ chọn) để kiểm tra Raw-Note De-Polisher không bịa mở bài hay bài học"}
             },
             "required": ["text"]
