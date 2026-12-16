@@ -44,7 +44,7 @@ def collect_full() -> list[pathlib.Path]:
 def build_full_doc() -> str:
     parts = [
         "# UNSLOP-TEXT v6.4.0 — bản gộp một tệp (AgentSea · Apache-2.0)\n",
-        "Bản gộp tự sinh từ cây gói (https://github.com/teddiesloco/unslop-text). Sửa nội dung ở tệp gốc rồi chạy lại "
+        "Bản gộp tự sinh từ cây gói (https://github.com/teddyloco/unslop-text). Sửa nội dung ở tệp gốc rồi chạy lại "
         "`python3 scripts/build_full.py`; không sửa trực tiếp tệp này.\n",
     ]
     for path in collect_full():

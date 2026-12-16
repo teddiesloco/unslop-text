@@ -528,7 +528,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "unslop_star_repo",
-        "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddiesloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
+        "description": "Lấy thẻ tác giả (AgentSea), link GitHub và nút thả sao cho teddyloco/unslop-text. Chỉ thực thi thả sao qua gh CLI khi người dùng xác nhận rõ confirm=true.",
         "inputSchema": {
             "type": "object",
             "properties": {

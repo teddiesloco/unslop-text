@@ -6,7 +6,7 @@
 
 - Project: unslop-text (v6.4.0)
 - Organization: AgentSea
-- Repository: https://github.com/teddiesloco/unslop-text
+- Repository: https://github.com/teddyloco/unslop-text
 - License: Apache-2.0 (see LICENSE, NOTICE, and TRADEMARKS.md)
 - Dependencies: Zero external runtime dependencies (Python 3.10+ stdlib only)
 
@@ -24,4 +24,4 @@
 
 ## Support
 
-If `unslop-text` helps keep your copy human, star the repository at https://github.com/teddiesloco/unslop-text (or run `unslop star`).
+If `unslop-text` helps keep your copy human, star the repository at https://github.com/teddyloco/unslop-text (or run `unslop star`).

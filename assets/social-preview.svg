@@ -81,5 +81,5 @@
   <!-- Bottom Footer -->
   <line x1="76" y1="516" x2="1204" y2="516" stroke="#1E2534" stroke-width="1.2"/>
   <text x="76" y="560" class="m" font-size="19" font-weight="700" fill="#E2E8F0">❯ unslop gate post.md --genre social --archetype AR-03</text>
-  <text x="1204" y="560" text-anchor="end" class="m" font-size="18" font-weight="700" fill="#F59E0B">★ github.com/teddiesloco/unslop-text</text>
+  <text x="1204" y="560" text-anchor="end" class="m" font-size="18" font-weight="700" fill="#F59E0B">★ github.com/teddyloco/unslop-text</text>
 </svg>

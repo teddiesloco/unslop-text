@@ -39,5 +39,5 @@
 
   <!-- Star nudge footer -->
   <line x1="28" y1="436" x2="972" y2="436" stroke="#1E2534" stroke-width="1"/>
-  <text x="28" y="460" class="m" xml:space="preserve"><tspan fill="#F59E0B" class="b">★ </tspan><tspan fill="#94A3B8">Thấy hữu ích? Tặng 1 sao cho unslop-text (AgentSea): </tspan><tspan fill="#E2E8F0">github.com/teddiesloco/unslop-text</tspan><tspan fill="#64748B">  |  unslop star</tspan></text>
+  <text x="28" y="460" class="m" xml:space="preserve"><tspan fill="#F59E0B" class="b">★ </tspan><tspan fill="#94A3B8">Thấy hữu ích? Tặng 1 sao cho unslop-text (AgentSea): </tspan><tspan fill="#E2E8F0">github.com/teddyloco/unslop-text</tspan><tspan fill="#64748B">  |  unslop star</tspan></text>
 </svg>

@@ -1,11 +1,11 @@
 unslop-text
 Copyright 2026 AgentSea
-Repository: https://github.com/teddiesloco/unslop-text
+Repository: https://github.com/teddyloco/unslop-text
 License: Apache License, Version 2.0 (see LICENSE)
 
 ATTRIBUTION NOTICE (Required under Apache License 2.0, Section 4(d)):
 This product includes software, rule engines, style archetypes, templates,
-and ContentBundle schemas developed by AgentSea (https://github.com/teddiesloco/unslop-text).
+and ContentBundle schemas developed by AgentSea (https://github.com/teddyloco/unslop-text).
 
 If you redistribute, fork, repackage, embed, or build derivative products/services
 from this software, you MUST:

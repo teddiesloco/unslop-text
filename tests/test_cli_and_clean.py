@@ -155,7 +155,7 @@ class TestCLIAndClean(unittest.TestCase):
             r_star = run_py(CLI, ["star", "--status", "--json"])
             self.assertEqual(r_star.returncode, 0)
             st = json.loads(r_star.stdout)
-            self.assertEqual(st["repo"], "teddiesloco/unslop-text")
+            self.assertEqual(st["repo"], "teddyloco/unslop-text")
             self.assertEqual(st["license"], "Apache-2.0")
 
             r_tlist = run_py(CLI, ["template", "list", "--json"])

@@ -44,4 +44,4 @@ unslop benchmark
 unslop lint --demo
 ```
 
-> ⭐ Thấy hữu ích? Ủng hộ repo nguồn mở tại `https://github.com/teddiesloco/unslop-text` hoặc chạy `unslop star`.
+> ⭐ Thấy hữu ích? Ủng hộ repo nguồn mở tại `https://github.com/teddyloco/unslop-text` hoặc chạy `unslop star`.

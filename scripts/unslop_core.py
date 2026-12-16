@@ -35,8 +35,8 @@ import unslop_research as research_mod  # noqa: E402
 
 VERSION = "6.4.0"
 BRAND_NAME = "AgentSea"
-REPO_SLUG = "teddiesloco/unslop-text"
-REPO_URL = "https://github.com/teddiesloco/unslop-text"
+REPO_SLUG = "teddyloco/unslop-text"
+REPO_URL = "https://github.com/teddyloco/unslop-text"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_TEXT_CHARS = 120_000
 

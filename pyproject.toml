@@ -25,9 +25,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/teddiesloco/unslop-text"
-Repository = "https://github.com/teddiesloco/unslop-text"
-Issues = "https://github.com/teddiesloco/unslop-text/issues"
+Homepage = "https://github.com/teddyloco/unslop-text"
+Repository = "https://github.com/teddyloco/unslop-text"
+Issues = "https://github.com/teddyloco/unslop-text/issues"
 
 [project.scripts]
 unslop = "unslop_text:cli_main"

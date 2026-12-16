@@ -22,7 +22,7 @@ You MAY use the names above strictly for truthful, factual attribution and compa
 
 - Preserving required origin notices under Apache-2.0 Section 4(d), such as:
   - *"Built on `unslop-text` by AgentSea (Apache-2.0)"*
-  - *"Powered by `unslop-text` (`https://github.com/teddiesloco/unslop-text`)"*
+  - *"Powered by `unslop-text` (`https://github.com/teddyloco/unslop-text`)"*
   - *"Compatible with `unslop.content_bundle.v1`"*
 - Referring to the unmodified upstream repository in blog posts, benchmarks, academic papers, or documentation.
 
@@ -45,13 +45,13 @@ If you fork `unslop-text` to build your own tool or hosted product:
 1. Choose your own distinct product name and visual assets (e.g., *MyCopyGuard*).
 2. Keep `LICENSE` and `NOTICE` intact (Apache-2.0 Section 4(a)–(d)).
 3. Add a clear origin line in your README, documentation, and About/Credits screen:
-   > `Built on unslop-text by AgentSea (Apache-2.0) — https://github.com/teddiesloco/unslop-text`
+   > `Built on unslop-text by AgentSea (Apache-2.0) — https://github.com/teddyloco/unslop-text`
 
 ---
 
 ## 5. Open-Core Ecosystem Model
 
-- **Public Core (Apache-2.0):** Core engines, CLI, local MCP stdio servers, open schemas (`unslop.content_bundle.v1`), and standard rule packs published on GitHub under `https://github.com/teddiesloco`.
+- **Public Core (Apache-2.0):** Core engines, CLI, local MCP stdio servers, open schemas (`unslop.content_bundle.v1`), and standard rule packs published on GitHub under `https://github.com/teddyloco`.
 - **Commercial / Managed Services (Proprietary by AgentSea):** Enterprise Brand Voice Packs, Managed Cloud MCP & API endpoints, Live Market Intelligence feeds, and AgentSea Studio applications remain proprietary to AgentSea.
 
 For trademark, enterprise licensing, or partnership inquiries, contact **AgentSea** via GitHub Issues or official AgentSea channels.

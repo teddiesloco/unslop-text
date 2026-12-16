@@ -12,10 +12,10 @@
 *Đổi cách nói, không đổi điều được nói · 100% offline Python 3.10+ stdlib · 0 external dependencies.*
 
 <p>
-  <a href="https://github.com/teddiesloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddiesloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
-  <a href="https://github.com/teddiesloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v6.4.0-10b981?style=flat-square" alt="v6.4.0"></a>
+  <a href="https://github.com/teddyloco/unslop-text/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/teddyloco/unslop-text/ci.yml?style=flat-square&logo=github&label=CI" alt="CI"></a>
+  <a href="https://github.com/teddyloco/unslop-text/releases"><img src="https://img.shields.io/badge/release-v6.4.0-10b981?style=flat-square" alt="v6.4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0f172a?style=flat-square" alt="Apache-2.0 License"></a>
-  <a href="https://github.com/teddiesloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddiesloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
+  <a href="https://github.com/teddyloco/unslop-text/stargazers"><img src="https://img.shields.io/github/stars/teddyloco/unslop-text?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
 </p>
 
 <p>
@@ -24,7 +24,7 @@
   <a href="#10-hồ-sơ-thể-loại-chống-phạt-nhầm"><b>10 Genres</b></a> ·
   <a href="#cài-cho-mọi-agent-coding"><b>7 AI Hosts</b></a> ·
   <a href="#tham-khảo-cli--mcp"><b>CLI &amp; MCP</b></a> ·
-  <a href="https://github.com/teddiesloco/unslop-text"><b>⭐ Star Repo</b></a>
+  <a href="https://github.com/teddyloco/unslop-text"><b>⭐ Star Repo</b></a>
 </p>
 
 </div>
@@ -79,7 +79,7 @@ Thay vì hứa suông *"viết tự nhiên hơn"*, mọi tuyên bố của `unsl
 Chỉ cần Python 3.10+ — không cần cài bất kỳ package ngoài nào, không cần API key.
 
 ```bash
-git clone https://github.com/teddiesloco/unslop-text.git
+git clone https://github.com/teddyloco/unslop-text.git
 cd unslop-text
 
 # Cài 1 lệnh cho AI host bạn đang dùng + gắn lệnh toàn cục `unslop`
@@ -135,7 +135,7 @@ Phần lớn công cụ chống AI slop rơi vào hai bẫy: (1) phạt nhầm c
 | **VS Code / Copilot** | `.vscode/mcp.json` | `python3 scripts/install_hosts.py --host vscode` |
 | **Windsurf** | `scripts/install_hosts.py` | `python3 scripts/install_hosts.py --host windsurf` |
 
-*Chatbot một tệp (ChatGPT, Claude web, Gemini web): tải gói sẵn ở [Releases](https://github.com/teddiesloco/unslop-text/releases) (`unslop-text-skill.zip` / `unslop-text-compact.md`). Chi tiết: [docs/cai-dat/README.md](docs/cai-dat/README.md).*
+*Chatbot một tệp (ChatGPT, Claude web, Gemini web): tải gói sẵn ở [Releases](https://github.com/teddyloco/unslop-text/releases) (`unslop-text-skill.zip` / `unslop-text-compact.md`). Chi tiết: [docs/cai-dat/README.md](docs/cai-dat/README.md).*
 
 ---
 
@@ -258,6 +258,6 @@ Phát hành theo giấy phép **[Apache-2.0](LICENSE)** bởi **AgentSea** · [N
 
 Nếu `unslop-text` giúp bài viết, kịch bản và salepage của bạn sạch hẳn mùi AI, hãy tặng dự án **1 sao trên GitHub** hoặc chạy nhanh `unslop star --yes`!
 
-<a href="https://github.com/teddiesloco/unslop-text/stargazers"><img src="https://img.shields.io/badge/⭐_Star_unslop--text_on_GitHub-10b981?style=for-the-badge" alt="Star unslop-text on GitHub"></a>
+<a href="https://github.com/teddyloco/unslop-text/stargazers"><img src="https://img.shields.io/badge/⭐_Star_unslop--text_on_GitHub-10b981?style=for-the-badge" alt="Star unslop-text on GitHub"></a>
 
 </div>

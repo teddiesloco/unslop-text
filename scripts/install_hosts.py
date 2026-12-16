@@ -19,7 +19,7 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HOME = pathlib.Path.home()
-REPO_URL = "https://github.com/teddiesloco/unslop-text"
+REPO_URL = "https://github.com/teddyloco/unslop-text"
 MCP_ENTRY = {
     "command": "python3",
     "args": [str(ROOT / "scripts" / "unslop_mcp.py")],

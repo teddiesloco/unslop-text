@@ -25,7 +25,7 @@ unslop_cli.py — Giao diện dòng lệnh đầy đủ cho unslop-text v6.4.0 (
   eval       Chạy bộ kiểm định tự động trên evals/evals.json
   benchmark  Đo Precision / Recall / F1 / False Positive Rate trên bộ kiểm định
   doctor     Tự kiểm toàn vẹn gói, rules, dialects, templates, archetypes, manifests & Zero-CJK
-  star       Thả 1 sao ủng hộ repo GitHub teddiesloco/unslop-text
+  star       Thả 1 sao ủng hộ repo GitHub teddyloco/unslop-text
 """
 from __future__ import annotations
 
@@ -1031,7 +1031,7 @@ def cmd_bundle(args: argparse.Namespace) -> int:
 
 
 def cmd_star(args: argparse.Namespace) -> int:
-    """Nút thả sao 1 chạm cho repo GitHub teddiesloco/unslop-text."""
+    """Nút thả sao 1 chạm cho repo GitHub teddyloco/unslop-text."""
     state = _load_cli_state()
     if args.dismiss:
         state["star_prompt_dismissed"] = True
@@ -1553,7 +1553,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_doc.set_defaults(func=cmd_doctor)
 
     # star
-    p_star = sub.add_parser("star", parents=[common], help="⭐ Thả sao ủng hộ repo GitHub teddiesloco/unslop-text")
+    p_star = sub.add_parser("star", parents=[common], help="⭐ Thả sao ủng hộ repo GitHub teddyloco/unslop-text")
     p_star.add_argument("--yes", action="store_true", help="Thực thi thả sao ngay qua GitHub CLI (gh)")
     p_star.add_argument("--open", action="store_true", help="Mở trang GitHub trên trình duyệt để bấm Star")
     p_star.add_argument("--dismiss", action="store_true", help="Tắt dòng gợi ý thả sao ở cuối lệnh CLI")

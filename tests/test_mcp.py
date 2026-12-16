@@ -92,7 +92,7 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(json.loads(by_id[7]["result"]["content"][0]["text"])["verdict"], "IMPROVED")
         self.assertTrue(json.loads(by_id[8]["result"]["content"][0]["text"])["privacy"]["anonymized"])
         self.assertEqual(json.loads(by_id[17]["result"]["content"][0]["text"])["angle_count"], 5)
-        self.assertEqual(json.loads(by_id[18]["result"]["content"][0]["text"])["repo"], "teddiesloco/unslop-text")
+        self.assertEqual(json.loads(by_id[18]["result"]["content"][0]["text"])["repo"], "teddyloco/unslop-text")
         self.assertNotIn("<think>", json.loads(by_id[6]["result"]["content"][0]["text"])["cleaned_text"])
 
     def test_mcp_content_length_framing(self) -> None:

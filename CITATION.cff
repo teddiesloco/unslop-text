@@ -5,8 +5,8 @@ version: "6.4.0"
 date-released: "2026-12-15"
 authors:
   - name: "AgentSea"
-url: "https://github.com/teddiesloco/unslop-text"
-repository-code: "https://github.com/teddiesloco/unslop-text"
+url: "https://github.com/teddyloco/unslop-text"
+repository-code: "https://github.com/teddyloco/unslop-text"
 license: "Apache-2.0"
 keywords:
   - anti-slop
