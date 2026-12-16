@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-unslop_corpus.py — Corpus Style Engine cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
+unslop_corpus.py — Corpus Style Engine cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
 
 Học văn phong người thật từ kho bài riêng (hàng nghìn bài FB/Substack dạng JSONL) và chấm bản nháp:
   - extract_features(text)      ~43 đặc trưng văn phong tiếng Việt (hình dòng/đoạn, nhịp câu, dấu câu,
@@ -87,6 +87,16 @@ THOUSANDS_RE = re.compile(r"\d{1,3}(?:\.\d{3})+")
 SIMILE_RE = re.compile(r"(?<![^\W_])(?:giống như|giống hệt|chẳng khác gì|như thể|tựa như|y như)(?![^\W_])")
 IMAGINE_RE = re.compile(r"(?<![^\W_])(?:hình dung|tưởng tượng)(?![^\W_])")
 VAGUE_OPEN_RE = re.compile(r"(?:có những|có một|có lúc|có khi|đôi khi|hình dung|tưởng tượng)(?![^\W_])")
+DIARY_OPEN_RE = re.compile(
+    r"^(?:chiều|tối|sáng|trưa|đêm|hôm|cuối tuần)\s+(?:nay|qua|kia|trước),?\s+"
+    r"(?:mình|tôi|tui|em)\s+(?:mở lại|ngồi lại|lục lại|nhìn lại|dọn lại|lật lại|đọc lại|ngẫm lại)(?![^\W_])"
+)
+VAGUE_PEOPLE_CLAUSE_RE = re.compile(
+    r"(?:^|(?<=[.!?\n])|\s)(?:có (?:người|anh|chị|em|bạn|bữa|lúc|khi)|cũng có (?:người|những người|cuộc)|người thì)\s+[^.!?\n]{4,70}"
+)
+DIALOGUE_LINE_RE = re.compile(
+r'^\s*(?:["“\'—–-]|(?:anh|chị|em|bạn|khách|sếp|thầy|cô|bà|ông|tui|mình)\s+(?:nói|hỏi|nhắn|kêu|bảo)\s*:)'
+)
 
 PRON_TUI = frozenset({"tui"})
 PRON_TOI = frozenset({"tôi"})
@@ -183,6 +193,14 @@ STORY_FEATURE_LABELS: dict[str, str] = {
     "imagine_p100": "Dựng cảnh 'hình dung/tưởng tượng' /100 chữ",
     "vague_opener": "Câu mở phiếm chỉ (Có những/Có một/Đôi khi/Hình dung…)",
     "two_sided_close": "Đoạn cuối 2–3 câu có vế 'Còn …' đối xứng",
+    "hook_words": "Số chữ dòng mở đầu (hook)",
+    "wall_para_ratio": "Tỷ lệ đoạn dài ≥ 45 chữ ('viết cục')",
+    "short_para_ratio": "Tỷ lệ đoạn ngắn ≤ 18 chữ",
+    "para_len_cv": "Độ biến thiên độ dài đoạn (CV)",
+    "dialogue_ratio": "Tỷ lệ dòng thoại / trích dẫn",
+    "diary_opener": "Mở bài kiểu nhật ký an toàn ('Chiều nay mình mở lại…')",
+    "vague_people_anaphora_p100": "Lặp liệt kê phiếm chỉ 'Có người… Có người…' /100 chữ",
+    "concrete_anchor_p100": "Mốc/số liệu cụ thể /100 chữ",
 }
 STORY_FEATURE_NAMES: tuple[str, ...] = tuple(STORY_FEATURE_LABELS)
 HUMANNESS_FEATURES: tuple[str, ...] = FEATURE_NAMES + STORY_FEATURE_NAMES
@@ -454,14 +472,31 @@ def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
     names = FEATURE_NAMES
     if story:
         last_sents = core.split_sentences(paras[-1]) if paras else []
+        first_line_low = lines[0].lower().strip() if lines else ""
+        first_sent_low = sents[0]["text"].lower() if sents else ""
+        para_mean = statistics.fmean(para_words) if para_words else 0.0
+        vague_people_hits = len(VAGUE_PEOPLE_CLAUSE_RE.findall(low))
+        anchor_hits = (
+            len(core.NUMBER_UNIT_RE.findall(norm))
+            + len(core.TIME_DATE_RE.findall(norm))
+            + len(core.QUOTE_RE.findall(norm))
+        )
         feats.update({
             "multi_sent_para_ratio": multi_sent_paras / len(paras) if paras else 0.0,
             "simile_p100": len(SIMILE_RE.findall(low)) * per100,
             "imagine_p100": len(IMAGINE_RE.findall(low)) * per100,
-            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(sents[0]["text"].lower()) else 0.0,
+            "vague_opener": 1.0 if sents and VAGUE_OPEN_RE.match(first_sent_low) else 0.0,
             "two_sided_close": 1.0 if 2 <= len(last_sents) <= 3 and any(
                 s["words"][0].lower() == "còn" for s in last_sents[1:]
             ) else 0.0,
+            "hook_words": float(len(core.WORD_RE.findall(lines[0]))) if lines else 0.0,
+            "wall_para_ratio": sum(1 for pw in para_words if pw >= 45) / len(para_words) if para_words else 0.0,
+            "short_para_ratio": sum(1 for pw in para_words if pw <= 18) / len(para_words) if para_words else 0.0,
+            "para_len_cv": (statistics.pstdev(para_words) / para_mean) if len(para_words) >= 2 and para_mean > 0 else 0.0,
+            "dialogue_ratio": sum(1 for ln in lines if DIALOGUE_LINE_RE.match(ln)) / n_lines if n_lines else 0.0,
+            "diary_opener": 1.0 if (DIARY_OPEN_RE.match(first_line_low) or DIARY_OPEN_RE.match(first_sent_low)) else 0.0,
+            "vague_people_anaphora_p100": (vague_people_hits * per100) if vague_people_hits >= 2 else 0.0,
+            "concrete_anchor_p100": anchor_hits * per100,
         })
         names = HUMANNESS_FEATURES
     return {name: round(float(feats[name]), 6) for name in names}
@@ -469,7 +504,119 @@ def extract_features(text: str, *, story: bool = False) -> dict[str, float]:
 
 # ---------------------------------------------------------------- hồ sơ văn phong
 
-_Row = tuple[dict[str, float], list[float], float]
+_Row = tuple[dict[str, float], list[float], float, dict[str, Any]]
+
+
+def _doc_structure_meta(text: str, feats: dict[str, float]) -> dict[str, Any]:
+    """Tóm tắt nhãn cấu trúc 1 bài (không giữ text thô) để tổng hợp structure_dna của corpus."""
+    norm = _nfc(text).strip()
+    lines = [ln for ln in norm.split("\n") if ln.strip()]
+    paras = [blk for blk in BLANK_SPLIT_RE.split(norm) if blk.strip()] if norm else []
+    para_ws = [len(core.WORD_RE.findall(p)) for p in paras]
+    n_words = len(core.WORD_RE.findall(norm))
+    if n_words <= 35:
+        fmt = "micro"
+    elif n_words <= 120:
+        fmt = "short_caption"
+    elif n_words <= 320:
+        fmt = "medium_post"
+    else:
+        fmt = "longform"
+
+    first_ln = lines[0].strip() if lines else ""
+    hook_w = len(core.WORD_RE.findall(first_ln))
+    if first_ln.endswith("?"):
+        hook_type = "question"
+    elif DIALOGUE_LINE_RE.match(first_ln):
+        hook_type = "dialogue_quote"
+    elif core.NUMBER_UNIT_RE.search(first_ln) or core.TIME_DATE_RE.search(first_ln) or NUMBER_RE.search(first_ln):
+        hook_type = "number_time"
+    elif hook_w <= 11:
+        hook_type = "direct_punch"
+    else:
+        hook_type = "narrative"
+
+    last_para = paras[-1].strip() if paras else ""
+    last_w = len(core.WORD_RE.findall(last_para))
+    if last_para.endswith("?") or CTA_RE.search(last_para.lower()):
+        close_type = "question_cta"
+    elif MORAL_RE.search(last_para.lower()):
+        close_type = "moral"
+    elif last_para.endswith(("...", "…")) or last_w <= 8:
+        close_type = "open_cut"
+    elif last_w <= 16:
+        close_type = "short_punch"
+    else:
+        close_type = "wrap_up"
+
+    n_para = len(para_ws) or 1
+    sent_cnts = [len([s for s in re.split(r"[.!?…]+(?:\s+|$)", blk) if s.strip()]) for blk in paras]
+    one_sent_ratio = sum(1 for c in sent_cnts if c <= 1) / n_para if sent_cnts else 0.0
+    two_sent_ratio = sum(1 for c in sent_cnts if c == 2) / n_para if sent_cnts else 0.0
+    multi_sent_ratio = sum(1 for c in sent_cnts if c >= 3) / n_para if sent_cnts else 0.0
+    n_single_nl = len(re.findall(r"(?<!\n)\n(?!\n)", norm))
+    n_double_nl = len(re.findall(r"\n\s*\n+", norm))
+    tot_nl = max(1, n_single_nl + n_double_nl)
+    return {
+        "fmt": fmt,
+        "hook_words": float(hook_w),
+        "hook_type": hook_type,
+        "close_type": close_type,
+        "n_paras": float(len(paras)),
+        "para_med_words": float(statistics.median(para_ws)) if para_ws else 0.0,
+        "short_para_ratio": sum(1 for pw in para_ws if pw <= 18) / n_para if para_ws else 0.0,
+        "wall_para_ratio": sum(1 for pw in para_ws if pw >= 45) / n_para if para_ws else 0.0,
+        "one_sent_para_ratio": one_sent_ratio,
+        "two_sent_para_ratio": two_sent_ratio,
+        "multi_sent_para_ratio": multi_sent_ratio,
+        "single_nl_share": n_single_nl / tot_nl,
+        "double_nl_share": n_double_nl / tot_nl,
+        "has_bullet": 1.0 if feats["bullet_line_ratio"] > 0 else 0.0,
+        "has_numbered": 1.0 if feats["numbered_line_ratio"] > 0 else 0.0,
+        "has_dialogue": 1.0 if (any(DIALOGUE_LINE_RE.match(ln) for ln in lines) or ('"' in norm or "“" in norm)) else 0.0,
+        "has_ellipsis": 1.0 if ("..." in norm or "…" in norm) else 0.0,
+        "has_question": 1.0 if ("?" in norm) else 0.0,
+        "has_exclaim": 1.0 if ("!" in norm) else 0.0,
+    }
+
+
+def _aggregate_structure_dna(metas: list[dict[str, Any]], ref_q: dict[str, list[float]]) -> dict[str, Any]:
+    n = len(metas) or 1
+    def dist(key: str, buckets: tuple[str, ...]) -> dict[str, float]:
+        c = Counter(m[key] for m in metas)
+        return {b: round(c[b] / n, 3) for b in buckets}
+
+    hook_qs = _quantiles(m["hook_words"] for m in metas)
+    return {
+        "format_mix": dist("fmt", ("micro", "short_caption", "medium_post", "longform")),
+        "hook_profile": {
+            "hook_words_p25_p50_p75": [round(hook_qs[1], 1), round(hook_qs[2], 1), round(hook_qs[3], 1)],
+            "fast_hook_pct": round(sum(1 for m in metas if m["hook_words"] <= 11) / n, 3),
+            "types_pct": dist("hook_type", ("direct_punch", "question", "number_time", "dialogue_quote", "narrative")),
+        },
+        "layout_profile": {
+            "paras_p25_p50_p75": [round(v, 1) for v in _quantiles(m.get("n_paras", 1.0) for m in metas)[1:4]],
+            "para_words_p25_p50_p75": [round(v, 1) for v in _quantiles(m.get("para_med_words", 15.0) for m in metas)[1:4]],
+            "one_line_para_p50": round(ref_q["one_line_para_ratio"][2], 3),
+            "short_para_ratio": round(statistics.fmean(m["short_para_ratio"] for m in metas), 3),
+            "wall_para_ratio": round(statistics.fmean(m["wall_para_ratio"] for m in metas), 3),
+            "one_sent_para_pct": round(statistics.fmean(m.get("one_sent_para_ratio", 0.5) for m in metas), 3),
+            "two_sent_para_pct": round(statistics.fmean(m.get("two_sent_para_ratio", 0.25) for m in metas), 3),
+            "multi_sent_para_pct": round(statistics.fmean(m.get("multi_sent_para_ratio", 0.25) for m in metas), 3),
+            "single_nl_share": round(statistics.fmean(m.get("single_nl_share", 0.2) for m in metas), 3),
+            "double_nl_share": round(statistics.fmean(m.get("double_nl_share", 0.8) for m in metas), 3),
+            "bullet_post_pct": round(sum(m["has_bullet"] for m in metas) / n, 3),
+            "numbered_post_pct": round(sum(m["has_numbered"] for m in metas) / n, 3),
+            "dialogue_post_pct": round(sum(m["has_dialogue"] for m in metas) / n, 3),
+            "ellipsis_post_pct": round(sum(m.get("has_ellipsis", 0.0) for m in metas) / n, 3),
+            "question_post_pct": round(sum(m.get("has_question", 0.0) for m in metas) / n, 3),
+            "exclaim_post_pct": round(sum(m.get("has_exclaim", 0.0) for m in metas) / n, 3),
+            "para_words_p50": round(ref_q["para_words_mean"][2], 1),
+            "para_words_p90": round(ref_q["para_words_max"][3], 1),
+            "blank_line_ratio_p50": round(ref_q["blank_line_ratio"][2], 3),
+        },
+        "closing_profile": dist("close_type", ("short_punch", "open_cut", "question_cta", "moral", "wrap_up")),
+    }
 
 
 def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> dict[str, Any]:
@@ -484,7 +631,8 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
         text = _nfc(d.get("text", "")).strip()
         if not text:
             continue
-        rows.append((extract_features(text), _function_freqs(_tokens(text)), _engagement(d)))
+        feats_doc = extract_features(text)
+        rows.append((feats_doc, _function_freqs(_tokens(text)), _engagement(d), _doc_structure_meta(text, feats_doc)))
     if not rows:
         raise ValueError("Corpus rỗng: cần ít nhất 1 bài có trường văn bản.")
     profile, top_idx = _profile_stats(rows, label)
@@ -492,15 +640,15 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
     if profile["reference"] == "top":
         method = "non_top_holdout"
         top_set = set(top_idx)
-        dists = [_distance(f, fr, profile)["distance"] for i, (f, fr, _) in enumerate(rows) if i not in top_set]
+        dists = [_distance(f, fr, profile)["distance"] for i, (f, fr, _, _) in enumerate(rows) if i not in top_set]
     elif len(rows) >= SPLIT_HALF_MIN_DOCS:
         method = "split_half"
         for part in (0, 1):
             half, _ = _profile_stats([r for i, r in enumerate(rows) if i % 2 != part], label)
-            dists += [_distance(f, fr, half)["distance"] for i, (f, fr, _) in enumerate(rows) if i % 2 == part]
+            dists += [_distance(f, fr, half)["distance"] for i, (f, fr, _, _) in enumerate(rows) if i % 2 == part]
     else:
         method = "in_sample"
-        dists = [_distance(f, fr, profile)["distance"] for f, fr, _ in rows]
+        dists = [_distance(f, fr, profile)["distance"] for f, fr, _, _ in rows]
     dists.sort()
     profile["calibration"] = {
         "method": method,
@@ -531,6 +679,7 @@ def _profile_stats(rows: list[_Row], label: str | None) -> tuple[dict[str, Any],
         "std": [round(statistics.pstdev(col), 6) for col in fw_cols],
         "ref_mean": [round(statistics.fmean(col[i] for i in ref_idx), 6) for col in fw_cols],
     }
+    structure_dna = _aggregate_structure_dna([rows[i][3] for i in ref_idx], quantiles[reference])
     return {
         "schema": "unslop.corpus_profile.v1",
         "schema_version": core.VERSION,
@@ -544,6 +693,7 @@ def _profile_stats(rows: list[_Row], label: str | None) -> tuple[dict[str, Any],
         "quantile_levels": [int(q * 100) for q in QUANTILE_LEVELS],
         "quantiles": quantiles,
         "burrows": burrows,
+        "structure_dna": structure_dna,
     }, top_idx
 
 
@@ -721,6 +871,118 @@ def _feature_label(name: str) -> str:
     return f"Hư từ '{name[3:]}'" if name.startswith("fw:") else FEATURE_LABELS[name]
 
 
+def _build_writing_blueprint(
+    profile: dict[str, Any], q: dict[str, list[float]], main_pron: list[str], particles: list[str], distinctive: list[dict[str, Any]]
+) -> dict[str, Any]:
+    sd = profile.get("structure_dna") or {}
+    fmt_mix = sd.get("format_mix") or {}
+    hook_p = sd.get("hook_profile") or {}
+    lay_p = sd.get("layout_profile") or {}
+    close_p = sd.get("closing_profile") or {}
+
+    words_lo, words_med, words_hi = (round(math.expm1(q["words_log"][i])) for i in (1, 2, 3))
+    one_line_p50 = lay_p.get("one_line_para_p50", q["one_line_para_ratio"][2])
+    wall_ratio = lay_p.get("wall_para_ratio", 0.0)
+    bullet_pct = lay_p.get("bullet_post_pct", 0.0)
+
+    if words_med <= 90 and one_line_p50 >= 0.65:
+        fmt_arch = f"Status/Caption ngắn gãy gọn ({words_lo}–{words_hi} chữ, xuống dòng liên tục)"
+    elif words_med <= 220 and one_line_p50 >= 0.5:
+        fmt_arch = f"Bài MXH nhịp thoáng 1–2 dòng ({words_lo}–{words_hi} chữ)"
+    elif bullet_pct >= 0.35:
+        fmt_arch = f"Bài chia bước/checklist cấu trúc ({words_lo}–{words_hi} chữ)"
+    elif words_med >= 350:
+        fmt_arch = f"Bài phân tích / kể chuyện sâu ({words_lo}–{words_hi} chữ)"
+    else:
+        fmt_arch = f"Bài kể chuyện / chia sẻ đời thực ({words_lo}–{words_hi} chữ)"
+
+    hw_qs = hook_p.get("hook_words_p25_p50_p75") or [6, 11, 17]
+    types_pct = hook_p.get("types_pct") or {}
+    top_hook = max(types_pct.items(), key=lambda kv: kv[1])[0] if types_pct else "direct_punch"
+    hook_desc = {
+        "direct_punch": "tuyên bố trực diện/va chạm ngay",
+        "question": "câu hỏi gãi đúng chỗ ngứa",
+        "number_time": "con số/mốc thời gian thật",
+        "dialogue_quote": "câu thoại hoặc cảnh va chạm thật",
+        "narrative": "vào thẳng tình huống có nhân vật/hành động",
+    }.get(top_hook, "vào thẳng ý chính")
+    hook_rule = (
+        f"Dòng mở {int(round(hw_qs[0]))}–{int(round(hw_qs[2]))} chữ ({hook_desc}); "
+        "TRÁNH mở nhật ký an toàn hay mở phiếm chỉ."
+    )
+
+    para_lo, para_hi = round(q["para_words_mean"][1], 1), round(q["para_words_mean"][3], 1)
+    pmax_hi = round(q["para_words_max"][3])
+    if wall_ratio <= 0.12:
+        wall_warn = f"tuyệt đối tránh viết đoạn cục >{max(35, min(pmax_hi, 45))} chữ"
+    else:
+        wall_warn = f"đoạn dài nhất ≤ {max(35, pmax_hi)} chữ, xen kẽ câu chuyển 1 dòng"
+    list_note = f", dùng gạch đầu dòng ({bullet_pct:.0%} bài có list)" if bullet_pct >= 0.25 else ""
+    p_cnts = lay_p.get("paras_p25_p50_p75")
+    p_cnt_note = f"{int(round(p_cnts[0]))}–{int(round(p_cnts[2]))} đoạn/bài (trung vị {int(round(p_cnts[1]))}), " if p_cnts else ""
+    s1 = lay_p.get("one_sent_para_pct")
+    s3 = lay_p.get("multi_sent_para_pct")
+    sent_mix_note = f", nhịp câu/đoạn: {s1:.0%} đoạn 1 câu · {s3:.0%} đoạn ≥3 câu" if (s1 is not None and s3 is not None) else ""
+    dnl = lay_p.get("double_nl_share")
+    snl = lay_p.get("single_nl_share")
+    br_note = f"tách ý bằng dòng trống ({dnl:.0%}) xen xuống dòng liền ({snl:.0%})" if (dnl is not None and snl is not None) else f"tách đoạn bằng dòng trống ({q['blank_line_ratio'][2]:.0%} dòng trống)"
+    layout_rule = (
+        f"{p_cnt_note}đoạn trung bình {para_lo}–{para_hi} chữ{sent_mix_note}, tỷ lệ đoạn 1 dòng ~{one_line_p50:.0%}, "
+        f"{br_note}{list_note}; {wall_warn}."
+    )
+
+    ell_pct = lay_p.get("ellipsis_post_pct")
+    q_pct = lay_p.get("question_post_pct")
+    dlg_pct = lay_p.get("dialogue_post_pct")
+    breath_note = (
+        f" · tỷ lệ bài dùng: '...' {ell_pct:.0%}, '?' {q_pct:.0%}, thoại/ngoặc kép {dlg_pct:.0%}"
+        if (ell_pct is not None and q_pct is not None and dlg_pct is not None)
+        else f"; dấu câu/100 chữ: '...' {q['ellipsis_p100'][2]:.1f}, '!' {q['exclaim_p100'][2]:.1f}, '?' {q['question_p100'][2]:.1f}"
+    )
+    rhythm_rule = (
+        f"Câu trung vị {q['sent_len_median'][2]:.0f} chữ ({q['short_sent_ratio'][2]:.0%} câu ≤5 chữ, "
+        f"mở chữ thường {q['lowercase_start_ratio'][2]:.0%}){breath_note}."
+    )
+
+    voice_rule = (
+        f"Xưng hô: {', '.join(w.split(' (')[0] for w in main_pron) or 'giữ giọng trung tính/ngôi 1 gọn'}"
+        f" · gọi người đọc: {q['pron_audience_p100'][2]:.1f}/100 chữ"
+        + (f" · tiểu từ: {', '.join(particles[:4])}" if particles else "")
+        + (f" · nha/nè/hen/á: {q['particle_south_p100'][2]:.1f}/100 chữ" if q['particle_south_p100'][3] > 0 else "")
+        + "."
+    )
+
+    top_close = max(close_p.items(), key=lambda kv: kv[1])[0] if close_p else "short_punch"
+    close_map = {
+        "short_punch": "Chốt 1 câu ngắn sắc ≤15 chữ, không răn dạy",
+        "open_cut": "Kết gọn hoặc bỏ lửng, không giải thích thừa",
+        "question_cta": "Kết bằng 1 câu hỏi thật hoặc lời mời bình luận gọn",
+        "moral": "Đúc kết ngắn thực tế bằng giọng trải nghiệm, tránh văn răn dạy đối xứng",
+        "wrap_up": "Chốt vừa đủ ý bằng hành động cụ thể tiếp theo",
+    }
+    closing_rule = close_map.get(top_close, "Kết gọn bằng 1 ý sắc") + "."
+
+    avoid = []
+    for d_item in distinctive:
+        if d_item["d"] <= -0.35:
+            avoid.append(f"Giảm {d_item['label'].lower()} (corpus TB {d_item['label_mean']} < AI {d_item['negative_mean']})")
+        if len(avoid) >= 4:
+            break
+    if not avoid:
+        avoid = ["Tránh đoạn văn dày chữ và câu chuyển 'tuy nhiên/bên cạnh đó/vì vậy'."]
+
+    return {
+        "format_archetype": fmt_arch,
+        "format_mix": fmt_mix,
+        "hook_rule": hook_rule,
+        "layout_rule": layout_rule,
+        "rhythm_rule": rhythm_rule,
+        "voice_rule": voice_rule,
+        "closing_rule": closing_rule,
+        "avoid_list": avoid,
+    }
+
+
 def style_card(label: str) -> dict[str, Any]:
     """Thẻ mô tả giọng (≤ 25 dòng, tiếng Việt) sinh từ profile.json — chỉ số liệu, không có văn bản gốc.
 
@@ -792,12 +1054,21 @@ def style_card(label: str) -> dict[str, Any]:
             lines.append(f"  (không có đặc trưng nào chênh d ≥ {CARD_MIN_EFFECT})")
     else:
         lines.append("Chưa calibrate: chạy `unslop corpus calibrate` để thêm đặc trưng phân biệt với bài AI.")
+    blueprint = _build_writing_blueprint(profile, q, main_pron, particles, distinctive)
+    lines.extend([
+        f"Khuôn bài chủ lực: {blueprint['format_archetype']}.",
+        f"Khuôn mở bài: {blueprint['hook_rule']}",
+        f"Khuôn bố cục: {blueprint['layout_rule']}",
+        f"Khuôn kết bài: {blueprint['closing_rule']}",
+    ])
     return {
         "label": profile["label"],
         "reference": ref,
         "calibrated": bool(clf),
         "lines": lines,
         "distinctive": distinctive,
+        "structure_dna": profile.get("structure_dna"),
+        "writing_blueprint": blueprint,
     }
 
 
@@ -805,6 +1076,81 @@ def style_card(label: str) -> dict[str, Any]:
 
 def _fmt(x: float) -> str:
     return f"{x:.2f}".rstrip("0").rstrip(".")
+
+
+def _gap_action(name: str, val: float, lo: float, hi: float, direction: str) -> str:
+    if name in {"one_line_para_ratio", "blank_line_ratio"} and direction == "tăng":
+        return "Tách các đoạn dài thành câu/đoạn 1 dòng ngăn bởi dòng trống cho thoáng mắt."
+    if name in {"para_words_mean", "para_words_max"} and direction == "giảm":
+        return f"Cắt bớt các đoạn dày quá {max(20, round(hi))} chữ, không viết 1 cục."
+    if name in {"sent_len_mean", "sent_len_median"} and direction == "giảm":
+        return f"Rút ngắn câu xuống tầm {max(5, round(lo))}–{round(hi)} chữ, ngắt nhịp dứt khoát."
+    if name == "short_sent_ratio" and direction == "tăng":
+        return "Chêm thêm câu ngắn ≤5 chữ để tạo nhịp đấm."
+    if name == "ai_connector_p100" and direction == "giảm":
+        return "Xóa bớt từ nối văn viết (bên cạnh đó/tuy nhiên/hơn nữa/vì vậy)."
+    if name == "moral_ending" and direction == "giảm":
+        return "Bỏ câu chốt khuyên đời/bài học đạo lý; đổi sang chi tiết thực hoặc câu ngắn sắc."
+    if name == "ellipsis_p100" and direction == "tăng":
+        return "Thêm nhịp ngắt '...' tự nhiên kiểu văn nói."
+    if name == "lowercase_start_ratio" and direction == "tăng":
+        return "Có thể mở vài câu phụ/cảm thán tự nhiên bằng chữ thường theo đúng giọng mẫu."
+    return f"Nên {direction} về dải {_fmt(lo)}–{_fmt(hi)}."
+
+
+def _structural_alerts(norm: str, feats: dict[str, float], profile: dict[str, Any]) -> list[str]:
+    alerts: list[str] = []
+    lines = [ln.strip() for ln in norm.split("\n") if ln.strip()]
+    paras = [blk for blk in BLANK_SPLIT_RE.split(norm) if blk.strip()] if norm else []
+    para_ws = [len(core.WORD_RE.findall(p)) for p in paras]
+    first_low = lines[0].lower() if lines else ""
+    if first_low and DIARY_OPEN_RE.match(first_low):
+        alerts.append("Dòng mở đầu dính khuôn nhật ký an toàn ('Chiều nay mình mở lại…'): thay bằng tình huống va chạm hoặc con số thật.")
+    if len(VAGUE_PEOPLE_CLAUSE_RE.findall(norm.lower())) >= 2:
+        alerts.append("Lặp liệt kê phiếm chỉ ('Có người… Có người…'): thay bằng 1–2 chuyện cụ thể có tên việc/mốc giờ.")
+    sd = profile.get("structure_dna") or {}
+    hook_qs = (sd.get("hook_profile") or {}).get("hook_words_p25_p50_p75")
+    if lines and hook_qs:
+        hw = len(core.WORD_RE.findall(lines[0]))
+        if hw > max(15, round(hook_qs[2] * 1.4)) and hook_qs[1] <= 12:
+            alerts.append(f"Câu mở bài hơi dài ({hw} chữ vs mẫu thường ≤{round(hook_qs[2])} chữ): rút dòng 1 gọn để giữ mắt 3 giây đầu.")
+    lay_p = sd.get("layout_profile") or {}
+    wall_p = lay_p.get("wall_para_ratio", 0.2)
+    cur_wall = (sum(1 for w in para_ws if w >= 45) / len(para_ws)) if para_ws else 0.0
+    if cur_wall >= 0.25 and wall_p <= 0.12:
+        alerts.append("Bài còn nhiều đoạn dài ≥45 chữ ('viết cục'): chẻ xuống từng đoạn 1–2 dòng ngắn.")
+
+    ref_q = (profile.get("quantiles") or {}).get(profile.get("reference", "all")) or {}
+    # 1) Anti-AI pronoun "mình" overuse
+    minh_q = ref_q.get("pron_minh_p100")
+    if minh_q and feats.get("pron_minh_p100", 0.0) > max(3.2, minh_q[3] * 1.35):
+        alerts.append(
+            f"Lặp chữ 'mình' quá dày ({feats['pron_minh_p100']:.1f}/100 chữ vs mẫu thường ≤{minh_q[3]:.1f}): "
+            "cắt hơn nửa chữ 'mình', kể thẳng hành động/cảnh/đối thoại."
+        )
+    # 2) Anti-flat sentence rhythm (burstiness) on deep/storytelling corpora
+    std_q = ref_q.get("sent_len_std")
+    if std_q and std_q[1] >= 7.0 and feats.get("sent_len_std", 0.0) < std_q[1] * 0.78:
+        alerts.append(
+            f"Nhịp câu quá đều (độ lệch chuẩn {feats['sent_len_std']:.1f} chữ vs mẫu {std_q[1]:.1f}–{std_q[3]:.1f}): "
+            "chèn 2–4 câu rất ngắn 3–5 chữ xen câu kể dài 25–40 chữ để tạo nhịp co giãn."
+        )
+    # 3) Over-uniform blank lines when corpus mixes single-newline breaks
+    bl_q = ref_q.get("blank_line_ratio")
+    if bl_q and lay_p.get("single_nl_share", 0.0) >= 0.15 and feats.get("blank_line_ratio", 0.0) > bl_q[3] + 0.05:
+        alerts.append(
+            f"Tách dòng trống quá dày ({feats['blank_line_ratio']:.0%} vs mẫu ≤{bl_q[3]:.0%}): "
+            "giữ vài câu liền mạch trong đoạn kể hoặc dùng xuống dòng liền (\n) thay vì dòng nào cũng cách dòng trống."
+        )
+    # 4) Soft philosophical tail ("Đôi khi.../Có lẽ...") when corpus prefers sharp/open endings
+    close_p = sd.get("closing_profile") or {}
+    if paras and (close_p.get("open_cut", 0.0) + close_p.get("short_punch", 0.0)) >= 0.4:
+        last_low = paras[-1].strip().lower()
+        if re.match(r"^(?:đôi khi|có lẽ|điều quan trọng là|sau cùng|cuối cùng thì)", last_low):
+            alerts.append(
+                "Câu kết còn kiểu đúc kết mềm ('Đôi khi…/Có lẽ…'): bỏ câu kết triết lý này, dừng ngay ở ý sắc phía trước."
+            )
+    return alerts
 
 
 def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOLD) -> dict[str, Any]:
@@ -840,13 +1186,15 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         x = feats[name]
         lo, hi = ref_q[name][1], ref_q[name][3]
         direction = "tăng" if x < lo else "giảm"
+        action = _gap_action(name, x, lo, hi, direction)
         gaps.append({
             "feature": name,
             "label": FEATURE_LABELS[name],
             "value": round(x, 3),
             "typical": [round(lo, 3), round(hi, 3)],
             "distance": round(d, 3),
-            "suggestion": f"{FEATURE_LABELS[name]}: nháp {_fmt(x)}, bài mẫu thường {_fmt(lo)}–{_fmt(hi)} → nên {direction}.",
+            "action": action,
+            "suggestion": f"{FEATURE_LABELS[name]}: nháp {_fmt(x)}, mẫu {_fmt(lo)}–{_fmt(hi)} → {action}",
         })
     b = profile["burrows"]
     fw_gaps: list[dict[str, Any]] = []
@@ -862,6 +1210,7 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
             "z": round(z, 2),
             "suggestion": f"Hư từ '{word}' → {'dùng tự nhiên nhiều hơn' if z < 0 else 'bớt lại'} (bài mẫu ~{_fmt(b['ref_mean'][i])}/1000 chữ).",
         })
+    structure_alerts = _structural_alerts(norm, feats, profile)
     return {
         "label": profile["label"],
         "fit_score": fit,
@@ -873,9 +1222,10 @@ def corpus_fit(text: str, label: str, *, threshold: float = DEFAULT_FIT_THRESHOL
         "feature_distance": round(dist["feature_distance"], 4),
         "burrows_delta": round(dist["burrows_delta"], 4),
         "reference": profile["reference"],
+        "structure_alerts": structure_alerts,
         "gaps": gaps,
         "function_word_gaps": fw_gaps,
-        "suggestions": [g["suggestion"] for g in gaps] + [g["suggestion"] for g in fw_gaps],
+        "suggestions": structure_alerts + [g["suggestion"] for g in gaps] + [g["suggestion"] for g in fw_gaps],
     }
 
 
@@ -886,7 +1236,7 @@ def _bm25_terms(tokens: list[str]) -> list[str]:
     return content + [f"{a} {b}" for a, b in zip(tokens, tokens[1:]) if a not in _BM25_STOP or b not in _BM25_STOP]
 
 
-def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1500) -> dict[str, Any]:
+def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1500, target_words: int | None = None) -> dict[str, Any]:
     """Lấy k bài mẫu gần chủ đề nhất (BM25 unigram + bigram) có cộng điểm log-tương tác."""
     docs = _load_docs(label)
     q_terms = set(_bm25_terms(_tokens(query)))
@@ -913,6 +1263,12 @@ def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1
             if bm25 <= 0:
                 continue
             boost = 1.0 + ENGAGEMENT_BOOST * math.log1p(max(0.0, float(d.get("engagement", 0.0)))) / max_log
+            head = _nfc(d["text"]).lstrip().split("\n", 1)[0].lower()
+            if VAGUE_OPEN_RE.match(head) or IMAGINE_RE.match(head) or DIARY_OPEN_RE.match(head):
+                boost *= 0.25
+            if target_words and target_words > 0:
+                doc_w = max(1, len(core.WORD_RE.findall(d["text"])))
+                boost *= 1.0 / (1.0 + 0.35 * abs(math.log1p(doc_w) - math.log1p(target_words)))
             scored.append((bm25 * boost, bm25, i))
         scored.sort(key=lambda s: (-s[0], s[2]))
         for rank, (score, bm25, i) in enumerate(scored[: max(1, int(k))], 1):
@@ -1319,4 +1675,45 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
         "threshold": round(model["threshold"], 4),
         "passed": p >= model["threshold"],
         "model_path": str(path),
+    }
+
+
+def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict[str, Any]:
+    """Ghép khuôn Format + Nhịp xuống dòng/câu của corpus vào Brand Voice Identity Persona của thương hiệu (0 tên nguồn ngoài)."""
+    card = style_card(label)
+    bp = dict(card.get("writing_blueprint") or {})
+    persona_info = None
+    if persona_slug:
+        pdir = unslop_home() / "personas"
+        pfile = pdir / f"{persona_slug}.json"
+        if pfile.is_file():
+            pd = json.loads(pfile.read_text(encoding="utf-8"))
+            persona_info = {
+                "slug": pd.get("slug", persona_slug),
+                "name": pd.get("display_name") or pd.get("name") or persona_slug,
+                "role": pd.get("role"),
+                "pronouns": pd.get("pronouns"),
+                "dialect": pd.get("dialect"),
+                "audience_icp": pd.get("audience_icp"),
+                "common_enemy": pd.get("common_enemy"),
+                "tone_energy": pd.get("tone_energy"),
+                "primary_goal": pd.get("primary_goal"),
+                "contrarian_beliefs": (pd.get("contrarian_beliefs") or [])[:6],
+                "personal_red_lines": (pd.get("personal_red_lines") or [])[:8],
+                "emoji_budget": pd.get("emoji_budget", 0),
+                "protect_list": (pd.get("protect_list") or [])[:12],
+                "signature_phrases": (pd.get("signature_phrases") or pd.get("anchors") or [])[:12],
+                "never_say": (pd.get("never_say") or pd.get("forbidden_phrases") or pd.get("never_use") or [])[:15],
+                "story_proof_bank": (pd.get("story_proof_bank") or [])[:6],
+                "voice_metrics": pd.get("voice_metrics"),
+            }
+    return {
+        "corpus_label": card["label"],
+        "format_blueprint": bp,
+        "brand_persona": persona_info,
+        "graft_rule": (
+            "GIỮ 100% khung format, số đoạn, nhịp câu/đoạn, cách xuống dòng và hơi thở tự nhiên của `format_blueprint`; "
+            "THAY 100% góc nhìn, trải nghiệm, xưng hô, chất liệu thực tế và cá tính bằng `brand_persona` của chúng ta; "
+            "CẤM rào đón an toàn 2 chiều, CẤM bịa nhân vật ngôi 3, CẤM chép câu gốc."
+        ),
     }

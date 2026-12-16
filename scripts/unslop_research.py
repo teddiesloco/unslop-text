@@ -2,7 +2,7 @@
 """
 unslop_research.py — Market Viral Research Blueprint, Concept Matrix (Ngắn · Nền Màu FB ·
 Ảnh Visualize + Caption · Tâm Tình · Chuyên Sâu Gần Gũi · Video), 4-Angle Hook Generator & ContentBundle v1 Contract
-cho unslop-text v6.3.1 (AgentSea · Apache-2.0 · zero-dependency).
+cho unslop-text v6.4.0 (AgentSea · Apache-2.0 · zero-dependency).
 """
 from __future__ import annotations
 
@@ -230,7 +230,7 @@ def generate_hook_angles(
     }.get(dialect, "tiếng Việt phổ thông hiện đại, sắc gọn")
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "topic": t,
         "dialect": dialect,
         "dialect_note": dialect_cue,
@@ -353,7 +353,7 @@ def build_viral_research_brief(
     )
 
     return {
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "topic": t,
         "goal": g,
         "dialect": eff_dialect,
@@ -594,7 +594,7 @@ def build_content_bundle(
     return {
         "schema": "unslop.content_bundle.v1",
         "bundle_minor": "1.1",
-        "schema_version": "6.3.1",
+        "schema_version": "6.4.0",
         "bundle_id": bundle_id,
         "export_ready": bool(gate_result["passed"]) and (not has_red3),
         "topic": topic or headline,

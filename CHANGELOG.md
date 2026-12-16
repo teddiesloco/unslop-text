@@ -1,3 +1,15 @@
+## [6.4.0] — 2026-12-15
+### Nâng Cấp Khung Cấu Trúc (`writing_blueprint`), Nối Gate 6 vào MCP `unslop_gate` & Chặn Soft-AI Nhật Ký (`G3O..G3Q`)
+- **90 luật tích hợp (`17` luật Lá Chắn Soft-AI Thế Hệ 3 `G3A..G3Q`):**
+  - Bổ sung 3 luật phát hiện văn kể chuyện AI kiểu nhật ký an toàn (`G3_SAFE_DIARY_OPENER` `0.000%` FPR trên 4.401 bài thật), lặp liệt kê phiếm chỉ (`G3_VAGUE_PEOPLE_ANAPHORA` `0.523%` FPR), và kết bài tản văn êm ái (`G3_SAFE_TIDY_WRAPUP` `0.000%` FPR).
+- **Corpus Style Engine & `writing_blueprint` (`scripts/unslop_corpus.py`):**
+  - Bổ sung `structure_dna` (hook, layout, closing profile) vào hồ sơ corpus và `writing_blueprint` (khuôn hành động 7 phần, 0% văn bản gốc) vào `style_card`.
+  - Bổ sung `structure_alerts` và gợi ý hành động cụ thể (`action`) trong `corpus_fit`; giảm điểm bài mẫu dính mở bài G3 khi truy xuất `retrieve_exemplars` (kèm tùy chọn `target_words`).
+  - Mở rộng 8 đặc trưng cấu trúc & chống nhật ký AI vào `HUMANNESS_FEATURES` (giữ nguyên 47 `FEATURE_NAMES` tương thích hồ sơ corpus).
+- **Nối Cổng 6 vào MCP `unslop_gate` & Tối ưu `unslop_corpus_list` (`scripts/unslop_mcp.py`):**
+  - `unslop_gate` nhận thêm `corpus_label` và `check_humanness` (chạy đủ 6 Cổng, giữ bảo mật `--public-safe` không rò `copy_risk`, chuỗi 8-gram hay `model_path`).
+  - `unslop_corpus_list` hỗ trợ lọc `label` và `summary_only=true` để tiết kiệm ngữ cảnh tác vụ viết.
+
 # Lịch sử phiên bản (`CHANGELOG.md`)
 
 ## [6.3.1] — 2026-12-15

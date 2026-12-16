@@ -1,11 +1,11 @@
-# UNSLOP-TEXT v6.3.1 — bản rút gọn (AgentSea · Apache-2.0)
+# UNSLOP-TEXT v6.4.0 — bản rút gọn (AgentSea · Apache-2.0)
 
 
 ---
 
 ## SKILL.md
 
-# UNSLOP-TEXT — Văn máy thành văn người (v6.3.1)
+# UNSLOP-TEXT — Văn máy thành văn người (v6.4.0)
 
 > **Chỉ tập trung 1 nỗi đau duy nhất:** loại bỏ tận gốc mùi **AI slop** ở mọi văn bản đầu nguồn — bài Facebook/Fanpage, caption, kịch bản video/Reels/Shorts, chữ trên ảnh/carousel, trang bán hàng (salepage), email và tài liệu. **Đổi cách nói, không đổi điều được nói.**  
 > Phát hành nguồn mở theo giấy phép **Apache-2.0** bởi **AgentSea** (`NOTICE` & `TRADEMARKS.md`) · `https://github.com/teddiesloco/unslop-text`

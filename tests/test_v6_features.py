@@ -187,8 +187,8 @@ class TestV6Features(unittest.TestCase):
         resp_pub = mcp.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, public_safe=True)
         full_names = {t["name"] for t in resp_full["result"]["tools"]}
         pub_names = {t["name"] for t in resp_pub["result"]["tools"]}
-        self.assertEqual(len(full_names), 30)
-        self.assertEqual(len(pub_names), 27)
+        self.assertEqual(len(full_names), 31)
+        self.assertEqual(len(pub_names), 28)
         self.assertIn("unslop_persona_clone", pub_names)
         self.assertIn("unslop_spy_analyze", pub_names)
         for blocked in ("unslop_star_repo", "unslop_persona_save", "unslop_tell_manage"):
@@ -622,6 +622,61 @@ class TestV6Features(unittest.TestCase):
         self.assertIn("TPL-27", by_id)
         self.assertEqual(by_id["TPL-26"]["domain"], "sales-offer-conversion")
         self.assertEqual(by_id["TPL-27"]["domain"], "sales-offer-conversion")
+
+
+    def test_21_v64_diary_opener_vague_people_and_tidy_wrapup_rules(self) -> None:
+        bad = (
+            "Chiều nay mình mở lại cuốn sổ khách hàng cũ.\n\n"
+            "Có người từng hỏi rất kỹ rồi im lặng. Có người mua xong rồi quên luôn.\n\n"
+            "Một cuốn sổ gọn gàng giúp công việc trôi chảy hơn mỗi ngày."
+        )
+        ids = {f["rule_id"] for f in core.analyze_text(bad, genre="social")["findings"]}
+        self.assertTrue({"G3_SAFE_DIARY_OPENER", "G3_VAGUE_PEOPLE_ANAPHORA", "G3_SAFE_TIDY_WRAPUP"} <= ids, msg=ids)
+
+        good = (
+            "Lọc 48 số khách cũ từ tháng 5, 19 người nhắn lại đúng 1 câu: tưởng nghỉ bán rồi.\n\n"
+            "Anh Hùng ở Bình Chánh chụp cái bill cũ 1tr450 hỏi mẫu mới."
+        )
+        gids = {f["rule_id"] for f in core.analyze_text(good, genre="social")["findings"] if f["rule_id"].startswith("G3_")}
+        self.assertEqual(gids, set())
+
+
+    def test_gen5_depolish_detectors_and_raw_note_grounding(self):
+        ai_3act_fake = (
+            "Cả tháng nay tui bận lắm.\n\n"
+            "Ngày nào cũng test hết con AI này tới tool viết bài kia.\n\n"
+            "Tối nay rảnh tay, lội lại đống tin nhắn Zalo cũ mới tá hỏa.\n\n"
+            "Mấy chục người hỏi mua từ tháng 8 nằm im re đó. Cả team quên bẵng, ko ai nhắn lại đc một câu.\n\n"
+            "Chưa hết, có ông khách hỏi hẳn số tài khoản rồi mà kẹt họp trôi tin luôn.\n\n"
+            "Thiệt tình tới giờ tui cũng ko nhớ bữa đó họp cái gì mà quan trọng dữ vậy nữa."
+        )
+        res_ai = core.gen5_depolish_scan(ai_3act_fake)
+        codes = {h["code"] for h in res_ai["gen5_flags"]}
+        self.assertIn("G5C_FORMULAIC_THREE_ACT_ARC", codes)
+        self.assertIn("G5D_FAKE_COLLOQUIAL_GRAFTING", codes)
+
+        raw_human = (
+            "Thú tội chút bà con.\n\n"
+            "Nay dọn Zalo công ty mới thấy 37 tin hỏi gói chăm page từ tháng 8, chưa ai rep. 37 nha, hông phải 3.\n\n"
+            'Có chị bên Thủ Đức xin luôn stk, ghi "em gửi đi chị ck liền". Tin ngày 12/9. Tui seen xong đi họp, rồi thôi luôn.\n\n'
+            "Giờ đang nhắn lại từng người, ai còn cần tui bớt 20% coi như xin lỗi."
+        )
+        res_hum = core.gen5_depolish_scan(raw_human, raw_notes="dọn Zalo công ty thấy 37 tin hỏi gói chăm page từ tháng 8 chưa rep, chị Thủ Đức xin stk ngày 12/9 tui seen xong quên, giờ nhắn lại bớt 20%")
+        self.assertEqual(res_hum["gen5_count"], 0)
+        self.assertTrue(res_hum["raw_note_grounding"]["grounded"])
+
+    def test_gen4_and_humanize_line_audit(self):
+        import unslop_core as core
+        fictional = "Chị chủ shop lật từng trang sổ, mép giấy đã cong lên.\n\nChị nhìn màn hình một lúc rồi đặt điện thoại xuống cạnh cuốn sổ."
+        aud = core.humanize_line_audit(fictional, genre="social", corpus_label="editorial_demo")
+        self.assertFalse(aud["passed"])
+        self.assertGreaterEqual(aud["flagged_lines"], 1)
+        self.assertTrue(any("ngôi 3" in g for g in aud["global_flags"]))
+
+        cosplay = "Tui thấy bạn nên bắt đầu bằng việc xem lại đơn hàng.\n\nAds cứ chạy đều, còn sổ khách cũ thì lấy ra chăm đi."
+        aud2 = core.humanize_line_audit(cosplay, genre="social", corpus_label="casual_demo")
+        self.assertFalse(aud2["passed"])
+        self.assertTrue(any("Fake colloquial" in g for g in aud2["global_flags"]))
 
 
 if __name__ == "__main__":
