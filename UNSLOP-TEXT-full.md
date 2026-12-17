@@ -5390,14 +5390,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "error",
       "weight": 14,
       "label": "Bịa nhân vật ngôi 3 kiểu truyện ngắn văn mẫu ('Chị chủ shop lật...', 'Anh chủ quán nhìn...')",
-      "fix": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
+      "suggestion": "Xóa nhân vật hư cấu ngôi 3; viết trực diện từ góc nhìn ngôi 1 hoặc luận điểm thật có xương sống.",
       "pattern": "(?:^|\\n)\\s*(?:chị|anh|cô|bác)\\s+(?:chủ\\s+(?:shop|quán|tiệm|xưởng|spa)|nhân\\s+viên)\\s+(?:lật|nhìn|mở|gõ|ngồi|đứng|đặt|kéo|nhớ|bắt\\s+gặp|nhắn)\\b",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5408,14 +5406,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 12,
       "label": "Tả đạo cụ cảm động giả tạo / đóng vòng kiểu truyện GPT ('mép giấy cong', 'trang giấy vẫn mở', 'đặt điện thoại xuống cạnh...')",
-      "fix": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
+      "suggestion": "Cắt bỏ đoạn tả đạo cụ phim truyền hình; dừng ở hành động thật hoặc luận điểm sắc.",
       "pattern": "(?:mép\\s+giấy\\s+(?:đã\\s+)?cong|túi\\s+giấy\\s+[^.\\n]{0,30}đặt\\s+nghiêng|trang\\s+giấy\\s+vẫn\\s+mở|cuốn\\s+sổ\\s+(?:vẫn\\s+)?(?:còn|nằm|được\\s+cất)|đặt\\s+điện\\s+thoại\\s+xuống\\s+cạnh|nhìn\\s+màn\\s+hình\\s+một\\s+lúc)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5426,13 +5422,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 11,
       "label": "Câu kết 2 vế đối xứng răn dạy ngầm ('A cứ chạy..., còn B thì... đi')",
-      "fix": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
+      "suggestion": "Phá câu đối xứng 2 vế; chọn 1 vế mạnh hơn và dừng gọn hoặc tung hứng tự nhiên.",
       "pattern": "(?:^|\\n)[^\\n]{2,55}\\bcứ\\s+(?:chạy|làm|giữ|đi|tiếp\\s+tục)[^\\n,]{0,40},\\s*còn\\s+[^\\n]{3,55}\\bthì\\s+[^\\n]{3,45}(?:đi|nhé|thôi|hãy)[.!…]*\\s*$",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter"
+        "sales"
       ]
     },
     {
@@ -5443,14 +5438,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 10,
       "label": "Câu giáo trình dạy học thừa chữ ('Sao mình không bắt đầu bằng việc...', 'Trước khi..., bạn thử...')",
-      "fix": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
+      "suggestion": "Đổi sang câu nói miệng ngắn gọn, nói thẳng việc cần làm hoặc góc nhìn thật.",
       "pattern": "(?:sao\\s+mình\\s+không\\s+bắt\\s+đầu\\s+bằng\\s+việc|trước\\s+khi\\s+(?:tăng|chi|trả\\s+tiền|bỏ\\s+tiền)[^.\\n,]{2,40},\\s*(?:bạn\\s+)?(?:hãy|thử)\\s+(?:kiểm\\s+tra|mở\\s+lại|lọc)|điều\\s+khó\\s+chịu\\s+nhất\\s+là\\s+nhiều\\s+lần|từ\\s+đó,\\s+bạn\\s+sẽ\\s+có\\s+việc\\s+cụ\\s+thể)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     },
     {
@@ -5461,13 +5454,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 8,
       "label": "Cụm danh từ hóa dài dòng thừa chữ ('bắt đầu bằng việc...', 'tạo thêm cơ hội bán hàng', 'đủ để cuộc trò chuyện bắt đầu lại')",
-      "fix": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
+      "suggestion": "Cắt danh từ hóa thừa, thay trực tiếp bằng 1 động từ sống.",
       "pattern": "(?:bắt\\s+đầu\\s+bằng\\s+việc\\s+\\w+|tạo\\s+thêm\\s+cơ\\s+hội\\s+(?:bán\\s+hàng|kết\\s+nối)|đủ\\s+để\\s+cuộc\\s+trò\\s+chuyện\\s+bắt\\s+đầu\\s+lại|giúp\\s+(?:shop|bạn|doanh\\s+nghiệp)\\s+có\\s+thêm\\s+cơ\\s+hội)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter"
+        "sales"
       ]
     },
     {
@@ -5478,14 +5470,12 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "severity": "warn",
       "weight": 11,
       "label": "Rào đón an toàn 2 chiều kiểu AI ('Tôi không phản đối...', '...vẫn cần thiết. Nhưng trước khi...', 'cũng không đồng nghĩa với...')",
-      "fix": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
+      "suggestion": "Bỏ rào đón 2 chiều; chọn hẳn 1 góc nhìn sắc và nói thẳng quan điểm.",
       "pattern": "(?:(?:^|\\n)\\s*(?:tôi|mình)\\s+không\\s+phản\\s+đối\\s+(?:việc\\s+)?[^.\\n]{4,50}|(?:vẫn\\s+cần\\s+thiết|vẫn\\s+quan\\s+trọng)\\.\\s*(?:nhưng|tuy\\s+nhiên)\\s+(?:trước\\s+khi|đừng|song\\s+song)|cũng\\s+không\\s+đồng\\s+nghĩa\\s+với\\s+(?:việc\\s+)?[^.\\n]{4,50}|có\\s+thể\\s+[^.\\n;]{5,45};\\s*cũng\\s+có\\s+thể\\s+[^.\\n]{5,45}|(?:^|\\n)\\s*đừng\\s+đo\\s+tất\\s+cả\\s+bằng\\s+một\\s+thước\\b)",
-      "genres": [
+      "genres_only": [
         "social",
         "micro_social",
-        "sales",
-        "newsletter",
-        "blog"
+        "sales"
       ]
     }
   ],
@@ -17549,6 +17539,22 @@ def build_content_bundle(
       "input": "Mình coi anh như là bạn. Có người khen, có người chê.",
       "expect": [
         "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
+      ]
+    },
+    {
+      "id": "script-chi-dan-canh-khong-dinh-g4",
+      "mode": "Chấm",
+      "genre": "script",
+      "max_score": 5,
+      "forbid_rules": [
+        "G4_FICTIONAL_THIRD_PERSON_SHOP",
+        "G4_SENTIMENTAL_PROP_CLOSURE",
+        "G4_BLOAT_NOMINALIZATION",
+        "G4_TWO_SIDED_SAFETY_HEDGING"
+      ],
+      "input": "Chị chủ quán đặt ly cà phê lên bàn, quay cận hóa đơn tiền điện 4,2 triệu.\n\nAnh nhân viên mở tủ mát kiểm tra lớp tuyết dày. Quán xả đá và chỉnh nhiệt từ 2 độ lên 5 độ nên tháng này giảm còn 2,9 triệu.",
+      "expect": [
+        "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
       ]
     }
   ]

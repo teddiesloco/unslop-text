@@ -847,6 +847,22 @@
       "expect": [
         "'như là' mang nghĩa 'coi như', không phải so sánh giải thích AI mềm nên không phạt G3_EXPLAINER_SIMILE_PAIR"
       ]
+    },
+    {
+      "id": "script-chi-dan-canh-khong-dinh-g4",
+      "mode": "Chấm",
+      "genre": "script",
+      "max_score": 5,
+      "forbid_rules": [
+        "G4_FICTIONAL_THIRD_PERSON_SHOP",
+        "G4_SENTIMENTAL_PROP_CLOSURE",
+        "G4_BLOAT_NOMINALIZATION",
+        "G4_TWO_SIDED_SAFETY_HEDGING"
+      ],
+      "input": "Chị chủ quán đặt ly cà phê lên bàn, quay cận hóa đơn tiền điện 4,2 triệu.\n\nAnh nhân viên mở tủ mát kiểm tra lớp tuyết dày. Quán xả đá và chỉnh nhiệt từ 2 độ lên 5 độ nên tháng này giảm còn 2,9 triệu.",
+      "expect": [
+        "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
+      ]
     }
   ]
 }

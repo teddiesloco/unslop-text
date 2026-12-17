@@ -405,6 +405,36 @@ class TestUnslopCore(unittest.TestCase):
             with self.assertRaises(ValueError):
                 core.extract_plain_text_from_docx(bad_docx)
 
+    def test_rules_schema_and_g4_genre_isolation(self) -> None:
+        rules_data = core.load_rules()
+        valid_genres = set(rules_data["genres"].keys())
+        for rule in rules_data["rules"]:
+            rid = rule["id"]
+            self.assertNotIn("genres", rule, msg=f"{rid} dùng khóa 'genres' thay vì 'genres_only'")
+            self.assertNotIn("fix", rule, msg=f"{rid} dùng khóa 'fix' thay vì 'suggestion'")
+            self.assertTrue(str(rule.get("suggestion", "")).strip(), msg=f"{rid} thiếu 'suggestion'")
+            for g in rule.get("genres_only", []):
+                self.assertIn(g, valid_genres, msg=f"{rid} chứa thể loại không tồn tại: {g!r}")
+
+        # G4_* chỉ áp cho social/micro_social/sales; không phạt nhầm chỉ dẫn cảnh script, technical, administrative
+        stage_dir = (
+            "Chị chủ quán đặt ly cà phê lên bàn, nhìn màn hình một lúc.\n"
+            "Anh nhân viên mở tủ mát bắt đầu bằng việc kiểm tra nhiệt độ. "
+            "Có thể bật chế độ tiết kiệm; cũng có thể chỉnh lên 5 độ."
+        )
+        for genre in ("script", "technical", "administrative", "academic"):
+            rep = core.analyze_text(stage_dir, genre=genre)
+            g4_ids = [f["rule_id"] for f in rep["findings"] if f["rule_id"].startswith("G4_")]
+            self.assertEqual(g4_ids, [], msg=f"{genre} bị dính G4_: {g4_ids}")
+
+        # Trên social và sales, G4_* vẫn bắt và trả về suggestion không rỗng
+        for genre in ("social", "sales"):
+            rep = core.analyze_text(stage_dir, genre=genre)
+            g4_hits = [f for f in rep["findings"] if f["rule_id"].startswith("G4_")]
+            self.assertGreaterEqual(len(g4_hits), 3, msg=f"{genre} phải bắt G4_: {g4_hits}")
+            for hit in g4_hits:
+                self.assertTrue(hit["suggestion"].strip(), msg=f"{hit['rule_id']} thiếu suggestion trong finding")
+
 
 if __name__ == "__main__":
     unittest.main()
