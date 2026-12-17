@@ -16,6 +16,7 @@ import json
 import os
 import pathlib
 import re
+import tempfile
 import unicodedata
 from typing import Any
 
@@ -185,11 +186,42 @@ def sanitize_slug(slug: str) -> str:
     return cleaned
 
 
+def atomic_write_bytes(path: pathlib.Path, data: bytes) -> None:
+    """Ghi tệp nguyên tử với tên tạm ngẫu nhiên (O_EXCL, quyền 0600 ngay từ lúc tạo)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp = pathlib.Path(tmp_name)
+    closed = False
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            closed = True
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except BaseException:
+        if not closed:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
 def _persona_file_path(slug: str) -> pathlib.Path:
     safe_slug = sanitize_slug(slug)
-    base = get_personas_dir().resolve()
-    target = (base / f"{safe_slug}.json").resolve()
-    if not str(target).startswith(str(base) + os.sep):
+    base_raw = get_personas_dir()
+    raw_target = base_raw / f"{safe_slug}.json"
+    if raw_target.is_symlink():
+        raise ValueError(f"Hồ sơ persona '{safe_slug}' không hợp lệ (không chấp nhận symlink).")
+    base = base_raw.resolve()
+    target = raw_target.resolve()
+    if target == base or not target.is_relative_to(base):
         raise ValueError("Đường dẫn persona nằm ngoài thư mục hợp lệ.")
     return target
 
@@ -309,8 +341,10 @@ def save_persona(persona_data: dict[str, Any], *, slug: str | None = None) -> tu
     norm = normalize_persona(persona_data, slug=slug)
     norm["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     fpath = _persona_file_path(norm["slug"])
-    fpath.parent.mkdir(parents=True, exist_ok=True)
-    fpath.write_text(json.dumps(norm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fpath.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(fpath.parent, 0o700)
+    payload = (json.dumps(norm, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    atomic_write_bytes(fpath, payload)
     return norm, fpath
 
 
@@ -335,6 +369,8 @@ def list_personas() -> list[dict[str, Any]]:
         return []
     items: list[dict[str, Any]] = []
     for f in sorted(pdir.glob("*.json")):
+        if f.is_symlink():
+            continue
         try:
             d = normalize_persona(json.loads(f.read_text(encoding="utf-8")), slug=f.stem)
             items.append({
@@ -598,24 +634,36 @@ def _validate_tell_pattern(pattern: str) -> None:
         raise ValueError(f"Regex không hợp lệ: {exc}") from exc
 
 
-def load_custom_tells() -> list[dict[str, Any]]:
+def _load_custom_tells_strict() -> list[dict[str, Any]]:
     path = get_custom_tells_path()
+    if path.is_symlink():
+        raise ValueError("Tệp custom_tells.json không hợp lệ (không chấp nhận symlink).")
     if not path.exists():
         return []
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        tells = data.get("tells", []) if isinstance(data, dict) else []
-        valid: list[dict[str, Any]] = []
-        for t in tells:
-            if not isinstance(t, dict) or not t.get("id") or not t.get("pattern"):
-                continue
-            try:
-                _validate_tell_pattern(str(t["pattern"]))
-                valid.append(t)
-            except ValueError:
-                continue
-        return valid
-    except Exception:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError("Tệp custom_tells.json bị hỏng hoặc không phải JSON hợp lệ; từ chối ghi đè.") from None
+    if not isinstance(data, dict) or not isinstance(data.get("tells", []), list):
+        raise ValueError("Cấu trúc custom_tells.json không hợp lệ; từ chối ghi đè.")
+    valid: list[dict[str, Any]] = []
+    for t in data.get("tells", []):
+        if not isinstance(t, dict) or not isinstance(t.get("id"), str) or not t["id"].strip():
+            continue
+        if not isinstance(t.get("pattern"), str) or not t["pattern"].strip():
+            continue
+        try:
+            _validate_tell_pattern(t["pattern"])
+            valid.append(t)
+        except ValueError:
+            continue
+    return valid
+
+
+def load_custom_tells() -> list[dict[str, Any]]:
+    try:
+        return _load_custom_tells_strict()
+    except ValueError:
         return []
 
 
@@ -638,7 +686,7 @@ def add_custom_tell(
         raise ValueError(f"severity không hợp lệ: {severity}")
     weight = max(1, min(20, int(weight)))
 
-    tells = load_custom_tells()
+    tells = _load_custom_tells_strict()
     existing_ids = {t["id"] for t in tells}
     if tell_id:
         tid = re.sub(r"[^A-Z0-9_]", "_", tell_id.strip().upper())
@@ -668,26 +716,20 @@ def add_custom_tell(
 
     tells = [t for t in tells if t["id"] != tid] + [entry]
     path = get_custom_tells_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({"schema_version": "6.4.0", "tells": tells}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    payload = (json.dumps({"schema_version": "6.4.0", "tells": tells}, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    atomic_write_bytes(path, payload)
     return {"added": entry, "total_custom_tells": len(tells), "path": str(path)}
 
 
 def remove_custom_tell(tell_id: str) -> dict[str, Any]:
-    tells = load_custom_tells()
+    tells = _load_custom_tells_strict()
     target = tell_id.strip().upper()
     kept = [t for t in tells if t["id"].upper() != target]
     removed = len(kept) != len(tells)
     path = get_custom_tells_path()
     if removed:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps({"schema_version": "6.4.0", "tells": kept}, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        payload = (json.dumps({"schema_version": "6.4.0", "tells": kept}, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        atomic_write_bytes(path, payload)
     return {"removed": removed, "tell_id": target, "total_custom_tells": len(kept), "path": str(path)}
 
 

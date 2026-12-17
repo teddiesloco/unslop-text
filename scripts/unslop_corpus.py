@@ -29,16 +29,23 @@ import os
 import pathlib
 import random
 import re
+import secrets
 import shutil
 import statistics
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from operator import mul
 from typing import Any, Callable, Iterable, Iterator
 
 import unslop_core as core
-from unslop_persona import _persona_file_path as persona_file_path, get_unslop_home as unslop_home, sanitize_slug
+from unslop_persona import (
+    _persona_file_path as persona_file_path,
+    atomic_write_bytes as _atomic_write,
+    get_unslop_home as unslop_home,
+    sanitize_slug,
+)
 
 LABEL_RE = re.compile(r"[a-z0-9_-]{1,40}")
 DEFAULT_FIT_THRESHOLD = 60
@@ -321,14 +328,6 @@ def _corpus_dir(label: str) -> pathlib.Path:
 
 def _models_dir() -> pathlib.Path:
     return unslop_home() / "models"
-
-
-def _atomic_write(path: pathlib.Path, data: bytes) -> None:
-    tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "wb") as fh:
-        fh.write(data)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
 
 
 def _read_jsonl(paths: Iterable[str | os.PathLike[str]]) -> Iterator[dict[str, Any]]:
@@ -777,18 +776,38 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
     shingles = sorted({h for d in docs for h in _shingle_hashes(_tokens(d["text"]))})
 
     cdir = _corpus_dir(label)
-    cdir.mkdir(parents=True, exist_ok=True)
-    os.chmod(cdir, 0o700)
+    root = cdir.parent
+    root.mkdir(parents=True, exist_ok=True)
     docs_blob = "".join(
-        json.dumps({"id": i, "text": d["text"], "engagement": d["engagement"]}, ensure_ascii=False) + "\n"
+        json.dumps({"id": i, "text": d["text"], "engagement": d["engagement"]}, ensure_ascii=False, allow_nan=False) + "\n"
         for i, d in enumerate(docs)
     )
-    _atomic_write(cdir / "docs.jsonl", docs_blob.encode("utf-8"))
     arr = array.array("Q", shingles)
     if sys.byteorder != "little":
         arr.byteswap()
-    _atomic_write(cdir / "shingles.bin", arr.tobytes())
-    _atomic_write(cdir / "profile.json", (json.dumps(profile, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    profile_blob = (json.dumps(profile, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+
+    stage = pathlib.Path(tempfile.mkdtemp(dir=root, prefix=f".tmp-{label}-"))
+    try:
+        os.chmod(stage, 0o700)
+        _atomic_write(stage / "docs.jsonl", docs_blob.encode("utf-8"))
+        _atomic_write(stage / "shingles.bin", arr.tobytes())
+        _atomic_write(stage / "profile.json", profile_blob)
+        backup: pathlib.Path | None = None
+        if cdir.exists():
+            backup = root / f".bak-{label}-{os.getpid()}-{secrets.token_hex(6)}"
+            os.replace(cdir, backup)
+        try:
+            os.replace(stage, cdir)
+        except BaseException:
+            if backup is not None and backup.exists() and not cdir.exists():
+                os.replace(backup, cdir)
+            raise
+        if backup is not None:
+            shutil.rmtree(backup, ignore_errors=True)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage, ignore_errors=True)
     return {
         "label": label,
         "path": str(cdir),
@@ -1580,7 +1599,7 @@ def calibrate(
         "calibrated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     })
     profile["classifier"] = model
-    _atomic_write(_corpus_dir(label) / "profile.json", (json.dumps(profile, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    _atomic_write(_corpus_dir(label) / "profile.json", (json.dumps(profile, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))
     return {"label": label, "p_ref": round(p_ref, 6), "metrics": metrics}
 
 
@@ -1664,7 +1683,7 @@ def train_humanness(
     })
     path = pathlib.Path(out) if out else _models_dir() / "humanness.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_write(path, (json.dumps(model, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    _atomic_write(path, (json.dumps(model, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))
     return {"model_path": str(path), "threshold": round(threshold, 6), "metrics": metrics}
 
 

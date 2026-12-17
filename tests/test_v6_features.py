@@ -678,6 +678,44 @@ class TestV6Features(unittest.TestCase):
         self.assertFalse(aud2["passed"])
         self.assertTrue(any("Fake colloquial" in g for g in aud2["global_flags"]))
 
+    def test_22_persona_and_tells_atomic_private_writes_and_no_corrupt_wipe(self) -> None:
+        import stat
+        from unittest import mock
+
+        _, fpath = persona_mod.save_persona({"slug": "priv-user", "display_name": "Riêng tư"})
+        self.assertEqual(stat.S_IMODE(fpath.parent.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE(fpath.stat().st_mode), 0o600)
+        before = fpath.read_text(encoding="utf-8")
+        with mock.patch("os.replace", side_effect=OSError("fail-replace")):
+            with self.assertRaises(OSError):
+                persona_mod.save_persona({"slug": "priv-user", "display_name": "Bị lỗi"})
+        self.assertEqual(fpath.read_text(encoding="utf-8"), before)
+        self.assertEqual([p.name for p in fpath.parent.iterdir()], ["priv-user.json"])
+
+        # Symlink inside personas/ is rejected on save & load
+        sym = fpath.parent / "alias.json"
+        sym.symlink_to(fpath)
+        with self.assertRaises(ValueError):
+            persona_mod.load_persona("alias")
+        with self.assertRaises(ValueError):
+            persona_mod.save_persona({"slug": "alias"})
+
+        # custom_tells.json created with 0o600 and atomic write
+        persona_mod.add_custom_tell(pattern="mẫu thử an toàn", label="Safe")
+        tpath = persona_mod.get_custom_tells_path()
+        self.assertEqual(stat.S_IMODE(tpath.stat().st_mode), 0o600)
+
+        # Corrupted custom_tells.json must NOT be silently wiped by add/remove
+        corrupt_payload = "{truncated json"
+        tpath.write_text(corrupt_payload, encoding="utf-8")
+        self.assertEqual(persona_mod.load_custom_tells(), [])
+        with self.assertRaises(ValueError) as ctx:
+            persona_mod.add_custom_tell(pattern="mẫu mới", label="New")
+        self.assertNotIn(self._tmpdir.name, str(ctx.exception))
+        self.assertEqual(tpath.read_text(encoding="utf-8"), corrupt_payload)
+        with self.assertRaises(ValueError):
+            persona_mod.remove_custom_tell("TELL_001")
+
 
 if __name__ == "__main__":
     unittest.main()

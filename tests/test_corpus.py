@@ -759,6 +759,49 @@ class TestCorpusHardening(unittest.TestCase):
         self.assertTrue((outside_dir / "keep.txt").exists())
         self.assertNotIn("sym", [c["label"] for c in corpus.list_corpora()])
 
+    def test_atomic_write_ignores_tmp_symlink_cleans_up_and_ingest_is_rollback_safe(self) -> None:
+        victim = self.tmp / "victim.txt"
+        victim.write_text("do-not-touch", encoding="utf-8")
+        out = self.tmp / "out.json"
+        out.with_name("out.json.tmp").symlink_to(victim)
+        corpus._atomic_write(out, b'{"ok": true}\n')
+        self.assertEqual(victim.read_text(encoding="utf-8"), "do-not-touch")
+        self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o600)
+        self.assertEqual(out.read_bytes(), b'{"ok": true}\n')
+
+        # Failure during os.replace leaves no leftover temp file and preserves existing target
+        with mock.patch("os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                corpus._atomic_write(out, b'{"new": true}\n')
+        self.assertEqual(out.read_bytes(), b'{"ok": true}\n')
+        leftovers = [p for p in self.tmp.iterdir() if p.name.startswith(".out.json.")]
+        self.assertEqual(leftovers, [])
+
+        # Partial failure while re-ingesting an existing corpus keeps old corpus intact
+        corpus.ingest("safe", [self.sample_file])
+        old_docs = (self.home / "corpora" / "safe" / "docs.jsonl").read_bytes()
+        old_prof = (self.home / "corpora" / "safe" / "profile.json").read_bytes()
+        old_shingles = (self.home / "corpora" / "safe" / "shingles.bin").read_bytes()
+
+        new_file = _write_jsonl(self.tmp / "new.jsonl", [{"text": "bài hoàn toàn mới thay thế kho cũ nha"}])
+        real_write = corpus._atomic_write
+        calls = 0
+
+        def fail_on_third(p: pathlib.Path, data: bytes) -> None:
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                raise OSError("boom")
+            real_write(p, data)
+
+        with mock.patch.object(corpus, "_atomic_write", side_effect=fail_on_third):
+            with self.assertRaises(OSError):
+                corpus.ingest("safe", [new_file])
+        self.assertEqual((self.home / "corpora" / "safe" / "docs.jsonl").read_bytes(), old_docs)
+        self.assertEqual((self.home / "corpora" / "safe" / "profile.json").read_bytes(), old_prof)
+        self.assertEqual((self.home / "corpora" / "safe" / "shingles.bin").read_bytes(), old_shingles)
+        self.assertEqual([p.name for p in (self.home / "corpora").iterdir()], ["safe"])
+
 
 if __name__ == "__main__":
     unittest.main()
