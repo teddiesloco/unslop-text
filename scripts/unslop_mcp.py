@@ -48,6 +48,7 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
 from __future__ import annotations
 
 import json
+import math
 import os
 import pathlib
 import shutil
@@ -544,6 +545,107 @@ TOOLS: list[dict[str, Any]] = [
 
 _TOOLS_BY_NAME: dict[str, dict[str, Any]] = {t["name"]: t for t in TOOLS}
 
+_CONDITIONAL_REQUIRED: dict[str, tuple[str, dict[str, tuple[str, ...]]]] = {
+    "unslop_tell_manage": ("action", {"add": ("pattern", "label"), "remove": ("tell_id",)}),
+}
+
+
+class _InvalidToolParamsError(ValueError):
+    """Lỗi tham số tools/call không khớp inputSchema (tương thích ValueError)."""
+
+    def __init__(
+        self,
+        tool: str,
+        message: str,
+        *,
+        missing: list[str] | None = None,
+        invalid: list[str] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.tool = tool
+        self.missing = list(missing or [])
+        self.invalid = list(invalid or [])
+
+    def to_data(self) -> dict[str, Any]:
+        return {"tool": self.tool, "missing": self.missing, "invalid": self.invalid}
+
+
+def _matches_json_type(val: Any, expected: str) -> bool:
+    if expected == "string":
+        return isinstance(val, str)
+    if expected == "boolean":
+        return isinstance(val, bool)
+    if expected == "integer":
+        return isinstance(val, int) and not isinstance(val, bool)
+    if expected == "number":
+        return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+    if expected == "array":
+        return isinstance(val, list)
+    if expected == "object":
+        return isinstance(val, dict)
+    return True
+
+
+def _validate_tool_arguments(name: str, arguments: Any) -> None:
+    tool = _TOOLS_BY_NAME.get(name)
+    if tool is None:
+        raise ValueError(f"Không tồn tại tool MCP: {name}")
+    if not isinstance(arguments, dict):
+        raise _InvalidToolParamsError(name, f"Tham số cho {name} phải là JSON object.")
+    schema = tool.get("inputSchema") or {}
+    props = schema.get("properties") or {}
+    missing = [k for k in schema.get("required", []) if k not in arguments or arguments[k] is None]
+    cond = _CONDITIONAL_REQUIRED.get(name)
+    if cond is not None:
+        disc_key, mapping = cond
+        disc_val = arguments.get(disc_key)
+        if isinstance(disc_val, str):
+            for req_key in mapping.get(disc_val.strip().lower(), ()):
+                if req_key not in missing and (req_key not in arguments or arguments[req_key] is None):
+                    missing.append(req_key)
+    invalid: list[str] = []
+    for k, val in arguments.items():
+        spec = props.get(k)
+        if not spec or k in missing:
+            continue
+        expected = spec.get("type")
+        if expected and not _matches_json_type(val, expected):
+            invalid.append(f"{k}: cần kiểu {expected}")
+            continue
+        if "enum" in spec and val not in spec["enum"]:
+            invalid.append(f"{k}: phải thuộc {spec['enum']}")
+            continue
+        if expected == "array":
+            if "minItems" in spec and len(val) < spec["minItems"]:
+                invalid.append(f"{k}: cần tối thiểu {spec['minItems']} phần tử")
+            item_type = (spec.get("items") or {}).get("type")
+            if item_type and not all(_matches_json_type(it, item_type) for it in val):
+                invalid.append(f"{k}: mọi phần tử phải có kiểu {item_type}")
+        if expected in {"integer", "number"}:
+            if "minimum" in spec and val < spec["minimum"]:
+                invalid.append(f"{k}: phải >= {spec['minimum']}")
+            if "maximum" in spec and val > spec["maximum"]:
+                invalid.append(f"{k}: phải <= {spec['maximum']}")
+    if missing or invalid:
+        parts: list[str] = []
+        if missing:
+            parts.append(f"thiếu bắt buộc ({', '.join(missing)})")
+        if invalid:
+            parts.append("; ".join(invalid))
+        raise _InvalidToolParamsError(
+            name,
+            f"Tham số không hợp lệ cho {name}: {'; '.join(parts)}.",
+            missing=missing,
+            invalid=invalid,
+        )
+
+
+def _check_mcp_text_len(text: str, field: str = "text") -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise ValueError(
+            f"Tham số '{field}' vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi xử lý."
+        )
+
 
 def _star_card() -> dict[str, Any]:
     return {
@@ -568,6 +670,7 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
 
 
 def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
+    _validate_tool_arguments(name, arguments)
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
@@ -628,8 +731,10 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             res["support_project"] = _star_card()
         return res
     if name == "unslop_clean":
-        cleaned, changes = core.clean_safe_artifacts(str(arguments["text"]))
-        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != str(arguments["text"])}
+        raw_text = str(arguments["text"])
+        _check_mcp_text_len(raw_text, "text")
+        cleaned, changes = core.clean_safe_artifacts(raw_text)
+        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != raw_text}
     if name == "unslop_compare":
         res = core.compare_before_after(
             str(arguments["before_text"]),
@@ -719,11 +824,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         saved, path = persona_mod.save_persona(merged, slug=slug)
         return {"saved": True, "slug": saved["slug"], "path": str(path), "persona": saved}
     if name == "unslop_persona_calibrate":
+        ai_draft = str(arguments["ai_draft"])
+        user_edited = str(arguments["user_edited"])
+        _check_mcp_text_len(ai_draft, "ai_draft")
+        _check_mcp_text_len(user_edited, "user_edited")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe) or persona_mod.normalize_persona({"slug": "ephemeral-author"})
         allow_save = bool(arguments.get("save", False)) and (not public_safe)
         return persona_mod.calibrate_persona_from_edit(
-            str(arguments["ai_draft"]),
-            str(arguments["user_edited"]),
+            ai_draft,
+            user_edited,
             persona,
             save=allow_save,
         )
@@ -995,6 +1104,8 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": False,
                 },
             }
+        except _InvalidToolParamsError as exc:
+            return _jsonrpc_error(req_id, -32602, str(exc), exc.to_data())
         except Exception as exc:
             return {
                 "jsonrpc": "2.0",

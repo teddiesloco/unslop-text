@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -224,6 +226,101 @@ class TestUnslopMCP(unittest.TestCase):
             self.assertNotIn("result", by_id[cid])
         self.assertEqual(by_id[13]["error"]["code"], -32601)
         self.assertEqual(by_id[14]["result"], {})
+
+    def test_mcp_missing_required_args_type_checks_and_size_cap(self) -> None:
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import unslop_core as core  # noqa: PLC0415
+        import unslop_mcp as mcp  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_home = os.environ.get("UNSLOP_HOME")
+            os.environ["UNSLOP_HOME"] = tmp
+            try:
+                # 1. Mọi tool có required gọi với {} đều phải trả JSON-RPC -32602 kèm danh sách missing
+                for tool in mcp.TOOLS:
+                    req = tool["inputSchema"].get("required", [])
+                    if not req:
+                        continue
+                    resp = mcp.handle_request(
+                        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool["name"], "arguments": {}}},
+                        public_safe=False,
+                    )
+                    self.assertIsNotNone(resp)
+                    self.assertIn("error", resp, msg=f"{tool['name']} thiếu {req} nhưng trả: {resp}")
+                    self.assertEqual(resp["error"]["code"], -32602, msg=f"{tool['name']}: {resp}")
+                    self.assertEqual(resp["error"]["data"]["tool"], tool["name"])
+                    for field in req:
+                        self.assertIn(field, resp["error"]["data"]["missing"], msg=f"{tool['name']}: {resp}")
+
+                # 2. unslop_persona_save thiếu 'persona' tuyệt đối không được ghi tệp xuống đĩa
+                r_ps = mcp.handle_request(
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "unslop_persona_save", "arguments": {"slug": "ghost"}}},
+                    public_safe=False,
+                )
+                self.assertEqual(r_ps["error"]["code"], -32602)
+                self.assertIn("persona", r_ps["error"]["data"]["missing"])
+                self.assertFalse((pathlib.Path(tmp) / "personas" / "ghost.json").exists())
+
+                # 3. Tham số bắt buộc có điều kiện, sai kiểu, null, minItems, enum, minimum/maximum
+                invalid_calls = [
+                    ("unslop_extract_voice", {"samples": []}),
+                    ("unslop_extract_voice", {"samples": [123]}),
+                    ("unslop_learn_corpus", {"records": "abc"}),
+                    ("unslop_learn_corpus", {"records": []}),
+                    ("unslop_lint", {"text": None}),
+                    ("unslop_lint", {"text": 123}),
+                    ("unslop_lint", {"text": "hi", "fail_above": True}),
+                    ("unslop_lint", {"text": "hi", "fail_above": None}),
+                    ("unslop_lint", {"text": "hi", "voice_profile": "bad"}),
+                    ("unslop_lint", {"text": "hi", "genre": "bogus"}),
+                    ("unslop_corpus_exemplars", {"query": "q", "label": "l", "k": 0}),
+                    ("unslop_corpus_exemplars", {"query": "q", "label": "l", "k": 99}),
+                    ("unslop_corpus_fit", {"text": "hi", "label": "l", "threshold": float("nan")}),
+                    ("unslop_tell_manage", {"action": "add"}),
+                    ("unslop_tell_manage", {"action": "add", "pattern": "abc"}),
+                    ("unslop_tell_manage", {"action": "remove"}),
+                ]
+                for tname, targs in invalid_calls:
+                    resp = mcp.handle_request(
+                        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": tname, "arguments": targs}},
+                        public_safe=False,
+                    )
+                    self.assertIn("error", resp, msg=f"{tname}({targs}) phải trả -32602, nhận: {resp}")
+                    self.assertEqual(resp["error"]["code"], -32602, msg=f"{tname}({targs}): {resp}")
+
+                # 4. Văn bản vượt MAX_TEXT_CHARS trả lỗi thực thi isError=True đồng nhất ở unslop_clean & unslop_persona_calibrate
+                huge = "a" * (core.MAX_TEXT_CHARS + 50)
+                for tname, targs in (
+                    ("unslop_clean", {"text": huge}),
+                    ("unslop_persona_calibrate", {"ai_draft": huge, "user_edited": "ok"}),
+                    ("unslop_persona_calibrate", {"ai_draft": "ok", "user_edited": huge}),
+                ):
+                    resp = mcp.handle_request(
+                        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": tname, "arguments": targs}},
+                        public_safe=True,
+                    )
+                    self.assertTrue(resp["result"]["isError"], msg=f"{tname} không chặn text quá dài")
+
+                # 5. Văn bản rỗng ở unslop_lint / unslop_gate vẫn trả đúng kết quả hợp lệ
+                r_le = mcp.handle_request(
+                    {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": {"text": ""}}},
+                    public_safe=True,
+                )
+                self.assertFalse(r_le["result"]["isError"])
+                self.assertTrue(json.loads(r_le["result"]["content"][0]["text"])["passed"])
+                r_ge = mcp.handle_request(
+                    {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "unslop_gate", "arguments": {"text": ""}}},
+                    public_safe=True,
+                )
+                self.assertFalse(r_ge["result"]["isError"])
+                self.assertFalse(json.loads(r_ge["result"]["content"][0]["text"])["passed"])
+            finally:
+                if old_home is None:
+                    os.environ.pop("UNSLOP_HOME", None)
+                else:
+                    os.environ["UNSLOP_HOME"] = old_home
 
 
 if __name__ == "__main__":
