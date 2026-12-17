@@ -859,6 +859,69 @@ class TestV6Features(unittest.TestCase):
         self.assertEqual(spy_res["viral_stratification"]["sample_with_engagement"], 6)
         json.dumps(spy_res, allow_nan=False)
 
+    def test_25_research_bundle_redacts_topic_think_and_avoids_dup_slide(self) -> None:
+        tok_proj = "sk-proj-" + "a" * 24
+        tok_gh = "github_pat_" + "b" * 24
+        tok_apify = "apify_api_" + "c" * 24
+        tok_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+        ok_gate = {
+            "passed": True,
+            "verdict": "PASS",
+            "slop_score": 0,
+            "humanity_score": 100,
+            "genre": "english",
+            "report": {"findings": []},
+        }
+
+        # 1. Secret only in topic (or on genre like 'english' where RED3_SECRET_LEAK is skipped) must be redacted and block export_ready
+        b_topic = research_mod.build_content_bundle(
+            "Clean three-paragraph post.\n\nSecond point with 15 minutes saved.\n\nFinal takeaway line.",
+            gate_result=ok_gate,
+            visual_gate_fn=lambda _: {"passed": True, "slop_score": 0, "verdict": "PASS"},
+            topic=f"Release note {tok_proj} <think>secret thought",
+            dialect="SOUTH ",
+        )
+        self.assertFalse(b_topic["export_ready"])
+        self.assertNotIn(tok_proj, b_topic["topic"])
+        self.assertNotIn("secret thought", b_topic["topic"])
+        self.assertNotIn(tok_proj, b_topic["visualize_image_brief"]["image_prompt_en"])
+        self.assertEqual(b_topic["dialect"], "south")
+
+        # 2. Unclosed <think> and extended secret formats inside text are stripped and block export_ready
+        b_text = research_mod.build_content_bundle(
+            f"Summary uses {tok_gh}, {tok_apify}, {tok_aws}.\n<think>unclosed internal chain of thought",
+            gate_result=ok_gate,
+            visual_gate_fn=lambda _: {"passed": True, "slop_score": 0, "verdict": "PASS"},
+        )
+        self.assertFalse(b_text["export_ready"])
+        for leak in (tok_gh, tok_apify, tok_aws, "unclosed internal"):
+            self.assertNotIn(leak, b_text["source_text"])
+            self.assertNotIn(leak, json.dumps(b_text, ensure_ascii=False))
+
+        # 3. 3-paragraph post must NOT duplicate the final paragraph as both 'point' and 'closing' slide
+        roles = [s["role"] for s in b_topic["visual_slides"]]
+        self.assertEqual(roles, ["cover", "point", "closing"])
+        headlines = [s["headline"] for s in b_topic["visual_slides"]]
+        self.assertEqual(len(headlines), len(set(headlines)))
+
+        # 4. generate_hook_angles & build_viral_research_brief accept bare string (not split into chars),
+        # normalize dialect, tolerate non-dict persona, and redact secrets from queries/signals
+        hooks = research_mod.generate_hook_angles(f"Chủ đề {tok_proj}", facts="12 đơn mỗi ngày", dialect="North ")
+        self.assertEqual(hooks["dialect"], "north")
+        self.assertIn("12 đơn mỗi ngày", hooks["angles"][1]["skeleton"])
+        self.assertNotIn(tok_proj, json.dumps(hooks, ensure_ascii=False))
+
+        brief = research_mod.build_viral_research_brief(
+            f"Tối ưu {tok_gh}",
+            market_signals=f"Phí tăng 3% kèm {tok_apify}",  # type: ignore[arg-type]
+            dialect="unknown-dialect",
+            persona="not-a-dict",  # type: ignore[arg-type]
+        )
+        self.assertEqual(brief["dialect"], "neutral")
+        self.assertEqual(len(brief["market_research_gate"]["captured_signals"]), 1)
+        self.assertNotIn(tok_gh, json.dumps(brief, ensure_ascii=False))
+        self.assertNotIn(tok_apify, json.dumps(brief, ensure_ascii=False))
+
 
 if __name__ == "__main__":
     unittest.main()
