@@ -39,6 +39,8 @@ import stat
 import subprocess
 import sys
 import webbrowser
+import zipfile
+import zlib
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -207,14 +209,50 @@ def _read_target(target: str) -> tuple[str, str | None, str]:
     return raw, None, str(p)
 
 
+def _load_config_arg(config_path: str | None) -> dict[str, Any]:
+    cfg = core.load_user_config(config_path) if config_path else core.load_user_config(None)
+    if not isinstance(cfg, dict):
+        raise ValueError("Tệp cấu hình (.unsloprc.json / --config) phải là JSON object.")
+    return cfg
+
+
+def _load_voice_arg(voice_path: str | None) -> dict[str, Any]:
+    if not voice_path:
+        return {}
+    vp = core.load_voice_profile(voice_path)
+    if not isinstance(vp, dict):
+        raise ValueError("Tệp hồ sơ giọng (--voice) phải là JSON object.")
+    return vp
+
+
+def _load_persona_arg(slug_or_path: str | None) -> dict[str, Any] | None:
+    if not slug_or_path:
+        return None
+    try:
+        persona = persona_mod.load_persona(slug_or_path)
+    except AttributeError as exc:
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.") from exc
+    if not isinstance(persona, dict):
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.")
+    return persona
+
+
 def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     dialect = getattr(args, "dialect", None)
     genre = args.genre or cfg.get("default_genre", "general")
-    fail_above = args.fail_above if args.fail_above is not None else int(cfg.get("fail_above", 40))
+    try:
+        raw_fail_above = args.fail_above if args.fail_above is not None else cfg.get("fail_above", 40)
+        if isinstance(raw_fail_above, bool):
+            raise ValueError
+        fail_above = int(raw_fail_above)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("fail_above phải là số nguyên trong khoảng 0..100.") from exc
+    if not (0 <= fail_above <= 100):
+        raise ValueError("--fail-above phải nằm trong khoảng 0..100.")
 
     reports: list[dict[str, Any]] = []
     raw_texts: list[str] = []
@@ -229,6 +267,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
         raw_texts.append(DEMO_TEXT)
     else:
         targets = args.targets or ["-"]
+        if targets.count("-") > 1:
+            raise ValueError("Không thể truyền trùng '-' (stdin) nhiều lần trong cùng một lệnh.")
         for t in targets:
             if t == "-":
                 plain, raw_html, label = _read_target("-")
@@ -241,8 +281,7 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 continue
             p = pathlib.Path(t)
             if not p.exists():
-                print(f"Lỗi: không tìm thấy {t}", file=sys.stderr)
-                return 2
+                raise FileNotFoundError(f"Không tìm thấy đường dẫn: {t}")
             for fpath in core.collect_target_files(p):
                 plain, raw_html, label = _read_target(str(fpath))
                 reports.append(core.analyze_text(
@@ -253,8 +292,7 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 raw_texts.append(plain)
 
     if not reports:
-        print("Không có tệp hợp lệ nào để kiểm tra.", file=sys.stderr)
-        return 2
+        raise ValueError("Không có tệp hợp lệ nào để kiểm tra.")
 
     if args.format == "json":
         payload: Any = reports[0] if len(reports) == 1 else {"version": core.VERSION, "count": len(reports), "reports": reports}
@@ -291,9 +329,9 @@ def cmd_lint(args: argparse.Namespace) -> int:
 
 def cmd_gate(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
     res = core.run_publish_gate(
         plain, label=label, genre=args.genre, raw_html=raw_html,
@@ -418,23 +456,30 @@ def cmd_corpus(args: argparse.Namespace) -> int:
 
 
 def cmd_clean(args: argparse.Namespace) -> int:
+    if args.in_place and args.out:
+        raise ValueError("Không thể dùng đồng thời --in-place và --out.")
     if args.target == "-":
+        if args.in_place:
+            raise ValueError("Không thể dùng --in-place khi đọc từ stdin ('-').")
         raw = _read_stdin_raw(MAX_TEXT_BYTES)
         _check_text_length(raw, "stdin")
         cleaned, changes = core.clean_safe_artifacts(raw)
         if args.dry_run:
             print(json.dumps({"changes": changes, "changed": cleaned != raw}, ensure_ascii=False, indent=2))
             return 0
+        if args.out:
+            out_p = pathlib.Path(args.out)
+            out_p.write_text(cleaned, encoding="utf-8")
+            print(f"Đã ghi {out_p} ({len(changes)} thay đổi).")
+            return 0
         sys.stdout.write(cleaned)
         return 0
 
     p = pathlib.Path(args.target)
     if not p.exists():
-        print(f"Lỗi: không tìm thấy {p}", file=sys.stderr)
-        return 2
+        raise FileNotFoundError(f"Không tìm thấy đường dẫn: {p}")
     if not p.is_file() or p.suffix.lower() == ".docx":
-        print(f"Lỗi: clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}", file=sys.stderr)
-        return 2
+        raise ValueError(f"clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}")
     raw = _read_file_raw(p, MAX_TEXT_BYTES)
     _check_text_length(raw, str(p))
     cleaned, changes = core.clean_safe_artifacts(raw)
@@ -456,8 +501,10 @@ def cmd_clean(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    if args.before == "-" and args.after == "-":
+        raise ValueError("Không thể dùng '-' (stdin) cho cả hai tham số before và after.")
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     before_plain, _, _ = _read_target(args.before)
     after_plain, _, _ = _read_target(args.after)
     res = core.compare_before_after(
@@ -869,7 +916,9 @@ def cmd_persona(args: argparse.Namespace) -> int:
         return 0
 
     if args.persona_cmd == "calibrate":
-        persona = persona_mod.load_persona(args.persona)
+        if args.ai_draft == "-" and args.user_edited == "-":
+            raise ValueError("Không thể dùng '-' (stdin) cho cả ai_draft và user_edited.")
+        persona = _load_persona_arg(args.persona)
         ai_plain, _, _ = _read_target(args.ai_draft)
         ed_plain, _, _ = _read_target(args.user_edited)
         res = persona_mod.calibrate_persona_from_edit(ai_plain, ed_plain, persona, save=args.save)
@@ -1667,9 +1716,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         rc = int(args.func(args))
-        _maybe_print_star_nudge(args)
+        if rc == 0:
+            _maybe_print_star_nudge(args)
         return rc
-    except (FileNotFoundError, IsADirectoryError, ValueError) as exc:
+    except BrokenPipeError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
+        return 141
+    except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError, zipfile.BadZipFile, zlib.error, ValueError, OSError) as exc:
         print(f"Lỗi: {exc}", file=sys.stderr)
         return 2
 

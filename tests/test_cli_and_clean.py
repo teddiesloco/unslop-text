@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -231,6 +232,62 @@ class TestCLIAndClean(unittest.TestCase):
             r_clean_empty = run_bytes(["clean", "-"], stdin_bytes=b"")
             self.assertEqual(r_clean_empty.returncode, 0)
             self.assertEqual(r_clean_empty.stdout, b"")
+
+    def test_exit_code_2_without_traceback_or_star_nudge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            good = tdir / "good.txt"
+            good.write_text("Sáng nay mình chốt 3 đơn, tiết kiệm 20 phút nhập tay đấy.", encoding="utf-8")
+            bad_docx = tdir / "broken.docx"
+            bad_docx.write_bytes(b"not a zip archive")
+            arr_json = tdir / "arr.json"
+            arr_json.write_text('["not", "an", "object"]', encoding="utf-8")
+            empty_dir = tdir / "empty_dir"
+            empty_dir.mkdir()
+            out_file = tdir / "cleaned.txt"
+
+            env = {k: v for k, v in os.environ.items() if k not in {"CI", "UNSLOP_NO_STAR_PROMPT"}}
+            env["HOME"] = str(tdir / "fakehome")
+            env["UNSLOP_HOME"] = str(tdir / "unslop_home")
+
+            def run_env(args: list[str], stdin_text: str | None = None) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [sys.executable, CLI, *args],
+                    input=stdin_text,
+                    capture_output=True,
+                    text=True,
+                    cwd=str(ROOT),
+                    env=env,
+                    timeout=30,
+                )
+
+            error_cases = [
+                (["lint", str(bad_docx)], None),
+                (["gate", str(bad_docx)], None),
+                (["lint", str(good), "--config", str(arr_json)], None),
+                (["gate", str(good), "--config", str(arr_json)], None),
+                (["lint", str(good), "--voice", str(arr_json)], None),
+                (["lint", str(good), "--persona", str(arr_json)], None),
+                (["lint", str(good), "--fail-above", "-1"], None),
+                (["lint", str(good), "--fail-above", "101"], None),
+                (["lint", "-", "-"], "abc"),
+                (["compare", "-", "-"], "abc"),
+                (["clean", "-", "--in-place"], "abc"),
+                (["clean", str(good), "--in-place", "--out", str(out_file)], None),
+                (["lint", str(empty_dir)], None),
+                (["lint", str(tdir / "missing.txt")], None),
+                (["clean", str(tdir / "missing.txt")], None),
+            ]
+            for args, inp in error_cases:
+                r = run_env(args, inp)
+                self.assertEqual(r.returncode, 2, msg=f"{args} -> rc={r.returncode} stderr={r.stderr!r}")
+                self.assertNotIn("Traceback", r.stderr, msg=f"{args} printed traceback")
+                self.assertNotIn("★", r.stderr, msg=f"{args} leaked star nudge on error")
+
+            # clean - --out phải ghi ra tệp đích thay vì âm thầm in stdout
+            r_out = run_env(["clean", "-", "--out", str(out_file)], stdin_text="<think>x</think>\nChào bạn.\n")
+            self.assertEqual(r_out.returncode, 0, msg=r_out.stderr)
+            self.assertEqual(out_file.read_text(encoding="utf-8"), "Chào bạn.\n")
 
 
 if __name__ == "__main__":
