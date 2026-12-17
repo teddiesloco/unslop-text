@@ -574,6 +574,63 @@ class TestUnslopCore(unittest.TestCase):
             self.assertTrue(hits, msg=txt)
             self.assertNotIn("\n", hits[0]["snippet"], msg=txt)
 
+    def test_wrapped_image_note_marketing_placeholders_and_red1_variants(self) -> None:
+        # 1. G3_IMAGE_NOTE_LEAK bắt cả nhãn đóng markdown/ngoặc trước dấu hai chấm
+        for note in (
+            "**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn.",
+            "[Gợi ý hình ảnh]: Học viên đang ngồi trước laptop.",
+            "(Prompt ảnh): Flatlay ly cà phê và cuốn sổ.",
+            "*Mô tả ảnh*: Hai tờ hóa đơn đặt cạnh nhau.",
+        ):
+            rep = core.analyze_text(f"Hôm nay giao 30 đơn.\n\n{note}", genre="social")
+            self.assertIn("G3_IMAGE_NOTE_LEAK", {f["rule_id"] for f in rep["findings"]}, msg=note)
+            self.assertFalse(rep["passed"], msg=note)
+
+        # 2. H1_PLACEHOLDER bắt ô trống marketing/email phổ biến, không bắt link markdown / [Ngày 1] / [cần bổ sung]
+        for slot in (
+            "[Tên khách hàng]", "[Tên thương hiệu]", "[Tên gói]", "[Link đăng ký]",
+            "[Số điện thoại]", "[SĐT]", "[Email]", "[Hotline]", "[Giá bán]", "[Ngày]", "[Mã giảm giá]",
+            "[Điền địa chỉ kho]",
+        ):
+            rep = core.analyze_text(f"Mời xem {slot} hôm nay.", genre="sales")
+            self.assertIn("H1_PLACEHOLDER", {f["rule_id"] for f in rep["findings"]}, msg=slot)
+
+        for ok_txt in (
+            "Xem chi tiết tại [Link](https://example.com) hoặc [Website](https://example.com).",
+            "[Link tham khảo]: https://example.com/bang-gia",
+            "[Ngày 1] Khởi hành lúc 6h00. [Ngày 12/12] Giao hàng.",
+            "Giá [cần bổ sung: giá bán] và [cần kiểm tra] mã thuế.",
+            "[cam]Giá[/cam] [do]199k[/do] [xanh]còn hàng[/xanh]",
+        ):
+            rep = core.analyze_text(ok_txt, genre="sales")
+            self.assertNotIn("H1_PLACEHOLDER", {f["rule_id"] for f in rep["findings"]}, msg=ok_txt)
+
+        # 3. RED1 bắt các biến thể cam kết/đảm bảo tuyệt đối về đơn hàng, lãi, doanh thu, thu nhập
+        for claim in (
+            "cam kết 100% ra đơn ngay tuần đầu",
+            "cam kết x2 doanh thu sau 30 ngày",
+            "cam kết tăng doanh thu gấp 3 lần",
+            "cam kết hoàn vốn trong 7 ngày",
+            "cam kết giúp bạn kiếm 30 triệu/tháng",
+            "đảm bảo ra đơn 100%",
+            "đảm bảo ra đơn ngay ngày đầu",
+            "đảm bảo thu nhập 50 triệu/tháng",
+            "đảm bảo không lỗ khi nhập hàng",
+        ):
+            rep = core.analyze_text(claim, genre="sales")
+            self.assertIn("RED1_UNVERIFIED_MONEY_CLAIM", {f["rule_id"] for f in rep["findings"]}, msg=claim)
+            gate = core.run_publish_gate(claim, genre="sales")
+            self.assertFalse(gate["gates"][3]["passed"], msg=f"Gate 4 phải chặn: {claim}")
+
+        # Không phạt nhầm chính sách hoàn tiền/bảo hành/chính hãng hợp lệ
+        for safe_policy in (
+            "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày.",
+            "Cam kết 100% chính hãng, bảo hành 12 tháng tại cửa hàng.",
+            "Đảm bảo giao đúng hẹn trong 48 giờ và đảm bảo chất lượng từng hộp.",
+        ):
+            rep = core.analyze_text(safe_policy, genre="sales")
+            self.assertNotIn("RED1_UNVERIFIED_MONEY_CLAIM", {f["rule_id"] for f in rep["findings"]}, msg=safe_policy)
+
 
 if __name__ == "__main__":
     unittest.main()

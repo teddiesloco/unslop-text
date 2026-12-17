@@ -184,7 +184,7 @@
       "weight": 10,
       "lang": "any",
       "label": "Chỗ trống mẫu chưa điền",
-      "pattern": "\\[(?:Tên(?:\\s+của\\s+bạn|\\s+người\\s+nhận|\\s+công\\s+ty|\\s+sản\\s+phẩm|\\s+dịch\\s+vụ)?|Chèn\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày/tháng/năm|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\]|\\bXX/XX/20\\d{2}\\b",
+      "pattern": "\\[(?:Tên(?:\\s+(?:của\\s+bạn|người\\s+nhận|công\\s+ty|sản\\s+phẩm|dịch\\s+vụ|khách\\s+hàng|thương\\s+hiệu|shop|gói|khóa\\s+học|cửa\\s+hàng|chương\\s+trình|sự\\s+kiện))?|(?:Chèn|Điền)\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày(?:/tháng(?:/năm)?|\\s+(?:gửi|hết\\s+hạn|hiệu\\s+lực|bắt\\s+đầu|kết\\s+thúc|tháng|ký|giao|tổ\\s+chức|diễn\\s+ra|mở\\s+bán))?|Thời\\s+gian|Link(?:\\s+[^\\]]{2,30})?|Đường\\s+dẫn(?:\\s+[^\\]]{2,30})?|Website|Fanpage|Zalo|Hotline|Số\\s+điện\\s+thoại|SĐT|Email|Địa\\s+chỉ|Giá(?:\\s+(?:bán|ưu\\s+đãi))?|Mã\\s+(?:giảm\\s+giá|voucher)|Chức\\s+vụ|Ngành\\s+hàng|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\](?!\\(|:)|\\bXX/XX/20\\d{2}\\b",
       "suggestion": "Điền thông tin thật từ người dùng hoặc chuyển thành [cần bổ sung: ...] và báo rõ."
     },
     {
@@ -1036,7 +1036,7 @@
         "micro_social"
       ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
-      "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
+      "pattern": "(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
     },
     {
@@ -1292,7 +1292,7 @@
         "sales"
       ],
       "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
-      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
+      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)[\\])*_]*\\s*[:：]",
       "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
     },
     {

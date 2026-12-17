@@ -907,6 +907,39 @@
       "expect": [
         "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
       ]
+    },
+    {
+      "id": "caption-goi-y-anh-boc-markdown-va-placeholder",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 40,
+      "expect_rules": ["G3_IMAGE_NOTE_LEAK", "H1_PLACEHOLDER"],
+      "input": "Kính gửi [Tên khách hàng], ưu đãi gói [Tên gói] đến hết [Ngày]. Đặt mua tại [Link đăng ký] hoặc gọi [Số điện thoại].\n\n**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn trong kho.",
+      "expect": [
+        "Bắt đủ ô trống marketing chưa điền (H1) và dòng '**Gợi ý ảnh**:' có dấu đóng markdown trước dấu hai chấm (G3N)"
+      ]
+    },
+    {
+      "id": "salepage-vung-do-1-bien-the-cam-ket",
+      "mode": "Chấm",
+      "genre": "sales",
+      "min_score": 30,
+      "expect_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Khóa học này cam kết x2 doanh thu sau 30 ngày, đảm bảo ra đơn ngay ngày đầu và đảm bảo thu nhập 50 triệu/tháng cho người mới.",
+      "expect": [
+        "Bắt các biến thể Vùng Đỏ 1 đảo trật tự ('cam kết x2 doanh thu', 'đảm bảo ra đơn ngay ngày đầu', 'đảm bảo thu nhập 50 triệu/tháng')"
+      ]
+    },
+    {
+      "id": "salepage-hoan-tien-va-markdown-link-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 5,
+      "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "H1_PLACEHOLDER"],
+      "input": "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày; cam kết 100% chính hãng, bảo hành 12 tháng.\n\n[Ngày 1] Nhận hàng và kiểm tra tem niêm phong. Xem chi tiết chính sách đổi trả tại [Link](https://example.com/doi-tra) hoặc mục [cần bổ sung: số hotline].",
+      "expect": [
+        "Không phạt nhầm cam kết hoàn tiền/chính hãng/bảo hành, liên kết markdown [Link](...), [Ngày 1] hay thẻ [cần bổ sung: ...]"
+      ]
     }
   ]
 }

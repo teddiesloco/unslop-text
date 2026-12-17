@@ -4220,7 +4220,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Chỗ trống mẫu chưa điền",
-      "pattern": "\\[(?:Tên(?:\\s+của\\s+bạn|\\s+người\\s+nhận|\\s+công\\s+ty|\\s+sản\\s+phẩm|\\s+dịch\\s+vụ)?|Chèn\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày/tháng/năm|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\]|\\bXX/XX/20\\d{2}\\b",
+      "pattern": "\\[(?:Tên(?:\\s+(?:của\\s+bạn|người\\s+nhận|công\\s+ty|sản\\s+phẩm|dịch\\s+vụ|khách\\s+hàng|thương\\s+hiệu|shop|gói|khóa\\s+học|cửa\\s+hàng|chương\\s+trình|sự\\s+kiện))?|(?:Chèn|Điền)\\s+[^\\]]{2,30}|Người\\s+nhận|Ngày(?:/tháng(?:/năm)?|\\s+(?:gửi|hết\\s+hạn|hiệu\\s+lực|bắt\\s+đầu|kết\\s+thúc|tháng|ký|giao|tổ\\s+chức|diễn\\s+ra|mở\\s+bán))?|Thời\\s+gian|Link(?:\\s+[^\\]]{2,30})?|Đường\\s+dẫn(?:\\s+[^\\]]{2,30})?|Website|Fanpage|Zalo|Hotline|Số\\s+điện\\s+thoại|SĐT|Email|Địa\\s+chỉ|Giá(?:\\s+(?:bán|ưu\\s+đãi))?|Mã\\s+(?:giảm\\s+giá|voucher)|Chức\\s+vụ|Ngành\\s+hàng|Your\\s+Name|Company\\s+Name|Insert\\s+[^\\]]{2,30})\\](?!\\(|:)|\\bXX/XX/20\\d{2}\\b",
       "suggestion": "Điền thông tin thật từ người dùng hoặc chuyển thành [cần bổ sung: ...] và báo rõ."
     },
     {
@@ -5072,7 +5072,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "micro_social"
       ],
       "label": "Vùng Đỏ 1 — Cam kết doanh thu/thu nhập tuyệt đối cần kiểm chứng",
-      "pattern": "cam kết (?:ra đơn|lãi|doanh thu|thu nhập|kiếm được)\\s+(?:100%|ngay lập tức|x\\d+|gấp \\d+)|đảm bảo thành công 100%",
+      "pattern": "(?:cam kết|đảm bảo)\\s+(?:(?:giúp\\s+(?:bạn\\s+)?)?(?:tăng\\s+|đạt\\s+|tạo\\s+|có\\s+)?(?:ra đơn|lãi|lợi nhuận|doanh thu|doanh số|thu nhập|kiếm(?:\\s+được)?|thành công)\\s+(?:100%|ngay(?:\\s+lập tức|\\s+ngày đầu|\\s+trong\\s+ngày)?|x\\d+|gấp\\s+\\d+|\\d+(?:[.,]\\d+)?\\s*(?:triệu|tr|tỷ|nghìn|k)\\b)|hoàn vốn\\s+(?:100%|ngay(?:\\s+lập tức)?|trong\\s+\\d+\\s+(?:ngày|tuần)|sau\\s+\\d+\\s+(?:ngày|tuần))|(?:100%|x\\d+|gấp\\s+\\d+)\\s+(?:ra đơn|có lãi|lãi|lợi nhuận|doanh thu|doanh số|thành công|tăng doanh (?:thu|số))|không\\s+(?:bao giờ\\s+)?lỗ\\b)",
       "suggestion": "Kiểm chứng lại theo Vùng Đỏ 1 (Tiền & Cam kết): chỉ ghi điều kiện bảo hành/hoàn tiền thật có căn cứ, cấm hứa doanh thu tuyệt đối."
     },
     {
@@ -5328,7 +5328,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "sales"
       ],
       "label": "Soft-AI Gen-3 — Ghi chú sản xuất 'Gợi ý ảnh:' lẫn vào thân bài",
-      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)\\s*[:：]",
+      "pattern": "(?:^|\\n)\\s*[\\[(*_]*\\s*(?:gợi ý (?:ảnh|hình ảnh|hình)|ý tưởng (?:ảnh|hình ảnh)|prompt (?:ảnh|hình)|mô tả (?:ảnh|hình ảnh)|ảnh gợi ý|hình gợi ý)[\\])*_]*\\s*[:：]",
       "suggestion": "Tách gợi ý ảnh ra ngoài bài (trường riêng / tin nhắn riêng); bài đăng chỉ chứa chữ sẽ lên MXH."
     },
     {
@@ -17599,6 +17599,39 @@ def build_content_bundle(
       "input": "Chọn 1 trong 2 gói: Gói Cơ bản - 299k - 1 tháng cho shop nhỏ, hoặc Gói Tiêu chuẩn - 799k - 3 tháng kèm hỗ trợ cài đặt.\n\nLớp hướng dẫn mở vào Thứ 2 - Thứ 4 - Thứ 6; nhận hàng mẫu tại Hà Nội - Đà Nẵng - Cần Thơ hoặc 120 Lê Lợi - Phường Bến Thành - Quận 1.\n\nĐừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí. Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
       "expect": [
         "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
+      ]
+    },
+    {
+      "id": "caption-goi-y-anh-boc-markdown-va-placeholder",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 40,
+      "expect_rules": ["G3_IMAGE_NOTE_LEAK", "H1_PLACEHOLDER"],
+      "input": "Kính gửi [Tên khách hàng], ưu đãi gói [Tên gói] đến hết [Ngày]. Đặt mua tại [Link đăng ký] hoặc gọi [Số điện thoại].\n\n**Gợi ý ảnh**: Chụp cận cảnh thùng hàng xếp gọn trong kho.",
+      "expect": [
+        "Bắt đủ ô trống marketing chưa điền (H1) và dòng '**Gợi ý ảnh**:' có dấu đóng markdown trước dấu hai chấm (G3N)"
+      ]
+    },
+    {
+      "id": "salepage-vung-do-1-bien-the-cam-ket",
+      "mode": "Chấm",
+      "genre": "sales",
+      "min_score": 30,
+      "expect_rules": ["RED1_UNVERIFIED_MONEY_CLAIM"],
+      "input": "Khóa học này cam kết x2 doanh thu sau 30 ngày, đảm bảo ra đơn ngay ngày đầu và đảm bảo thu nhập 50 triệu/tháng cho người mới.",
+      "expect": [
+        "Bắt các biến thể Vùng Đỏ 1 đảo trật tự ('cam kết x2 doanh thu', 'đảm bảo ra đơn ngay ngày đầu', 'đảm bảo thu nhập 50 triệu/tháng')"
+      ]
+    },
+    {
+      "id": "salepage-hoan-tien-va-markdown-link-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 5,
+      "forbid_rules": ["RED1_UNVERIFIED_MONEY_CLAIM", "H1_PLACEHOLDER"],
+      "input": "Cam kết hoàn tiền 100% nếu sản phẩm lỗi trong 14 ngày; cam kết 100% chính hãng, bảo hành 12 tháng.\n\n[Ngày 1] Nhận hàng và kiểm tra tem niêm phong. Xem chi tiết chính sách đổi trả tại [Link](https://example.com/doi-tra) hoặc mục [cần bổ sung: số hotline].",
+      "expect": [
+        "Không phạt nhầm cam kết hoàn tiền/chính hãng/bảo hành, liên kết markdown [Link](...), [Ngày 1] hay thẻ [cần bổ sung: ...]"
       ]
     }
   ]
