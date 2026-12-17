@@ -680,5 +680,85 @@ class TestCorpusStyleEngine(unittest.TestCase):
                 else:
                     os.environ["UNSLOP_HOME"] = old_home
 
+class TestCorpusHardening(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+        self.home = self.tmp / "home"
+        self._old_home = os.environ.get("UNSLOP_HOME")
+        os.environ["UNSLOP_HOME"] = str(self.home)
+        self.sample_file = _write_jsonl(
+            self.tmp / "small.jsonl",
+            [
+                {"text": "sáng nay tui mở quán lúc 6h, pha cà phê cho 5 khách quen nha"},
+                {"text": "trưa trời mưa lớn quá, ngồi đóng 12 đơn hàng gửi đi Cần Thơ"},
+                {"text": "chiều dọn kho thấy còn 3 thùng áo len, chụp hình đăng bán thử"},
+            ],
+        )
+
+    def tearDown(self) -> None:
+        if self._old_home is None:
+            os.environ.pop("UNSLOP_HOME", None)
+        else:
+            os.environ["UNSLOP_HOME"] = self._old_home
+        self._tmp.cleanup()
+
+    def test_graft_rejects_traversal_symlink_and_corrupt_persona_and_corpus_symlink(self) -> None:
+        corpus.ingest("demo", [self.sample_file])
+        outside = self.tmp / "outside_secret.json"
+        outside.write_text(json.dumps({"slug": "leak", "display_name": "Bi Mat", "role": "CEO"}), encoding="utf-8")
+
+        for bad_slug in ("../outside_secret", "../../outside_secret", str(self.tmp / "outside_secret"), "a/b", "   "):
+            with self.assertRaises(ValueError, msg=bad_slug):
+                corpus.graft_persona_blueprint("demo", bad_slug)
+
+        pdir = self.home / "personas"
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "real.json").write_text(json.dumps({"slug": "real", "display_name": "Real"}), encoding="utf-8")
+        (pdir / "link-out.json").symlink_to(outside)
+        (pdir / "link-in.json").symlink_to(pdir / "real.json")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "link-out")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "link-in")
+
+        (pdir / "bad-json.json").write_text("{broken", encoding="utf-8")
+        with self.assertRaises(ValueError) as ctx:
+            corpus.graft_persona_blueprint("demo", "bad-json")
+        self.assertNotIn(str(self.tmp), str(ctx.exception))
+
+        (pdir / "bad-type.json").write_text('["not-a-dict"]', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "bad-type")
+
+        (pdir / "bad-utf8.json").write_bytes(b"\xff\xfe")
+        with self.assertRaises(ValueError):
+            corpus.graft_persona_blueprint("demo", "bad-utf8")
+
+        (pdir / "weird-fields.json").write_text(
+            json.dumps({"slug": 123, "name": "Legacy", "contrarian_beliefs": 99, "anchors": ["nha"], "never_use": "bad"}),
+            encoding="utf-8",
+        )
+        g = corpus.graft_persona_blueprint("demo", "weird-fields")
+        self.assertEqual(g["brand_persona"]["slug"], "weird-fields")
+        self.assertEqual(g["brand_persona"]["name"], "Legacy")
+        self.assertEqual(g["brand_persona"]["contrarian_beliefs"], [])
+        self.assertEqual(g["brand_persona"]["signature_phrases"], ["nha"])
+        self.assertEqual(g["brand_persona"]["never_say"], [])
+
+        # Valid missing slug still returns None
+        self.assertIsNone(corpus.graft_persona_blueprint("demo", "chua-ton-tai")["brand_persona"])
+
+        # Symlinked corpus directory is rejected (including remove)
+        outside_dir = self.tmp / "outside_corpus"
+        outside_dir.mkdir()
+        (outside_dir / "keep.txt").write_text("keep", encoding="utf-8")
+        (self.home / "corpora" / "sym").symlink_to(outside_dir)
+        with self.assertRaises(ValueError):
+            corpus.remove("sym")
+        self.assertTrue((outside_dir / "keep.txt").exists())
+        self.assertNotIn("sym", [c["label"] for c in corpus.list_corpora()])
+
+
 if __name__ == "__main__":
     unittest.main()

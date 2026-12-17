@@ -38,7 +38,7 @@ from operator import mul
 from typing import Any, Callable, Iterable, Iterator
 
 import unslop_core as core
-from unslop_persona import get_unslop_home as unslop_home
+from unslop_persona import _persona_file_path as persona_file_path, get_unslop_home as unslop_home, sanitize_slug
 
 LABEL_RE = re.compile(r"[a-z0-9_-]{1,40}")
 DEFAULT_FIT_THRESHOLD = 60
@@ -307,7 +307,16 @@ def validate_label(label: str) -> str:
 
 
 def _corpus_dir(label: str) -> pathlib.Path:
-    return unslop_home() / "corpora" / validate_label(label)
+    root = unslop_home() / "corpora"
+    safe = validate_label(label)
+    cdir = root / safe
+    if cdir.is_symlink():
+        raise ValueError(f"Thư mục corpus '{safe}' không hợp lệ (không chấp nhận symlink).")
+    resolved_root = root.resolve()
+    resolved_cdir = cdir.resolve()
+    if resolved_cdir == resolved_root or not resolved_cdir.is_relative_to(resolved_root):
+        raise ValueError("Đường dẫn corpus nằm ngoài thư mục hợp lệ.")
+    return cdir
 
 
 def _models_dir() -> pathlib.Path:
@@ -833,7 +842,7 @@ def list_corpora() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for d in sorted(root.iterdir()):
         prof_path = d / "profile.json"
-        if not (d.is_dir() and LABEL_RE.fullmatch(d.name) and prof_path.is_file()):
+        if d.is_symlink() or not (d.is_dir() and LABEL_RE.fullmatch(d.name) and prof_path.is_file()):
             continue
         prof = json.loads(prof_path.read_text(encoding="utf-8"))
         out.append({
@@ -1683,14 +1692,31 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
     card = style_card(label)
     bp = dict(card.get("writing_blueprint") or {})
     persona_info = None
-    if persona_slug:
-        pdir = unslop_home() / "personas"
-        pfile = pdir / f"{persona_slug}.json"
+    if persona_slug is not None and persona_slug != "":
+        safe_slug = sanitize_slug(persona_slug)
+        raw_pfile = unslop_home() / "personas" / f"{safe_slug}.json"
+        if raw_pfile.is_symlink():
+            raise ValueError(f"Hồ sơ persona '{safe_slug}' không hợp lệ (không chấp nhận symlink).")
+        pfile = persona_file_path(safe_slug)
         if pfile.is_file():
-            pd = json.loads(pfile.read_text(encoding="utf-8"))
+            try:
+                pd = json.loads(pfile.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                raise ValueError(f"Hồ sơ persona '{safe_slug}' bị hỏng hoặc không phải JSON hợp lệ.") from None
+            if not isinstance(pd, dict):
+                raise ValueError(f"Hồ sơ persona '{safe_slug}' phải là đối tượng JSON.")
+
+            def _first_list(*vals: Any, limit: int) -> list[Any]:
+                for v in vals:
+                    if isinstance(v, list) and v:
+                        return v[:limit]
+                return []
+
+            raw_slug = pd.get("slug")
+            raw_name = pd.get("display_name") or pd.get("name")
             persona_info = {
-                "slug": pd.get("slug", persona_slug),
-                "name": pd.get("display_name") or pd.get("name") or persona_slug,
+                "slug": raw_slug.strip() if isinstance(raw_slug, str) and raw_slug.strip() else safe_slug,
+                "name": raw_name.strip() if isinstance(raw_name, str) and raw_name.strip() else safe_slug,
                 "role": pd.get("role"),
                 "pronouns": pd.get("pronouns"),
                 "dialect": pd.get("dialect"),
@@ -1698,13 +1724,13 @@ def graft_persona_blueprint(label: str, persona_slug: str | None = None) -> dict
                 "common_enemy": pd.get("common_enemy"),
                 "tone_energy": pd.get("tone_energy"),
                 "primary_goal": pd.get("primary_goal"),
-                "contrarian_beliefs": (pd.get("contrarian_beliefs") or [])[:6],
-                "personal_red_lines": (pd.get("personal_red_lines") or [])[:8],
+                "contrarian_beliefs": _first_list(pd.get("contrarian_beliefs"), limit=6),
+                "personal_red_lines": _first_list(pd.get("personal_red_lines"), limit=8),
                 "emoji_budget": pd.get("emoji_budget", 0),
-                "protect_list": (pd.get("protect_list") or [])[:12],
-                "signature_phrases": (pd.get("signature_phrases") or pd.get("anchors") or [])[:12],
-                "never_say": (pd.get("never_say") or pd.get("forbidden_phrases") or pd.get("never_use") or [])[:15],
-                "story_proof_bank": (pd.get("story_proof_bank") or [])[:6],
+                "protect_list": _first_list(pd.get("protect_list"), limit=12),
+                "signature_phrases": _first_list(pd.get("signature_phrases"), pd.get("anchors"), limit=12),
+                "never_say": _first_list(pd.get("never_say"), pd.get("forbidden_phrases"), pd.get("never_use"), limit=15),
+                "story_proof_bank": _first_list(pd.get("story_proof_bank"), limit=6),
                 "voice_metrics": pd.get("voice_metrics"),
             }
     return {
