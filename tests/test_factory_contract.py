@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -377,6 +378,37 @@ class TestFactoryContract(unittest.TestCase):
                 proc = self._run_cli(argv, stdin_text=stdin_text)
                 self.assertEqual(proc.returncode, 2, msg=proc.stdout + proc.stderr)
                 self.assertTrue(proc.stderr.strip(), msg=f"{argv}: thiếu thông báo lỗi stderr")
+
+    def test_factory_contract_doc_exists_and_matches_real_output(self) -> None:
+        doc_path = ROOT / "docs" / "factory-contract.md"
+        self.assertTrue(doc_path.exists(), msg="Thiếu docs/factory-contract.md")
+        text = doc_path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        self.assertLessEqual(len(lines), 60, msg=f"docs/factory-contract.md vượt 60 dòng: {len(lines)}")
+        for token in (*FACTORY_GENRES, *CONTRACT_FIELDS, "`0`", "`1`", "`2`"):
+            self.assertIn(token, text, msg=f"docs/factory-contract.md thiếu mục {token!r}")
+
+        json_blocks = [json.loads(m.group(1)) for m in re.finditer(r"```json\n(.*?)\n```", text, re.S)]
+        self.assertGreaterEqual(len(json_blocks), 2, msg="Cần ít nhất 2 ví dụ JSON thật trong docs/factory-contract.md")
+        keys = ("genre", "passed", "verdict", "slop_score", "violations", "red_zones")
+        expected_runs = [
+            (
+                ["gate", "-", "--genre", "social", "--format", "json"],
+                "Tuần trước mình rút thời gian đối chiếu sổ quỹ từ 4 tiếng xuống 18 phút.\n",
+                0,
+            ),
+            (
+                ["lint", "-", "--genre", "sales", "--format", "json"],
+                "Gói học cam kết ra đơn 100% trong 7 ngày.\n",
+                1,
+            ),
+        ]
+        for block, (argv, stdin_text, expected_rc) in zip(json_blocks, expected_runs):
+            proc = self._run_cli(argv, stdin_text=stdin_text)
+            self.assertEqual(proc.returncode, expected_rc, msg=proc.stdout + proc.stderr)
+            real = self._parse_clean_json(proc, f"doc/{argv[0]}")
+            self._assert_contract_shape(block, expected_genre=argv[3], ctx=f"doc/{argv[0]}")
+            self.assertEqual(block, {k: real[k] for k in keys}, msg=f"Ví dụ JSON {argv[0]} lệch kết quả chạy thật")
 
 
 if __name__ == "__main__":
