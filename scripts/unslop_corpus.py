@@ -230,12 +230,14 @@ def _validate_linear_model(model: Any, feature_names: tuple[str, ...] | None, wh
     ok = (
         isinstance(names, list)
         and bool(names)
+        and all(isinstance(f, str) for f in names)
+        and len(set(names)) == len(names)
         and (list(feature_names) == names if feature_names else set(names) <= set(HUMANNESS_FEATURES))
         and all(
             isinstance(model.get(k), list) and len(model[k]) == len(names) and all(_is_number(v) for v in model[k])
             for k in ("mean", "std", "weights")
         )
-        and all(v != 0 for v in model["std"])
+        and all(v > 0 for v in model["std"])
         and _is_number(model.get("bias"))
     )
     if not ok:
@@ -335,17 +337,20 @@ def _read_jsonl(paths: Iterable[str | os.PathLike[str]]) -> Iterator[dict[str, A
         p = pathlib.Path(raw_path)
         if not p.is_file():
             raise FileNotFoundError(f"Không tìm thấy tệp JSONL: {p}")
-        with p.open("r", encoding="utf-8") as fh:
-            for lineno, line in enumerate(fh, 1):
-                if not line.strip():
-                    continue
-                try:
-                    obj = json.loads(line)
-                except json.JSONDecodeError as exc:
-                    raise ValueError(f"{p}:{lineno} không phải JSON hợp lệ ({exc.msg}).") from exc
-                if not isinstance(obj, dict):
-                    raise ValueError(f"{p}:{lineno} phải là đối tượng JSON (có trường văn bản).")
-                yield obj
+        try:
+            with p.open("r", encoding="utf-8") as fh:
+                for lineno, line in enumerate(fh, 1):
+                    if not line.strip():
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError(f"{p}:{lineno} không phải JSON hợp lệ ({exc.msg}).") from exc
+                    if not isinstance(obj, dict):
+                        raise ValueError(f"{p}:{lineno} phải là đối tượng JSON (có trường văn bản).")
+                    yield obj
+        except UnicodeDecodeError:
+            raise ValueError(f"{p} không phải tệp UTF-8 hợp lệ.") from None
 
 
 def _record_text(obj: dict[str, Any], text_field: str) -> str:
@@ -636,7 +641,9 @@ def build_profile(docs: list[dict[str, Any]], *, label: str | None = None) -> di
     """
     rows: list[_Row] = []
     for d in docs:
-        text = _nfc(d.get("text", "")).strip()
+        if not isinstance(d, dict):
+            continue
+        text = _record_text(d, "text")
         if not text:
             continue
         feats_doc = extract_features(text)
@@ -821,14 +828,54 @@ def ingest(label: str, jsonl_paths: Iterable[str | os.PathLike[str]], text_field
     }
 
 
+def _is_nonneg_int(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
 def _read_profile(label: str) -> dict[str, Any]:
     """Đọc profile.json và kiểm schema phần thống kê (chưa kiểm mô hình calibrate)."""
     path = _corpus_dir(label) / "profile.json"
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có corpus '{label}'. Chạy: unslop corpus ingest {label} <tệp.jsonl>")
-    profile = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(profile, dict) or profile.get("feature_names") != list(FEATURE_NAMES):
-        raise ValueError(f"Hồ sơ corpus '{label}' tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")
+    try:
+        profile = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(f"Hồ sơ corpus '{label}' bị hỏng; chạy lại: unslop corpus ingest {label} <tệp.jsonl>") from None
+    ref = profile.get("reference") if isinstance(profile, dict) else None
+    quantiles = profile.get("quantiles") if isinstance(profile, dict) else None
+    ref_q = quantiles.get(ref) if isinstance(quantiles, dict) and isinstance(ref, str) else None
+    burrows = profile.get("burrows") if isinstance(profile, dict) else None
+    cal = profile.get("calibration") if isinstance(profile, dict) else None
+    ok = (
+        isinstance(profile, dict)
+        and profile.get("feature_names") == list(FEATURE_NAMES)
+        and isinstance(profile.get("label"), str)
+        and ref in ("all", "top")
+        and _is_nonneg_int(profile.get("doc_count"))
+        and _is_nonneg_int(profile.get("top_count"))
+        and isinstance(ref_q, dict)
+        and all(
+            isinstance(ref_q.get(f), list)
+            and len(ref_q[f]) == len(QUANTILE_LEVELS)
+            and all(_is_number(v) for v in ref_q[f])
+            for f in FEATURE_NAMES
+        )
+        and isinstance(burrows, dict)
+        and burrows.get("words") == list(FUNCTION_WORDS)
+        and all(
+            isinstance(burrows.get(k), list)
+            and len(burrows[k]) == len(FUNCTION_WORDS)
+            and all(_is_number(v) for v in burrows[k])
+            for k in ("std", "ref_mean")
+        )
+        and all(v >= 0 for v in burrows["std"])
+        and isinstance(cal, dict)
+        and _is_number(cal.get("distance_p50"))
+        and _is_number(cal.get("distance_p90"))
+        and (profile.get("structure_dna") is None or isinstance(profile.get("structure_dna"), dict))
+    )
+    if not ok:
+        raise ValueError(f"Hồ sơ corpus '{label}' bị hỏng hoặc tạo bởi phiên bản khác; chạy lại: unslop corpus ingest {label} <tệp.jsonl>")
     return profile
 
 
@@ -850,8 +897,20 @@ def _load_docs(label: str) -> list[dict[str, Any]]:
     path = _corpus_dir(label) / "docs.jsonl"
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có corpus '{label}'. Chạy: unslop corpus ingest {label} <tệp.jsonl>")
-    with path.open("r", encoding="utf-8") as fh:
-        return [json.loads(line) for line in fh if line.strip()]
+    docs: list[dict[str, Any]] = []
+    lineno = 0
+    try:
+        with path.open("r", encoding="utf-8") as fh:
+            for lineno, line in enumerate(fh, 1):
+                if not line.strip():
+                    continue
+                obj = json.loads(line)
+                if not isinstance(obj, dict) or not isinstance(obj.get("text"), str):
+                    raise ValueError(f"Tệp docs.jsonl của corpus '{label}' bị hỏng (dòng {lineno}); chạy lại ingest.")
+                docs.append(obj)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(f"Tệp docs.jsonl của corpus '{label}' bị hỏng (dòng {max(1, lineno)}); chạy lại ingest.") from None
+    return docs
 
 
 def list_corpora() -> list[dict[str, Any]]:
@@ -863,13 +922,29 @@ def list_corpora() -> list[dict[str, Any]]:
         prof_path = d / "profile.json"
         if d.is_symlink() or not (d.is_dir() and LABEL_RE.fullmatch(d.name) and prof_path.is_file()):
             continue
-        prof = json.loads(prof_path.read_text(encoding="utf-8"))
+        try:
+            prof = json.loads(prof_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            prof = None
+        if not isinstance(prof, dict):
+            out.append({
+                "label": d.name,
+                "doc_count": 0,
+                "top_count": 0,
+                "has_engagement": False,
+                "created_at": "",
+                "corrupt": True,
+            })
+            continue
+        dc = prof.get("doc_count", 0)
+        tc = prof.get("top_count", 0)
+        ca = prof.get("created_at", "")
         out.append({
             "label": d.name,
-            "doc_count": prof.get("doc_count", 0),
-            "top_count": prof.get("top_count", 0),
-            "has_engagement": prof.get("has_engagement", False),
-            "created_at": prof.get("created_at", ""),
+            "doc_count": dc if _is_nonneg_int(dc) else 0,
+            "top_count": tc if _is_nonneg_int(tc) else 0,
+            "has_engagement": bool(prof.get("has_engagement", False)),
+            "created_at": ca if isinstance(ca, str) else "",
         })
     return out
 
@@ -1281,7 +1356,8 @@ def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1
             df.update(tf.keys())
         n_docs = len(docs)
         avgdl = (sum(lens) / n_docs) or 1.0
-        max_log = max(math.log1p(max(0.0, float(d.get("engagement", 0.0)))) for d in docs) or 1.0
+        engs = [_engagement(d) for d in docs]
+        max_log = max(math.log1p(e) for e in engs) or 1.0
         scored: list[tuple[float, float, int]] = []
         for i, d in enumerate(docs):
             bm25 = 0.0
@@ -1290,7 +1366,7 @@ def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1
                 bm25 += idf * tf * (BM25_K1 + 1) / (tf + BM25_K1 * (1 - BM25_B + BM25_B * lens[i] / avgdl))
             if bm25 <= 0:
                 continue
-            boost = 1.0 + ENGAGEMENT_BOOST * math.log1p(max(0.0, float(d.get("engagement", 0.0)))) / max_log
+            boost = 1.0 + ENGAGEMENT_BOOST * math.log1p(engs[i]) / max_log
             head = _nfc(d["text"]).lstrip().split("\n", 1)[0].lower()
             if VAGUE_OPEN_RE.match(head) or IMAGINE_RE.match(head) or DIARY_OPEN_RE.match(head):
                 boost *= 0.25
@@ -1306,7 +1382,7 @@ def retrieve_exemplars(query: str, label: str, k: int = 3, *, max_chars: int = 1
                 "id": d.get("id", i),
                 "score": round(score, 4),
                 "bm25": round(bm25, 4),
-                "engagement": d.get("engagement", 0.0),
+                "engagement": engs[i],
                 "text": d["text"][:max_chars],
             })
     return {"label": validate_label(label), "query": query, "count": len(results), "exemplars": results}
@@ -1325,9 +1401,14 @@ def _load_shingles(label: str) -> array.array:
     if not path.is_file():
         raise FileNotFoundError(f"Chưa có corpus '{label}'. Chạy: unslop corpus ingest {label} <tệp.jsonl>")
     arr = array.array("Q")
-    arr.frombytes(path.read_bytes())
+    try:
+        arr.frombytes(path.read_bytes())
+    except (OSError, ValueError):
+        raise ValueError(f"Tệp shingles.bin của corpus '{label}' bị hỏng; chạy lại: unslop corpus ingest {label} <tệp.jsonl>") from None
     if sys.byteorder != "little":
         arr.byteswap()
+    if any(arr[i] > arr[i + 1] for i in range(len(arr) - 1)):
+        raise ValueError(f"Tệp shingles.bin của corpus '{label}' bị hỏng (không có thứ tự); chạy lại ingest.")
     return arr
 
 
@@ -1491,6 +1572,14 @@ def calibrate(
     p_ref = phân vị 10% điểm out-of-fold của bài đúng giọng thuộc fold 1..K-1, còn fold 0 giữ ngoài để báo
     `self` khách quan. Mô hình cuối huấn luyện trên toàn bộ dữ liệu; lưu trọng số + p_ref vào profile.json.
     """
+    if isinstance(folds, bool) or not isinstance(folds, int) or folds < 2:
+        raise ValueError("folds phải là số nguyên ≥ 2.")
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1:
+        raise ValueError("iterations phải là số nguyên ≥ 1.")
+    if not _is_number(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate phải là số dương hữu hạn.")
+    if not _is_number(l2) or l2 < 0:
+        raise ValueError("l2 phải là số không âm hữu hạn.")
     label = validate_label(label)
     profile = _read_profile(label)  # mô hình cũ (kể cả hỏng/khác phiên bản) sẽ bị thay
     label_seen: set[str] = set()
@@ -1499,10 +1588,14 @@ def calibrate(
     raw_groups: list[tuple[str, list[str]]] = [
         (pathlib.Path(path).stem, _training_texts([path], text_field)) for path in negative_paths
     ]
+    seen_others: set[str] = set()
     for other in other_labels:
         other = validate_label(other)
         if other == label:
             raise ValueError(f"--others không được chứa chính nhãn '{label}'.")
+        if other in seen_others:
+            continue
+        seen_others.add(other)
         raw_groups.append((f"corpus:{other}", [d["text"] for d in _load_docs(other)]))
     neg_seen: set[str] = set()
     used_names: set[str] = {label}
@@ -1517,8 +1610,9 @@ def calibrate(
     groups = [(label, label_texts), *neg_groups]
     if sum(len(texts) for _, texts in neg_groups) < 2:
         raise ValueError("Cần ít nhất 2 bài đối chứng (--negatives hoặc --others) có nội dung hợp lệ.")
-    if len(groups[0][1]) < 8:
-        raise ValueError(f"Corpus '{label}' cần tối thiểu 8 bài để calibrate.")
+    min_label_docs = max(8, folds)
+    if len(groups[0][1]) < min_label_docs:
+        raise ValueError(f"Corpus '{label}' cần tối thiểu {min_label_docs} bài để calibrate.")
 
     rng = random.Random(seed)
     # (vector, chỉ số nguồn, fold) — nguồn 0 là chính nhãn; chia fold xoay vòng sau khi xáo trộn trong từng nguồn
@@ -1535,6 +1629,8 @@ def calibrate(
     def fit_on(rows: list[tuple[list[float], int, int]]) -> dict[str, Any]:
         # Cân bằng: lớp đúng giọng nặng 1/2 tổng trọng số, mỗi nguồn đối chứng có mặt chia đều 1/2 còn lại
         counts = Counter(g for _, g, _ in rows)
+        if counts[0] == 0 or len(counts) < 2:
+            raise ValueError("Thiếu mẫu huấn luyện cho cả hai lớp trong một fold calibrate.")
         n_neg_groups = len(counts) - 1
         n = len(rows)
         sample_w = [n * (0.5 / counts[g] if g == 0 else 0.5 / n_neg_groups / counts[g]) for _, g, _ in rows]
@@ -1567,7 +1663,7 @@ def calibrate(
     model["label_mean"] = [round(m, 6) for m in group_means[0]]
     model["negative_mean"] = [round(statistics.fmean(col), 6) for col in zip(*group_means[1:])]
     p_pos = sorted(oof[0])
-    p_ref = _quantile(sorted(self_calib), 0.1)
+    p_ref = min(max(_quantile(sorted(self_calib), 0.1), 1e-9), 1.0 - 1e-9)
     model["p_ref"] = p_ref
 
     def fit_stats(ps: list[float]) -> dict[str, Any]:
@@ -1623,6 +1719,16 @@ def train_humanness(
     test (seed cố định): ngưỡng p_human chọn trên validation sao cho FPR (người thật bị gắn AI) ≤ max_fpr;
     AUC/FPR/TPR báo trên test riêng (khách quan, không dùng để chọn ngưỡng).
     """
+    if not _is_number(val_ratio) or not _is_number(test_ratio) or val_ratio <= 0 or test_ratio <= 0 or val_ratio + test_ratio >= 1.0:
+        raise ValueError("val_ratio và test_ratio phải > 0 và có tổng < 1.")
+    if not _is_number(max_fpr) or not (0.0 <= max_fpr < 1.0):
+        raise ValueError("max_fpr phải nằm trong khoảng [0, 1).")
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1:
+        raise ValueError("iterations phải là số nguyên ≥ 1.")
+    if not _is_number(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate phải là số dương hữu hạn.")
+    if not _is_number(l2) or l2 < 0:
+        raise ValueError("l2 phải là số không âm hữu hạn.")
     human_keys: set[str] = set()
     ai_keys: set[str] = set()
     human_texts, dup_h, _ = _dedupe(_training_texts(human_paths, text_field), human_keys)
@@ -1645,6 +1751,8 @@ def train_humanness(
         test[y] = [vecs[i] for i in te_idx]
     n = len(train)
     n_pos = sum(y for _, y in train)
+    if n_pos == 0 or n - n_pos == 0 or not val.get(1) or not test.get(1) or not test.get(0):
+        raise ValueError("Tập train/val/test rỗng sau khi chia; hãy giảm val_ratio/test_ratio hoặc thêm dữ liệu.")
     w_pos, w_neg = n / (2.0 * n_pos), n / (2.0 * (n - n_pos))
     model: dict[str, Any] = {
         "schema": HUMANNESS_SCHEMA,
@@ -1656,7 +1764,7 @@ def train_humanness(
         ),
     }
     val_h = sorted(_predict(model, v) for v in val[1])
-    threshold = val_h[int(math.floor(max_fpr * len(val_h)))]
+    threshold = val_h[min(len(val_h) - 1, int(math.floor(max_fpr * len(val_h))))]
     p_h = [_predict(model, v) for v in test[1]]
     p_ai = [_predict(model, v) for v in test[0]]
     metrics = {
@@ -1691,8 +1799,12 @@ def score_humanness(text: str, model_path: str | os.PathLike[str] | None = None)
     """Xác suất bản nháp là văn người thật (p_human) theo mô hình đã huấn luyện."""
     path = pathlib.Path(model_path) if model_path else _models_dir() / "humanness.json"
     if not path.is_file():
-        raise FileNotFoundError(f"Chưa có mô hình humanness tại {path}. Chạy: unslop corpus train-humanness --human … --ai …")
-    model = json.loads(path.read_text(encoding="utf-8"))
+        which = "tại đường dẫn đã chỉ định" if model_path else "mặc định"
+        raise FileNotFoundError(f"Chưa có mô hình humanness {which}. Chạy: unslop corpus train-humanness --human … --ai …")
+    try:
+        model = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError("Mô hình humanness bị hỏng hoặc không phải JSON hợp lệ; hãy huấn luyện lại.") from None
     _validate_linear_model(model, None, "Mô hình humanness")
     if model.get("schema") != HUMANNESS_SCHEMA or not (_is_number(model.get("threshold")) and 0.0 <= model["threshold"] <= 1.0):
         raise ValueError("Mô hình humanness không hợp lệ hoặc tạo bởi phiên bản khác; hãy huấn luyện lại.")
