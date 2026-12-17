@@ -114,6 +114,33 @@ def _read_target(target: str) -> tuple[str, str | None, str]:
     return plain, (raw if is_html else None), str(p)
 
 
+RED_ZONE_BY_RULE_ID: dict[str, str] = {
+    "RED1_UNVERIFIED_MONEY_CLAIM": "RED-1",
+    "RED3_SECRET_LEAK": "RED-3",
+}
+
+
+def _extract_red_zones(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Lọc đúng cảnh báo Vùng Đỏ theo rule_id (không gộp nhầm luật lặp redundancy như RED2)."""
+    zones: list[dict[str, Any]] = []
+    for item in findings:
+        zone = RED_ZONE_BY_RULE_ID.get(str(item.get("rule_id", "")))
+        if zone:
+            zones.append({"zone": zone, **item})
+    return zones
+
+
+def _lint_contract_payload(report: dict[str, Any], *, strict: bool = False) -> dict[str, Any]:
+    findings = report.get("findings", [])
+    ok = bool(report["passed"]) and (not strict or report.get("total_findings", 0) == 0)
+    return {
+        **report,
+        "verdict": "PASS" if ok else "FAIL",
+        "violations": list(findings),
+        "red_zones": _extract_red_zones(findings),
+    }
+
+
 def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
     cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
@@ -164,7 +191,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
         return 2
 
     if args.format == "json":
-        payload: Any = reports[0] if len(reports) == 1 else {"version": core.VERSION, "count": len(reports), "reports": reports}
+        enriched = [_lint_contract_payload(r, strict=args.strict) for r in reports]
+        payload: Any = enriched[0] if len(enriched) == 1 else {"version": core.VERSION, "count": len(enriched), "reports": enriched}
         if args.prompt and reports:
             prompt_text = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
             if isinstance(payload, dict):
