@@ -963,7 +963,7 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}],
+                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)}],
                     "isError": False,
                 },
             }
@@ -985,6 +985,33 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
     }
 
 
+class _ReadMessageError(ValueError):
+    """Lỗi đọc/giải mã khung MCP stdio kèm chế độ framing và cờ mất đồng bộ stream."""
+
+    def __init__(self, message: str, *, use_content_length: bool = False, fatal: bool = False) -> None:
+        super().__init__(message)
+        self.use_content_length = use_content_length
+        self.fatal = fatal
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Hằng JSON không hợp lệ theo RFC 8259: {token}")
+
+
+def _loads_strict_json(raw_bytes: bytes, *, use_content_length: bool) -> Any:
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _ReadMessageError(
+            f"Gói JSON-RPC không phải UTF-8 hợp lệ (byte {exc.start}): {exc.reason}",
+            use_content_length=use_content_length,
+        ) from exc
+    try:
+        return json.loads(text, parse_constant=_reject_json_constant)
+    except ValueError as exc:
+        raise _ReadMessageError(str(exc), use_content_length=use_content_length) from exc
+
+
 def _read_message(stream: Any) -> tuple[Any, bool]:
     """Đọc 1 JSON-RPC message có giới hạn bộ nhớ an toàn; hỗ trợ cả NDJSON và header Content-Length."""
     max_line = MAX_CONTENT_LENGTH_BYTES + 4096
@@ -997,44 +1024,85 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
                 chunk = stream.readline(max_line)
                 if not chunk or chunk.endswith(b"\n"):
                     break
-            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
+            raise _ReadMessageError(
+                f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.",
+                use_content_length=False,
+            )
         stripped = first.strip()
         if not stripped:
             continue
         if stripped.startswith(b"{") or stripped.startswith(b"["):
-            return json.loads(stripped.decode("utf-8")), False
+            return _loads_strict_json(stripped, use_content_length=False), False
+        if b":" not in first:
+            raise _ReadMessageError(
+                "Dòng đầu vào không phải JSON hoặc header Content-Length hợp lệ.",
+                use_content_length=False,
+            )
         headers: dict[str, str] = {}
         line = first
         header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            if len(line) >= 4096 and not line.endswith(b"\n"):
+                raise _ReadMessageError(
+                    "Dòng header trong khung MCP stdio vượt quá 4096 byte.",
+                    use_content_length=True,
+                    fatal=True,
+                )
             header_lines += 1
             if header_lines > 16:
-                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
+                raise _ReadMessageError(
+                    "Quá nhiều dòng header trong khung MCP stdio (> 16).",
+                    use_content_length=True,
+                    fatal=True,
+                )
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
             line = stream.readline(4096)
         if "content-length" not in headers:
-            raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
-        length = int(headers["content-length"])
+            raise _ReadMessageError(
+                "Thiếu header Content-Length trong gói MCP stdio.",
+                use_content_length=True,
+                fatal=True,
+            )
+        try:
+            length = int(headers["content-length"])
+        except ValueError as exc:
+            raise _ReadMessageError(
+                f"Content-Length không phải số nguyên hợp lệ: {headers['content-length']!r}",
+                use_content_length=True,
+                fatal=True,
+            ) from exc
         if length < 0 or length > MAX_CONTENT_LENGTH_BYTES:
-            raise ValueError(f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}")
+            raise _ReadMessageError(
+                f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}",
+                use_content_length=True,
+                fatal=True,
+            )
         body = stream.read(length)
         if len(body) < length:
             return None, True
-        return json.loads(body.decode("utf-8")), True
+        return _loads_strict_json(body, use_content_length=True), True
 
 
 def _write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> None:
-    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    raw = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
     if use_content_length:
         header = f"Content-Length: {len(raw)}\r\n\r\n".encode("ascii")
         stream.write(header + raw)
     else:
         stream.write(raw + b"\n")
     stream.flush()
+
+
+def _safe_write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> bool:
+    try:
+        _write_message(stream, payload, use_content_length)
+        return True
+    except BrokenPipeError:
+        return False
 
 
 def serve_stdio(public_safe: bool | None = None) -> int:
@@ -1046,19 +1114,25 @@ def serve_stdio(public_safe: bool | None = None) -> int:
         try:
             msg, use_cl = _read_message(in_buf)
         except Exception as exc:
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, False)
+            err_cl = exc.use_content_length if isinstance(exc, _ReadMessageError) else False
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, err_cl):
+                break
+            if isinstance(exc, _ReadMessageError) and exc.fatal:
+                break
             continue
         if msg is None:
             break
         if not isinstance(msg, dict):
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl)
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl):
+                break
             continue
         try:
             resp = handle_request(msg, public_safe=safe_mode)
         except Exception as exc:
             resp = {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32603, "message": f"Internal error: {exc}"}}
         if resp is not None:
-            _write_message(out_buf, resp, use_cl)
+            if not _safe_write_message(out_buf, resp, use_cl):
+                break
     return 0
 
 

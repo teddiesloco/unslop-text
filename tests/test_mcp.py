@@ -125,6 +125,74 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertTrue(gate_payload["passed"])
         self.assertNotIn("support_project", gate_payload)
 
+    def _run_raw(self, raw_in: bytes, extra_args: list[str] | None = None) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(
+            [sys.executable, MCP_SCRIPT, *(extra_args or [])],
+            input=raw_in,
+            capture_output=True,
+            cwd=str(ROOT),
+            timeout=30,
+        )
+
+    def _parse_cl_frames(self, out: bytes) -> list[dict]:
+        frames: list[dict] = []
+        idx = 0
+        while idx < len(out):
+            self.assertTrue(out[idx:].startswith(b"Content-Length:"), msg=f"Broken Content-Length framing at {idx}: {out[idx:idx+120]!r}")
+            hdr_end = out.find(b"\r\n\r\n", idx)
+            self.assertNotEqual(hdr_end, -1, msg=f"Missing header terminator: {out[idx:]!r}")
+            hdr = out[idx:hdr_end].decode("ascii")
+            length = int(hdr.split(":", 1)[1].strip())
+            body_start = hdr_end + 4
+            body = out[body_start:body_start + length]
+            self.assertEqual(len(body), length)
+            frames.append(json.loads(body.decode("utf-8")))
+            idx = body_start + length
+        return frames
+
+    def test_mcp_framing_preserved_on_parse_and_utf8_errors(self) -> None:
+        ping = b'{"jsonrpc":"2.0","id":2,"method":"ping"}'
+        def cl(body: bytes) -> bytes:
+            return f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+
+        # Content-Length: JSON lỗi -> vẫn trả -32700 dạng Content-Length và đọc tiếp gói sau
+        p_bad = self._run_raw(cl(b"{bad json") + cl(ping))
+        self.assertEqual(p_bad.returncode, 0, msg=p_bad.stderr)
+        frames = self._parse_cl_frames(p_bad.stdout)
+        self.assertEqual(len(frames), 2)
+        self.assertEqual(frames[0]["error"]["code"], -32700)
+        self.assertEqual(frames[1]["id"], 2)
+        self.assertEqual(frames[1]["result"], {})
+
+        # Content-Length: UTF-8 lỗi -> -32700 dạng Content-Length rồi ping OK
+        p_utf8 = self._run_raw(cl(b'{"jsonrpc":"2.0","id":1,"x":"\xff"}') + cl(ping))
+        self.assertEqual(p_utf8.returncode, 0, msg=p_utf8.stderr)
+        frames_u = self._parse_cl_frames(p_utf8.stdout)
+        self.assertEqual(len(frames_u), 2)
+        self.assertEqual(frames_u[0]["error"]["code"], -32700)
+        self.assertEqual(frames_u[1]["id"], 2)
+
+        # Content-Length: vượt trần kèm body rác -> 1 lỗi -32700 dạng Content-Length rồi dừng sạch
+        p_big = self._run_raw(b"Content-Length: 999999999\r\n\r\n" + b"junk\n" * 5)
+        self.assertEqual(p_big.returncode, 0, msg=p_big.stderr)
+        frames_b = self._parse_cl_frames(p_big.stdout)
+        self.assertEqual(len(frames_b), 1)
+        self.assertEqual(frames_b[0]["error"]["code"], -32700)
+
+        # NDJSON: từ chối NaN và UTF-8 lỗi, vẫn xử lý tiếp ping
+        nd = (
+            b'{"jsonrpc":"2.0","id":1,"method":"ping","params":{"x":NaN}}\n'
+            b'{"jsonrpc":"2.0","id":3,"method":"\xff"}\n'
+            + ping + b"\n"
+        )
+        p_nd = self._run_raw(nd)
+        self.assertEqual(p_nd.returncode, 0, msg=p_nd.stderr)
+        lines = [json.loads(ln) for ln in p_nd.stdout.decode("utf-8").splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 3, msg=lines)
+        self.assertEqual(lines[0]["error"]["code"], -32700)
+        self.assertEqual(lines[1]["error"]["code"], -32700)
+        self.assertEqual(lines[2]["id"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
