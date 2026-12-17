@@ -784,6 +784,81 @@ class TestV6Features(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad_url):
                 persona_mod.fetch_public_apify_facebook(bad_url, apify_token=secret_tok)
 
+    def test_24_persona_load_normalize_clone_and_spy_hardening(self) -> None:
+        # load_persona missing slug must not leak UNSLOP_HOME path
+        with self.assertRaises(FileNotFoundError) as ctx_miss:
+            persona_mod.load_persona("khong-ton-tai")
+        self.assertNotIn(self._tmpdir.name, str(ctx_miss.exception))
+
+        # load_persona rejects corrupt JSON, bad UTF-8, and non-dict JSON cleanly with ValueError
+        pdir = persona_mod.get_personas_dir()
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "broken.json").write_text("{oops", encoding="utf-8")
+        (pdir / "badutf8.json").write_bytes(b"\xff\xfe")
+        (pdir / "arr.json").write_text('["not-a-dict"]', encoding="utf-8")
+        for slug in ("broken", "badutf8", "arr"):
+            with self.assertRaises(ValueError, msg=slug) as ctx_b:
+                persona_mod.load_persona(slug)
+            self.assertNotIn(self._tmpdir.name, str(ctx_b.exception))
+
+        # Directory ending in .json is not opened as a file
+        dir_json = pathlib.Path(self._tmpdir.name) / "folder.json"
+        dir_json.mkdir()
+        with self.assertRaises(ValueError):
+            persona_mod.load_persona(str(dir_json))
+
+        # normalize_persona tolerates corrupted field types and clamps NaN/Inf to finite JSON
+        with self.assertRaises(ValueError):
+            persona_mod.normalize_persona(["not-a-dict"])  # type: ignore[arg-type]
+        norm = persona_mod.normalize_persona({
+            "slug": "clean-me",
+            "story_proof_bank": 123,
+            "voice_metrics": {"avg_sentence_words": float("nan"), "max_para_words": "bad", "min_cv_cadence": float("inf")},
+            "emoji_budget": None,
+            "stylometry_blueprint": "not-a-dict",
+            "calibration_history": 999,
+        })
+        json.dumps(norm, allow_nan=False)
+        self.assertEqual(norm["emoji_budget"], 1)
+        self.assertEqual(norm["voice_metrics"]["avg_sentence_words"], 15.0)
+        self.assertEqual(norm["voice_metrics"]["max_para_words"], 45)
+        self.assertEqual(norm["story_proof_bank"], [])
+        self.assertEqual(norm["stylometry_blueprint"], {})
+        self.assertEqual(norm["calibration_history"], [])
+
+        # clone_persona_from_records: anonymized=False when sanitize_fn is None, deduplicates,
+        # ignores non-string text / bad engagement, and filters secret-like ALL-CAPS tokens
+        fake_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+        dup_text = f"Sáng nay tui kiểm tra KPI và {fake_aws} cho 10 đơn hàng nha."
+        recs = [
+            {"text": dup_text, "reactions": "bad", "comments": {"x": 1}, "shares": float("nan")},
+            {"text": dup_text, "reactions": 500},  # duplicate
+            {"text": ["not", "a", "string", "here"], "reactions": 999},
+            {"text": "Chiều nay tui đóng 12 đơn hàng gửi khách Cần Thơ gọn ơ nha.", "engagement": float("inf")},
+        ]
+        cloned_raw = persona_mod.clone_persona_from_records(recs, slug="no-san")
+        self.assertFalse(cloned_raw["privacy"]["anonymized"])
+        self.assertEqual(cloned_raw["stylometry_blueprint"]["sample_count"], 2)
+        self.assertEqual(cloned_raw["stylometry_blueprint"]["duplicates_skipped"], 1)
+        caps = cloned_raw["stylometry_blueprint"]["casing_profile"]["top_emphasis_words"]
+        self.assertIn("KPI", caps)
+        self.assertNotIn(fake_aws, caps)
+        json.dumps(cloned_raw, allow_nan=False)
+
+        # spy_analyze_records deduplicates & produces finite JSON with corrupted engagement
+        spy_rows = [
+            {"text": f"Bài phân tích thực tế số {i} giúp đội giảm 30 phút mỗi ngày.", "reactions": 100 * (i + 1)}
+            for i in range(6)
+        ] + [
+            {"text": "Bài phân tích thực tế số 0 giúp đội giảm 30 phút mỗi ngày.", "reactions": 99999},
+            {"text": "Bài có tương tác vô cực để thử lỗi JSON.", "engagement": "Infinity", "likes": "abc"},
+        ]
+        spy_res = persona_mod.spy_analyze_records(spy_rows, slug="spy-clean", sanitize_fn=core.sanitize_for_learning)
+        self.assertTrue(spy_res["privacy"]["anonymized"])
+        self.assertEqual(spy_res["stylometry_blueprint"]["sample_count"], 7)
+        self.assertEqual(spy_res["viral_stratification"]["sample_with_engagement"], 6)
+        json.dumps(spy_res, allow_nan=False)
+
 
 if __name__ == "__main__":
     unittest.main()

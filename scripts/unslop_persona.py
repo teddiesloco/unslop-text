@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -254,9 +255,60 @@ def _as_list(val: Any) -> list[str]:
     return _dedup_list([str(val)])
 
 
+def _safe_finite_float(val: Any, default: float) -> float:
+    if val is None or isinstance(val, bool):
+        return default
+    try:
+        num = float(val)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return num if math.isfinite(num) else default
+
+
+def _safe_nonneg_float(val: Any) -> float:
+    return max(0.0, _safe_finite_float(val, 0.0))
+
+
+def _safe_nonneg_int(val: Any) -> int:
+    return int(_safe_nonneg_float(val))
+
+
+def _record_raw_text(rec: Any) -> str | None:
+    if isinstance(rec, str):
+        return rec
+    if isinstance(rec, dict):
+        for k in ("text", "content", "body"):
+            v = rec.get(k)
+            if isinstance(v, str) and v.strip():
+                return v
+    return None
+
+
+def _record_engagement(rec: dict[str, Any]) -> tuple[int, int, int, float]:
+    raw_react = rec.get("reactions") if rec.get("reactions") not in (None, "") else rec.get("likes")
+    r = _safe_nonneg_int(raw_react)
+    c = _safe_nonneg_int(rec.get("comments"))
+    s = _safe_nonneg_int(rec.get("shares"))
+    raw_eng = rec.get("engagement")
+    eng_val = _safe_nonneg_float(raw_eng) if raw_eng not in (None, "") else 0.0
+    eng = eng_val if eng_val > 0 else float(r + c * 2 + s * 3)
+    return r, c, s, eng
+
+
+def _is_secret_like_token(word: str) -> bool:
+    if len(word) >= 24:
+        return True
+    if word.startswith(("AKIA", "ASIA", "REDACTED")) and len(word) >= 8:
+        return True
+    return len(word) >= 12 and any(ch.isdigit() for ch in word) and any(ch.isalpha() for ch in word)
+
+
 def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[str, Any]:
     """Chuẩn hóa đối tượng Persona v6.4.0 với các giá trị mặc định sạch và an toàn."""
-    resolved_slug = sanitize_slug(slug or data.get("slug") or "default-author")
+    if not isinstance(data, dict):
+        raise ValueError("Dữ liệu persona phải là đối tượng JSON.")
+    raw_data_slug = data.get("slug") if isinstance(data.get("slug"), str) else None
+    resolved_slug = sanitize_slug(slug or raw_data_slug or "default-author")
     dialect = str(data.get("dialect") or "neutral").strip().lower()
     if dialect not in VALID_DIALECTS:
         dialect = "neutral"
@@ -273,7 +325,8 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
     else:
         pronouns = {"self": "mình", "audience": "bạn"}
 
-    sp_bank_raw = data.get("story_proof_bank") or []
+    sp_bank_val = data.get("story_proof_bank")
+    sp_bank_raw = sp_bank_val if isinstance(sp_bank_val, list) else []
     story_proof_bank: list[dict[str, Any]] = []
     for idx, item in enumerate(sp_bank_raw, 1):
         if isinstance(item, str) and item.strip():
@@ -292,13 +345,16 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
         "cautious_hedged": _as_list(cz_raw.get("cautious_hedged") if isinstance(cz_raw, dict) else []),
     }
 
-    vm_raw = data.get("voice_metrics") or {}
-    emoji_budget = int(data.get("emoji_budget", vm_raw.get("max_emoji_total", 1)))
-    emoji_budget = max(0, min(6, emoji_budget))
+    vm_val = data.get("voice_metrics")
+    vm_raw = vm_val if isinstance(vm_val, dict) else {}
+    eb_raw = data.get("emoji_budget")
+    if eb_raw is None:
+        eb_raw = vm_raw.get("max_emoji_total", 1)
+    emoji_budget = max(0, min(6, int(round(_safe_finite_float(eb_raw, 1.0)))))
     voice_metrics = {
-        "avg_sentence_words": round(float(vm_raw.get("avg_sentence_words", 15.0)), 2),
-        "max_para_words": max(15, min(140, int(vm_raw.get("max_para_words", 45)))),
-        "min_cv_cadence": round(max(0.12, min(0.65, float(vm_raw.get("min_cv_cadence", 0.28)))), 3),
+        "avg_sentence_words": round(max(0.0, min(300.0, _safe_finite_float(vm_raw.get("avg_sentence_words", 15.0), 15.0))), 2),
+        "max_para_words": max(15, min(140, int(round(_safe_finite_float(vm_raw.get("max_para_words", 45), 45.0))))),
+        "min_cv_cadence": round(max(0.12, min(0.65, _safe_finite_float(vm_raw.get("min_cv_cadence", 0.28), 0.28))), 3),
         "max_emoji_total": emoji_budget,
     }
 
@@ -332,8 +388,8 @@ def normalize_persona(data: dict[str, Any], *, slug: str | None = None) -> dict[
         "story_proof_bank": story_proof_bank[:40],
         "confidence_zones": confidence_zones,
         "voice_metrics": voice_metrics,
-        "stylometry_blueprint": dict(data.get("stylometry_blueprint") or {}),
-        "calibration_history": list(data.get("calibration_history") or [])[-30:],
+        "stylometry_blueprint": dict(data["stylometry_blueprint"]) if isinstance(data.get("stylometry_blueprint"), dict) else {},
+        "calibration_history": list(data["calibration_history"])[-30:] if isinstance(data.get("calibration_history"), list) else [],
         "updated_at": str(data.get("updated_at") or now_iso),
     }
 
@@ -354,14 +410,21 @@ def load_persona(slug_or_path: str) -> dict[str, Any]:
     if not raw:
         raise ValueError("Thiếu slug hoặc đường dẫn persona.")
     candidate = pathlib.Path(raw)
-    if candidate.suffix.lower() == ".json" and candidate.exists():
-        data = json.loads(candidate.read_text(encoding="utf-8"))
+    if candidate.suffix.lower() == ".json" and candidate.is_file():
+        try:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError("Tệp persona không đọc được hoặc không phải JSON hợp lệ.") from None
         return normalize_persona(data)
     fpath = _persona_file_path(raw)
-    if not fpath.exists():
-        raise FileNotFoundError(f"Chưa tìm thấy hồ sơ persona '{raw}' tại {fpath}.")
-    data = json.loads(fpath.read_text(encoding="utf-8"))
-    return normalize_persona(data, slug=raw)
+    safe_slug = sanitize_slug(raw)
+    if not fpath.is_file():
+        raise FileNotFoundError(f"Chưa tìm thấy hồ sơ persona '{safe_slug}'.")
+    try:
+        data = json.loads(fpath.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(f"Hồ sơ persona '{safe_slug}' bị hỏng hoặc không phải JSON hợp lệ.") from None
+    return normalize_persona(data, slug=safe_slug)
 
 
 def list_personas() -> list[dict[str, Any]]:
@@ -778,21 +841,22 @@ def clone_persona_from_records(
     cleaned_texts: list[str] = []
     engagements: list[tuple[float, str]] = []
     pii_redacted = 0
+    duplicates_skipped = 0
+    seen_keys: set[str] = set()
 
     for rec in records:
-        if isinstance(rec, str):
-            raw_txt = rec
-            eng = 0.0
-        elif isinstance(rec, dict):
-            raw_txt = str(rec.get("text") or rec.get("content") or rec.get("body") or "")
-            eng = float(rec.get("engagement") or (
-                int(rec.get("reactions") or rec.get("likes") or 0)
-                + int(rec.get("comments") or 0) * 2
-                + int(rec.get("shares") or 0) * 3
-            ))
-        else:
+        raw_txt = _record_raw_text(rec)
+        if raw_txt is None:
             continue
-        raw_txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").strip()
+        eng = _record_engagement(rec)[3] if isinstance(rec, dict) else 0.0
+        raw_txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").replace("\r", "\n").strip()
+        if not raw_txt:
+            continue
+        dedup_key = hashlib.sha256(raw_txt.encode("utf-8")).hexdigest()
+        if dedup_key in seen_keys:
+            duplicates_skipped += 1
+            continue
+        seen_keys.add(dedup_key)
         if sanitize_fn is not None:
             raw_txt, r_cnt = sanitize_fn(raw_txt)
             pii_redacted += int(r_cnt)
@@ -858,7 +922,7 @@ def clone_persona_from_records(
             if len(letters) >= 12 and len(WORD_RE.findall(ln)) >= 4 and all(ch.isupper() for ch in letters):
                 allcaps_full_lines += 1
             for w in WORD_RE.findall(ln):
-                if len(w) >= 2 and w.isupper() and any(ch.isalpha() for ch in w):
+                if len(w) >= 2 and w.isupper() and any(ch.isalpha() for ch in w) and not _is_secret_like_token(w):
                     emphasis_caps[w] += 1
 
         ems = EMOJI_RE.findall(txt)
@@ -957,6 +1021,7 @@ def clone_persona_from_records(
     per_100 = {k: round((v / total_words_all) * 100.0, 2) for k, v in punct_totals.items()}
     blueprint = {
         "sample_count": n,
+        "duplicates_skipped": duplicates_skipped,
         "pii_tokens_redacted": pii_redacted,
         "length_profile": {
             "median_words": med_words,
@@ -1037,27 +1102,13 @@ def clone_persona_from_records(
         "slug": norm["slug"],
         "saved": bool(save),
         "saved_path": saved_path,
-        "privacy": {"anonymized": True, "pii_tokens_redacted": pii_redacted, "raw_quotes_stored": 0},
+        "privacy": {"anonymized": sanitize_fn is not None, "pii_tokens_redacted": pii_redacted, "raw_quotes_stored": 0},
         "persona": norm,
         "stylometry_blueprint": blueprint,
     }
 
 
 _APIFY_MAX_RESPONSE_BYTES = 20 * 1024 * 1024
-
-
-def _safe_nonneg_float(val: Any) -> float:
-    if val is None or isinstance(val, bool):
-        return 0.0
-    try:
-        num = float(val)
-    except (TypeError, ValueError, OverflowError):
-        return 0.0
-    return max(0.0, num) if math.isfinite(num) else 0.0
-
-
-def _safe_nonneg_int(val: Any) -> int:
-    return int(_safe_nonneg_float(val))
 
 
 def fetch_public_apify_facebook(
@@ -1183,17 +1234,26 @@ def spy_analyze_records(
 
     # Phân tầng tương tác TOP 20% vs BOTTOM 50% (nếu tập bài có số liệu tương tác)
     scored_rows: list[dict[str, Any]] = []
+    seen_spy: set[str] = set()
     for rec in records:
         if not isinstance(rec, dict):
             continue
-        txt = str(rec.get("text") or rec.get("content") or rec.get("body") or "").strip()
+        raw_txt = _record_raw_text(rec)
+        if raw_txt is None:
+            continue
+        txt = unicodedata.normalize("NFC", raw_txt).replace("\r\n", "\n").replace("\r", "\n").strip()
+        if not txt:
+            continue
+        dedup_key = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+        if dedup_key in seen_spy:
+            continue
+        seen_spy.add(dedup_key)
+        if sanitize_fn is not None:
+            txt, _ = sanitize_fn(txt)
         ws = WORD_RE.findall(txt)
         if len(ws) < 4:
             continue
-        r = int(rec.get("reactions") or rec.get("likes") or 0)
-        c = int(rec.get("comments") or 0)
-        s = int(rec.get("shares") or 0)
-        eng = float(rec.get("engagement") or (r + c * 2 + s * 3))
+        r, c, s, eng = _record_engagement(rec)
         if eng > 0:
             lines = [ln for ln in txt.splitlines() if ln.strip()]
             scored_rows.append({
