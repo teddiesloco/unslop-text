@@ -193,6 +193,38 @@ class TestUnslopMCP(unittest.TestCase):
         self.assertEqual(lines[1]["error"]["code"], -32700)
         self.assertEqual(lines[2]["id"], 2)
 
+    def test_mcp_jsonrpc_request_notification_and_call_shape_errors(self) -> None:
+        calls = [
+            {"jsonrpc": "1.0", "id": 1, "method": "ping"},
+            {"jsonrpc": "2.0", "id": 2},
+            {"jsonrpc": "2.0", "id": 3, "method": 123},
+            {"jsonrpc": "2.0", "id": 4, "method": "ping", "params": []},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": "bad"},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": 42},
+            {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {}},
+            {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": ""}},
+            {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": ["unhashable"], "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": []}},
+            {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "unslop_lint", "arguments": "hi"}},
+            {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 13, "method": "unknown/method"},
+            # Notifications (không có 'id'): tuyệt đối không sinh phản hồi
+            {"jsonrpc": "2.0", "method": "ping"},
+            {"jsonrpc": "2.0", "method": "tools/list"},
+            {"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 99}},
+            {"jsonrpc": "2.0", "id": 14, "method": "ping"},
+        ]
+        resps = self._run_session(calls, content_length=False, extra_args=["--public-safe"])
+        self.assertEqual(len(resps), 14, msg=f"Unexpected notification replies: {resps}")
+        by_id = {r["id"]: r for r in resps}
+        for cid in (1, 2, 3):
+            self.assertEqual(by_id[cid]["error"]["code"], -32600, msg=by_id[cid])
+        for cid in (4, 5, 6, 7, 8, 9, 10, 11, 12):
+            self.assertEqual(by_id[cid]["error"]["code"], -32602, msg=by_id[cid])
+            self.assertNotIn("result", by_id[cid])
+        self.assertEqual(by_id[13]["error"]["code"], -32601)
+        self.assertEqual(by_id[14]["result"], {})
+
 
 if __name__ == "__main__":
     unittest.main()

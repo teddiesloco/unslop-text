@@ -542,6 +542,8 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+_TOOLS_BY_NAME: dict[str, dict[str, Any]] = {t["name"]: t for t in TOOLS}
+
 
 def _star_card() -> dict[str, Any]:
     return {
@@ -922,12 +924,31 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     raise ValueError(f"Không tồn tại tool MCP: {name}")
 
 
-def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
-    method = req.get("method")
-    req_id = req.get("id")
-    params = req.get("params") or {}
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": req_id, "error": err}
 
-    if method == "notifications/initialized":
+
+def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
+    has_id = "id" in req
+    raw_id = req.get("id")
+    if has_id and raw_id is not None and (isinstance(raw_id, bool) or not isinstance(raw_id, (str, int))):
+        return _jsonrpc_error(None, -32600, "Invalid Request: 'id' must be string, integer, or null")
+    req_id = raw_id if has_id else None
+    if req.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: expected jsonrpc '2.0'")
+    method = req.get("method")
+    if not isinstance(method, str) or not method:
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: 'method' must be a non-empty string")
+    is_notification = (not has_id) or method.startswith("notifications/")
+    raw_params = req.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
+        return None if is_notification else _jsonrpc_error(req_id, -32602, "Invalid params: expected JSON object")
+    params = raw_params if raw_params is not None else {}
+
+    if is_notification:
         return None
     if method == "initialize":
         return {
@@ -946,8 +967,13 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
         tools_list = [t for t in TOOLS if t["name"] not in PUBLIC_SAFE_EXCLUDED_TOOLS] if public_safe else TOOLS
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools_list}}
     if method == "tools/call":
-        tname = params.get("name", "")
-        targs = params.get("arguments") or {}
+        tname = params.get("name")
+        if not isinstance(tname, str) or not tname.strip():
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'name' must be a non-empty string")
+        raw_args = params.get("arguments")
+        if raw_args is not None and not isinstance(raw_args, dict):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'arguments' must be a JSON object")
+        targs = raw_args if raw_args is not None else {}
         if public_safe and tname in PUBLIC_SAFE_EXCLUDED_TOOLS:
             return {
                 "jsonrpc": "2.0",
@@ -957,6 +983,8 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
+        if tname not in _TOOLS_BY_NAME:
+            return _jsonrpc_error(req_id, -32602, f"Unknown tool: {tname}", {"tool": tname})
         try:
             result = call_tool(tname, targs, public_safe=public_safe)
             return {
@@ -976,13 +1004,7 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
-    if req_id is None:
-        return None
-    return {
-        "jsonrpc": "2.0",
-        "id": req_id,
-        "error": {"code": -32601, "message": f"Method not found: {method}"},
-    }
+    return _jsonrpc_error(req_id, -32601, f"Method not found: {method}")
 
 
 class _ReadMessageError(ValueError):
