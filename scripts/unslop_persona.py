@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import difflib
 import json
+import math
 import os
 import pathlib
 import re
@@ -1042,6 +1043,23 @@ def clone_persona_from_records(
     }
 
 
+_APIFY_MAX_RESPONSE_BYTES = 20 * 1024 * 1024
+
+
+def _safe_nonneg_float(val: Any) -> float:
+    if val is None or isinstance(val, bool):
+        return 0.0
+    try:
+        num = float(val)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return max(0.0, num) if math.isfinite(num) else 0.0
+
+
+def _safe_nonneg_int(val: Any) -> int:
+    return int(_safe_nonneg_float(val))
+
+
 def fetch_public_apify_facebook(
     page_url: str,
     *,
@@ -1054,47 +1072,82 @@ def fetch_public_apify_facebook(
     import urllib.parse
     import urllib.request
 
-    token = apify_token.strip()
+    token = str(apify_token or "").strip()
     if not token:
         raise ValueError("Thiếu APIFY_TOKEN để gọi Apify facebook-posts-scraper.")
+    if any(ord(ch) < 32 or ch == "\x7f" for ch in token):
+        raise ValueError("APIFY_TOKEN chứa ký tự điều khiển không hợp lệ.")
+    url_str = str(page_url or "").strip()
+    parsed = urllib.parse.urlsplit(url_str)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc or any(c.isspace() or ord(c) < 32 for c in url_str):
+        raise ValueError("page_url phải là URL http/https hợp lệ.")
+
+    quoted_token = urllib.parse.quote(token, safe="")
+
+    def _scrub(msg: str) -> str:
+        out_msg = msg.replace(token, "[REDACTED]")
+        if quoted_token and quoted_token != token:
+            out_msg = out_msg.replace(quoted_token, "[REDACTED]")
+        return out_msg
+
     actor = "apify~facebook-posts-scraper"
     endpoint = (
         f"https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items?"
-        + urllib.parse.urlencode({"token": token, "clean": "true", "format": "json"})
+        + urllib.parse.urlencode({"clean": "true", "format": "json"})
     )
     payload = json.dumps({
-        "startUrls": [{"url": page_url}],
-        "resultsLimit": max(5, min(500, int(max_posts))),
+        "startUrls": [{"url": url_str}],
+        "resultsLimit": max(5, min(500, _safe_nonneg_int(max_posts) or 60)),
     }).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "unslop-text/6.4.0"},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "unslop-text/6.4.0",
+        },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
+            raw_bytes = resp.read(_APIFY_MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:200]
-        raise RuntimeError(f"Apify HTTP {exc.code}: {body}") from exc
-    data = json.loads(raw)
+        try:
+            body = exc.read(4096).decode("utf-8", errors="replace")[:200]
+        finally:
+            exc.close()
+        raise RuntimeError(f"Apify HTTP {exc.code}: {_scrub(body)}") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"Lỗi kết nối Apify: {_scrub(str(exc))}") from None
+    if len(raw_bytes) > _APIFY_MAX_RESPONSE_BYTES:
+        raise RuntimeError("Phản hồi Apify vượt quá giới hạn kích thước an toàn (20 MB).")
+    try:
+        data = json.loads(raw_bytes.decode("utf-8", errors="replace"))
+    except (json.JSONDecodeError, ValueError):
+        raise RuntimeError("Phản hồi Apify không phải JSON hợp lệ.") from None
     if not isinstance(data, list):
         return []
     out: list[dict[str, Any]] = []
     for it in data:
         if not isinstance(it, dict):
             continue
-        txt = str(it.get("text") or "").strip()
+        raw_text = it.get("text")
+        if not isinstance(raw_text, str):
+            continue
+        txt = raw_text.strip()
         if not txt:
             continue
+        raw_react = it.get("likes") if it.get("likes") not in (None, "") else it.get("reactions")
+        raw_time = it.get("time")
+        created = str(raw_time) if isinstance(raw_time, (str, int, float)) and not isinstance(raw_time, bool) else ""
         out.append({
             "text": txt,
-            "reactions": int(it.get("likes") or it.get("reactions") or 0),
-            "comments": int(it.get("comments") or 0),
-            "shares": int(it.get("shares") or 0),
+            "reactions": _safe_nonneg_int(raw_react),
+            "comments": _safe_nonneg_int(it.get("comments")),
+            "shares": _safe_nonneg_int(it.get("shares")),
             "has_image": bool(it.get("media")),
-            "created_at": str(it.get("time") or ""),
+            "created_at": created,
         })
     return out
 

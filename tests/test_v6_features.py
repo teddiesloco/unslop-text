@@ -716,6 +716,74 @@ class TestV6Features(unittest.TestCase):
         with self.assertRaises(ValueError):
             persona_mod.remove_custom_tell("TELL_001")
 
+    def test_23_apify_fetch_hides_token_and_handles_errors_safely(self) -> None:
+        import urllib.error
+        from unittest import mock
+
+        secret_tok = "apify_tok_" + "s" * 20
+        captured: dict[str, object] = {}
+
+        class _FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+                return False
+
+        def fake_urlopen(req, timeout=0):
+            captured["url"] = req.full_url
+            captured["auth"] = req.get_header("Authorization")
+            return _FakeResp(
+                json.dumps([
+                    {"text": "bài mẫu hợp lệ nha", "likes": "1.2K", "comments": {"total": 3}, "shares": -5, "media": [1]},
+                    {"text": ["not-a-str"], "likes": 10},
+                    {"text": "bài hai ổn định", "reactions": 12.9, "comments": True, "shares": "4"},
+                    "skip-me",
+                ]).encode("utf-8")
+            )
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            items = persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(captured["url"]))
+        self.assertNotIn("token=", str(captured["url"]))
+        self.assertEqual(captured["auth"], f"Bearer {secret_tok}")
+        self.assertEqual(len(items), 2)
+        self.assertEqual((items[0]["reactions"], items[0]["comments"], items[0]["shares"]), (0, 0, 0))
+        self.assertEqual((items[1]["reactions"], items[1]["comments"], items[1]["shares"]), (12, 0, 4))
+
+        # HTTPError echoing token must scrub token and NOT chain original exception
+        http_err = urllib.error.HTTPError(
+            f"https://api.apify.com/v2?token={secret_tok}",
+            401,
+            "Unauthorized",
+            {},  # type: ignore[arg-type]
+            io.BytesIO(f"bad token {secret_tok}".encode("utf-8")),
+        )
+        with mock.patch("urllib.request.urlopen", side_effect=http_err):
+            with self.assertRaises(RuntimeError) as ctx_h:
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(ctx_h.exception))
+        self.assertIsNone(ctx_h.exception.__cause__)
+
+        # URLError and invalid JSON raise RuntimeError without leaking token
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError(f"boom {secret_tok}")):
+            with self.assertRaises(RuntimeError) as ctx_u:
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+        self.assertNotIn(secret_tok, str(ctx_u.exception))
+        self.assertIsNone(ctx_u.exception.__cause__)
+
+        with mock.patch("urllib.request.urlopen", return_value=_FakeResp(b"<html>not json</html>")):
+            with self.assertRaises(RuntimeError):
+                persona_mod.fetch_public_apify_facebook("https://example.com/sample-page", apify_token=secret_tok)
+
+        # Reject header injection in token and invalid URL schemes
+        with self.assertRaises(ValueError):
+            persona_mod.fetch_public_apify_facebook("https://example.com/p", apify_token="abc\r\nX-Evil: 1")
+        for bad_url in ("", "file:///etc/passwd", "javascript:alert(1)", "not-a-url"):
+            with self.assertRaises(ValueError, msg=bad_url):
+                persona_mod.fetch_public_apify_facebook(bad_url, apify_token=secret_tok)
+
 
 if __name__ == "__main__":
     unittest.main()
