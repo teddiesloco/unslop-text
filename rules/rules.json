@@ -206,7 +206,7 @@
       "weight": 10,
       "lang": "any",
       "label": "Lời mở đầu của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*Dưới đây|Dưới đây là (?:bản|bài|nội dung|mẫu|gợi ý|danh sách|kết quả)|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
+      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*(?:Dưới đây|(?:Mình|Tôi) đã (?:viết lại|chỉnh sửa|sửa|tạo|rút gọn|soạn))|Dưới đây là (?:bản (?:viết lại|chỉnh sửa|sửa|nháp|tóm tắt|dịch)|(?:bài|bản|nội dung|mẫu|gợi ý|danh sách|kết quả|\\d+\\s+(?:mẫu|gợi ý|phiên bản|phương án))[^\\n:]{0,60}(?:dành cho bạn|cho bạn|theo yêu cầu|bạn có thể tham khảo|bạn yêu cầu|đã (?:viết lại|chỉnh sửa|rút gọn|tổng hợp)))|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
       "suggestion": "Xóa bỏ lớp vỏ hội thoại trợ lý, giữ nguyên phần nội dung chính."
     },
     {
@@ -217,7 +217,7 @@
       "weight": 10,
       "lang": "any",
       "label": "Lời kết mời gọi của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|thông tin) này (?:sẽ )?hữu ích|Nếu (?:bạn )?cần (?:thêm|chỉnh sửa|tôi giúp)|Nếu bạn muốn,? mình có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
+      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|bản (?:viết lại|nháp|tóm tắt|chỉnh sửa)) này (?:sẽ )?(?:hữu ích|đúng ý bạn)|Hy vọng thông tin này (?:sẽ )?hữu ích(?:\\s+(?:cho|với) bạn)?[!.\\s]*(?:\\n|$)|Nếu (?:bạn )?cần (?:tôi|mình) (?:giúp|hỗ trợ|chỉnh|viết|sửa|rút gọn|điều chỉnh|thêm)|Nếu (?:bạn )?cần chỉnh sửa(?: thêm| lại| giọng| gì)?,?\\s*(?:hãy|cứ|đừng ngần ngại|mình|tôi)|Nếu (?:bạn )?cần thêm(?: gì| bất kỳ| thông tin gì)?,?\\s*(?:đừng ngần ngại|hãy cho|cho (?:tôi|mình) biết|cứ (?:nói|bảo|nhắn (?:mình|tôi))|(?:mình|tôi) (?:có thể|sẵn sàng))|Nếu bạn muốn,?\\s*(?:mình|tôi) có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn|điều chỉnh|sửa)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
       "suggestion": "Cắt bỏ toàn bộ lời mời gọi cuối câu của trợ lý khỏi văn bản thành phẩm."
     },
     {

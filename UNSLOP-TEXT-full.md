@@ -4242,7 +4242,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Lời mở đầu của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*Dưới đây|Dưới đây là (?:bản|bài|nội dung|mẫu|gợi ý|danh sách|kết quả)|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
+      "pattern": "(?:^|\\n)\\s*(?:Chắc chắn rồi!|Câu hỏi rất hay!|Tuyệt vời!\\s*(?:Dưới đây|(?:Mình|Tôi) đã (?:viết lại|chỉnh sửa|sửa|tạo|rút gọn|soạn))|Dưới đây là (?:bản (?:viết lại|chỉnh sửa|sửa|nháp|tóm tắt|dịch)|(?:bài|bản|nội dung|mẫu|gợi ý|danh sách|kết quả|\\d+\\s+(?:mẫu|gợi ý|phiên bản|phương án))[^\\n:]{0,60}(?:dành cho bạn|cho bạn|theo yêu cầu|bạn có thể tham khảo|bạn yêu cầu|đã (?:viết lại|chỉnh sửa|rút gọn|tổng hợp)))|Sure!\\s*Here(?:'s| is)|Certainly!\\s*Here|Great question!|Here is (?:a |the )?(?:revised|rewritten|draft|summary|version))",
       "suggestion": "Xóa bỏ lớp vỏ hội thoại trợ lý, giữ nguyên phần nội dung chính."
     },
     {
@@ -4253,7 +4253,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 10,
       "lang": "any",
       "label": "Lời kết mời gọi của trợ lý AI lọt vào thành phẩm",
-      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|thông tin) này (?:sẽ )?hữu ích|Nếu (?:bạn )?cần (?:thêm|chỉnh sửa|tôi giúp)|Nếu bạn muốn,? mình có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
+      "pattern": "(?:Hy vọng (?:bài viết|mẫu|nội dung|bản (?:viết lại|nháp|tóm tắt|chỉnh sửa)) này (?:sẽ )?(?:hữu ích|đúng ý bạn)|Hy vọng thông tin này (?:sẽ )?hữu ích(?:\\s+(?:cho|với) bạn)?[!.\\s]*(?:\\n|$)|Nếu (?:bạn )?cần (?:tôi|mình) (?:giúp|hỗ trợ|chỉnh|viết|sửa|rút gọn|điều chỉnh|thêm)|Nếu (?:bạn )?cần chỉnh sửa(?: thêm| lại| giọng| gì)?,?\\s*(?:hãy|cứ|đừng ngần ngại|mình|tôi)|Nếu (?:bạn )?cần thêm(?: gì| bất kỳ| thông tin gì)?,?\\s*(?:đừng ngần ngại|hãy cho|cho (?:tôi|mình) biết|cứ (?:nói|bảo|nhắn (?:mình|tôi))|(?:mình|tôi) (?:có thể|sẵn sàng))|Nếu bạn muốn,?\\s*(?:mình|tôi) có thể|Bạn có muốn (?:mình|tôi) (?:viết thêm|chỉnh|tạo|rút gọn|điều chỉnh|sửa)|Đừng ngần ngại (?:cho tôi biết|hỏi thêm)|I hope this helps|Let me know if you(?:'d| would) like|Feel free to ask if you need)",
       "suggestion": "Cắt bỏ toàn bộ lời mời gọi cuối câu của trợ lý khỏi văn bản thành phẩm."
     },
     {
@@ -17555,6 +17555,28 @@ def build_content_bundle(
       "input": "Chị chủ quán đặt ly cà phê lên bàn, quay cận hóa đơn tiền điện 4,2 triệu.\n\nAnh nhân viên mở tủ mát kiểm tra lớp tuyết dày. Quán xả đá và chỉnh nhiệt từ 2 độ lên 5 độ nên tháng này giảm còn 2,9 triệu.",
       "expect": [
         "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
+      ]
+    },
+    {
+      "id": "email-bao-gia-b2b-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\nDưới đây là bản báo giá chi tiết gồm 2 quy cách: hộp 20x15x8cm giá 4.800đ/hộp và hộp 25x20x10cm giá 5.900đ/hộp, giao trong 4 ngày làm việc sau khi duyệt mẫu in thử.\n\nNếu cần thêm mẫu giấy thật hoặc hóa đơn VAT, anh nhắn lại giúp em. Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu.",
+      "expect": [
+        "Không báo lỗi cứng H4 oan trên email báo giá B2B tự nhiên ('Dưới đây là bản báo giá', 'Nếu cần thêm mẫu giấy', 'Hy vọng thông tin này hữu ích cho anh...')"
+      ]
+    },
+    {
+      "id": "assistant-wrapper-viet-lai-caption",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\n\nCà phê rang mộc túi 500g giá 165k, giao sáng mai.\n\nHy vọng bản viết lại này đúng ý bạn! Nếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+      "expect": [
+        "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
       ]
     }
   ]

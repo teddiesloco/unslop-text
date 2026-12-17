@@ -863,6 +863,28 @@
       "expect": [
         "Không phạt nhầm chỉ dẫn cảnh quay ở thể loại script bằng các luật G4_* vốn chỉ dành cho social/micro_social/sales"
       ]
+    },
+    {
+      "id": "email-bao-gia-b2b-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\nDưới đây là bản báo giá chi tiết gồm 2 quy cách: hộp 20x15x8cm giá 4.800đ/hộp và hộp 25x20x10cm giá 5.900đ/hộp, giao trong 4 ngày làm việc sau khi duyệt mẫu in thử.\n\nNếu cần thêm mẫu giấy thật hoặc hóa đơn VAT, anh nhắn lại giúp em. Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu.",
+      "expect": [
+        "Không báo lỗi cứng H4 oan trên email báo giá B2B tự nhiên ('Dưới đây là bản báo giá', 'Nếu cần thêm mẫu giấy', 'Hy vọng thông tin này hữu ích cho anh...')"
+      ]
+    },
+    {
+      "id": "assistant-wrapper-viet-lai-caption",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["H4_ASSISTANT_OPENING", "H4_ASSISTANT_CLOSING"],
+      "input": "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\n\nCà phê rang mộc túi 500g giá 165k, giao sáng mai.\n\nHy vọng bản viết lại này đúng ý bạn! Nếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+      "expect": [
+        "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
+      ]
     }
   ]
 }

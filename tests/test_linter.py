@@ -435,6 +435,55 @@ class TestUnslopCore(unittest.TestCase):
             for hit in g4_hits:
                 self.assertTrue(hit["suggestion"].strip(), msg=f"{hit['rule_id']} thiếu suggestion trong finding")
 
+    def test_h4_assistant_rules_spare_sales_emails_and_catch_wrappers(self) -> None:
+        clean_emails = [
+            (
+                "Chào anh Minh,\n\nEm gửi anh bảng giá in 500 hộp giấy kraft đã trao đổi sáng nay lúc 9h30.\n\n"
+                "Dưới đây là bản báo giá chi tiết gồm 2 quy cách:\n"
+                "- Hộp 20x15x8cm: 4.800đ/hộp\n"
+                "- Hộp 25x20x10cm: 5.900đ/hộp\n\n"
+                "Nếu cần thêm mẫu giấy thật hoặc muốn đổi định lượng, anh nhắn lại Zalo 0909123456 giúp em nhé.\n\n"
+                "Hy vọng thông tin này hữu ích cho anh trước buổi chốt mẫu thứ Sáu."
+            ),
+            (
+                "Chào chị Lan,\n\nĐơn #DH482 của chị gồm 2 áo khoác size M đã giao lúc 14h15.\n"
+                "Nếu bạn cần thêm hóa đơn VAT, vui lòng phản hồi lại email này kèm mã số thuế."
+            ),
+            (
+                "Dưới đây là danh sách 4 bưu cục giao nhanh nhất bên mình vừa test: Cần Thơ, Long Xuyên, Mỹ Tho, Bến Tre.\n"
+                "Nếu cần chỉnh sửa kích thước hộp, anh báo em trước 16h."
+            ),
+            "Dưới đây là bản báo giá chi tiết như sau:\n- Gói 100 hộp: 520.000đ.",
+        ]
+        for txt in clean_emails:
+            for genre in ("sales", "social"):
+                rep = core.analyze_text(txt, genre=genre)
+                h4 = [f["rule_id"] for f in rep["findings"] if f["code"] == "H4"]
+                self.assertEqual(h4, [], msg=f"{genre} phạt nhầm H4: {h4} trên {txt[:60]!r}")
+
+        wrapper_openers = [
+            "Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:\nNội dung chính.",
+            "Dưới đây là bản viết lại:\nCà phê rang mộc 165k.",
+            "Dưới đây là 5 mẫu caption bán hàng bạn có thể tham khảo:\nMẫu 1: 165k.",
+            "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\nBánh mì nóng 20k.",
+        ]
+        for txt in wrapper_openers:
+            rep = core.analyze_text(txt, genre="sales")
+            self.assertIn("H4_ASSISTANT_OPENING", {f["rule_id"] for f in rep["findings"]}, msg=txt)
+
+        wrapper_closings = [
+            "Nội dung xong.\nNếu bạn muốn, mình có thể viết thêm phiên bản ngắn hơn!",
+            "Nội dung xong.\nNếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
+            "Nội dung xong.\nNếu bạn cần thêm gì, đừng ngần ngại cho tôi biết.",
+            "Nội dung xong.\nNếu bạn cần tôi giúp rút gọn thì bảo nhé.",
+            "Nội dung xong.\nHy vọng bài viết này sẽ hữu ích cho bạn!",
+            "Nội dung xong.\nHy vọng bản viết lại này đúng ý bạn!",
+            "Nội dung xong.\nHy vọng thông tin này hữu ích cho bạn!",
+        ]
+        for txt in wrapper_closings:
+            rep = core.analyze_text(txt, genre="sales")
+            self.assertIn("H4_ASSISTANT_CLOSING", {f["rule_id"] for f in rep["findings"]}, msg=txt)
+
 
 if __name__ == "__main__":
     unittest.main()
