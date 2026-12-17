@@ -940,6 +940,39 @@
       "expect": [
         "Không phạt nhầm cam kết hoàn tiền/chính hãng/bảo hành, liên kết markdown [Link](...), [Ngày 1] hay thẻ [cần bổ sung: ...]"
       ]
+    },
+    {
+      "id": "script-video-slop-bien-the-mo-ket",
+      "mode": "Sửa",
+      "genre": "script",
+      "min_score": 30,
+      "expect_rules": ["SCR_OPEN_CLICHE", "A7_RHETORICAL_TITLE_HOOK", "SCR_OUTRO_CLICHE"],
+      "input": "Bạn đã sẵn sàng chưa? Chào mừng mọi người quay trở lại với kênh! Trong video lần này, chúng ta sẽ xem 3 mẹo bán hàng.\n\nNhớ bấm chuông và đừng quên thả tim, follow kênh. Cảm ơn mọi người đã lắng nghe.",
+      "expect": [
+        "Bắt biến thể mở đầu script ('Chào mừng mọi người quay trở lại', 'Trong video lần này, chúng ta sẽ'), câu hỏi tu từ A7 và outro ('bấm chuông', 'thả tim', 'cảm ơn ... đã lắng nghe')"
+      ]
+    },
+    {
+      "id": "salepage-sao-ngu-ai-tieng-viet",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 25,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Sản phẩm là sự lựa chọn hoàn hảo cho mọi gia đình, đáp ứng mọi nhu cầu của bạn và vượt xa mọi mong đợi.\n\nCòn chần chừ gì nữa, chốt đơn ngay kẻo hết!",
+      "expect": [
+        "Bắt chuỗi sáo ngữ quảng cáo AI tiếng Việt trên salepage/caption (C9_MKT_SALES_EMAIL_CLICHE)"
+      ]
+    },
+    {
+      "id": "email-cold-dich-may-ai",
+      "mode": "Sửa",
+      "genre": "sales",
+      "min_score": 20,
+      "expect_rules": ["C9_MKT_SALES_EMAIL_CLICHE"],
+      "input": "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp. Chúc bạn một ngày làm việc tràn đầy năng lượng!\n\nChúng tôi tự hào là đơn vị hàng đầu cung cấp dịch vụ in ấn. Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
+      "expect": [
+        "Bắt câu mở/kết cold email dịch máy kiểu AI ('hy vọng email này tìm đến bạn', 'tràn đầy năng lượng', 'tự hào là đơn vị hàng đầu', 'nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ')"
+      ]
     }
   ]
 }

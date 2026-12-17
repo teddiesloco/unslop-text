@@ -513,6 +513,23 @@
       "suggestion": "Nêu bằng chứng, chất liệu, thời gian bảo hành hoặc con số xác thực."
     },
     {
+      "id": "C9_MKT_SALES_EMAIL_CLICHE",
+      "code": "C9",
+      "dimension": "lexical",
+      "severity": "warn",
+      "weight": 6,
+      "lang": "vi",
+      "genres_only": [
+        "sales",
+        "social",
+        "micro_social",
+        "script"
+      ],
+      "label": "Sáo ngữ bán hàng / cold email dịch máy kiểu AI",
+      "pattern": "còn chần chừ gì nữa|sự lựa chọn hoàn hảo cho mọi|đáp ứng mọi nhu cầu(?: của bạn)?|vượt xa mọi mong đợi|bứt phá mọi giới hạn|tối ưu chi phí,?\\s*tối đa lợi nhuận|biến ước mơ thành hiện thực|chạm tới đỉnh cao mới|tự hào là đơn vị hàng đầu|đừng để đối thủ bỏ xa bạn|(?:chốt đơn|nhanh tay đặt hàng|đăng ký) ngay kẻo hết|hy vọng email này tìm đến bạn|chúc bạn một ngày[^.\\n]{0,20}tràn đầy năng lượng|nếu bạn có bất kỳ câu hỏi nào,?\\s*đừng ngần ngại liên hệ",
+      "suggestion": "Bỏ câu hô hào/dịch máy sáo rỗng; nói thẳng sản phẩm làm được gì, giá, thời hạn giao hoặc 1 bước hành động cụ thể."
+    },
+    {
       "id": "C5_CANNED_VALUE",
       "code": "C5",
       "dimension": "lexical",
@@ -684,7 +701,8 @@
       "lang": "vi",
       "genres_only": [
         "social",
-        "sales"
+        "sales",
+        "script"
       ],
       "label": "Tiêu đề/mở bài kiểu câu hỏi tu từ sáo rỗng ('Vậy con người sẽ làm gì?' / 'Bạn đã sẵn sàng chưa?')",
       "pattern": "(?:vậy\\s+(?:con\\s+người|bạn|chúng\\s+ta)\\s+sẽ\\s+làm\\s+gì\\?|bạn\\s+đã\\s+sẵn\\s+sàng\\s+(?:chưa|cho\\s+kỷ\\s+nguyên)|liệu\\s+ai\\s+có\\s+thay\\s+thế\\s+(?:được\\s+)?con\\s+người)",
@@ -934,7 +952,7 @@
         "script"
       ],
       "label": "Mở đầu kịch bản video sáo rỗng làm rớt người xem trong 3 giây đầu",
-      "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|tất\\s+cả\\s+mọi\\s+người)(?:\\s+đã\\s+quay\\s+trở\\s+lại|\\s+đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này),?\\s*(?:mình|tôi|em)\\s+sẽ|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc)",
+      "pattern": "(?:xin\\s+chào|chào\\s+mừng)\\s+(?:các\\s+bạn|(?:tất\\s+cả\\s+)?mọi\\s+người|cả\\s+nhà|quý\\s+vị|các\\s+anh\\s+chị|bạn)(?:\\s+(?:đã\\s+)?quay\\s+trở\\s+lại|\\s+(?:đã\\s+)?đến\\s+với\\s+kênh)|trong\\s+video\\s+(?:hôm\\s+nay|này|lần\\s+này|sau\\s+đây),?\\s*(?:mình|tôi|tui|em|chúng\\s+ta|chúng\\s+mình|tụi\\s+mình)\\s+(?:sẽ|cùng)|bạn\\s+(?:có|đã)\\s+bao\\s+giờ\\s+(?:tự\\s+hỏi|thắc\\s+mắc|nghĩ\\s+rằng|gặp\\s+cảnh)",
       "suggestion": "Cắt bỏ lời chào và mở bài kiểu YouTube cũ; vào thẳng hình ảnh, con số hoặc cú bẻ ngay giây đầu tiên."
     },
     {
@@ -962,7 +980,7 @@
         "script"
       ],
       "label": "Lời kết kêu gọi like/share/subscribe khuôn mẫu",
-      "pattern": "đừng quên (?:nhấn |bấm )?(?:like|thích|chia sẻ|share|đăng ký|subscribe)|bật chuông thông báo|cảm ơn (?:các bạn|mọi người) đã (?:xem hết|theo dõi) video",
+      "pattern": "đừng quên (?:nhấn |bấm |ấn |cho mình |thả )?(?:like|thích|tim|chia sẻ|share|đăng ký|subscribe|follow|theo dõi|lưu lại video|để lại bình luận)|(?:bật|bấm|nhấn|ấn) chuông(?: thông báo)?|cảm ơn (?:các bạn|mọi người|cả nhà|anh chị) đã (?:xem hết|theo dõi|lắng nghe|dành thời gian xem) video|cảm ơn (?:các bạn|mọi người|cả nhà) đã (?:xem hết|lắng nghe)(?:\\s+đến cuối)?[!.\\s]*(?:\\n|$)",
       "suggestion": "Kết bằng 1 câu chốt găm vào đầu hoặc 1 lời mời hành động gắn trực tiếp với nội dung vừa xem."
     },
     {

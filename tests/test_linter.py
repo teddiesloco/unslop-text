@@ -631,6 +631,52 @@ class TestUnslopCore(unittest.TestCase):
             rep = core.analyze_text(safe_policy, genre="sales")
             self.assertNotIn("RED1_UNVERIFIED_MONEY_CLAIM", {f["rule_id"] for f in rep["findings"]}, msg=safe_policy)
 
+    def test_script_cliche_variants_and_marketing_email_ai_slop(self) -> None:
+        for opener in (
+            "Chào mừng mọi người quay trở lại với kênh!",
+            "Xin chào mọi người đã đến với kênh của tụi mình.",
+            "Chào mừng cả nhà đã quay trở lại.",
+            "Trong video lần này, mình sẽ chỉ cách lọc đơn.",
+            "Trong video hôm nay, chúng ta sẽ xem 3 lỗi hay gặp.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(opener, genre="script")["findings"]}
+            self.assertIn("SCR_OPEN_CLICHE", ids, msg=opener)
+
+        # A7_RHETORICAL_TITLE_HOOK áp cho cả script
+        ids_rh = {f["rule_id"] for f in core.analyze_text("Bạn đã sẵn sàng chưa?", genre="script")["findings"]}
+        self.assertIn("A7_RHETORICAL_TITLE_HOOK", ids_rh)
+
+        for outro in (
+            "Đừng quên thả tim và follow kênh nha!",
+            "Đừng quên lưu lại video để xem lại sau.",
+            "Nhớ bấm chuông để nhận thông báo mới.",
+            "Cảm ơn các bạn đã lắng nghe.",
+            "Cảm ơn mọi người đã dành thời gian xem video này.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(outro, genre="script")["findings"]}
+            self.assertIn("SCR_OUTRO_CLICHE", ids, msg=outro)
+
+        for mkt_slop in (
+            "Còn chần chừ gì nữa, đặt mua hôm nay!",
+            "Đây là sự lựa chọn hoàn hảo cho mọi gia đình.",
+            "Công cụ giúp tối ưu chi phí, tối đa lợi nhuận và bứt phá mọi giới hạn.",
+            "Chúng tôi tự hào là đơn vị hàng đầu trong ngành in ấn.",
+            "Chốt đơn ngay kẻo hết hàng đợt này!",
+            "Tôi hy vọng email này tìm đến bạn trong tình trạng tốt đẹp.",
+            "Chúc bạn một ngày làm việc tràn đầy năng lượng!",
+            "Nếu bạn có bất kỳ câu hỏi nào, đừng ngần ngại liên hệ với chúng tôi.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(mkt_slop, genre="sales")["findings"]}
+            self.assertIn("C9_MKT_SALES_EMAIL_CLICHE", ids, msg=mkt_slop)
+
+        # Không phạt nhầm văn bán hàng/email đời thường cụ thể
+        clean_mkt = (
+            "Đợt này xưởng về thêm 200 áo khoác vải gió, giá 349k/chiếc.\n"
+            "Em gửi anh bảng size để chọn; cần đổi size trong 7 ngày anh cứ nhắn em."
+        )
+        ids_clean = {f["rule_id"] for f in core.analyze_text(clean_mkt, genre="sales")["findings"]}
+        self.assertNotIn("C9_MKT_SALES_EMAIL_CLICHE", ids_clean)
+
 
 if __name__ == "__main__":
     unittest.main()
