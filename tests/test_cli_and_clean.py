@@ -289,6 +289,76 @@ class TestCLIAndClean(unittest.TestCase):
             self.assertEqual(r_out.returncode, 0, msg=r_out.stderr)
             self.assertEqual(out_file.read_text(encoding="utf-8"), "Chào bạn.\n")
 
+    def test_format_json_stable_contract_and_error_envelope(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            empty = tdir / "empty.txt"
+            empty.write_text("", encoding="utf-8")
+            good = tdir / "good.txt"
+            good.write_text("Sáng nay mình chốt 3 đơn, tiết kiệm 20 phút nhập tay đấy.", encoding="utf-8")
+            slop = tdir / "slop.txt"
+            slop.write_text("Trong kỷ nguyên số, đây là chìa khóa vàng mở khóa tiềm năng.", encoding="utf-8")
+            bad_utf8 = tdir / "bad.txt"
+            bad_utf8.write_bytes(b"abc \xff")
+            big = tdir / "big.txt"
+            big.write_text("a" * 125_000, encoding="utf-8")
+            bad_docx = tdir / "bad.docx"
+            bad_docx.write_bytes(b"not-zip")
+
+            # lint --format json: tất định từng byte, khóa đã sắp xếp, và report rỗng đủ khóa như report có chữ
+            r_e1 = run_py(CLI, ["lint", str(empty), "--format", "json"])
+            r_e2 = run_py(CLI, ["lint", str(empty), "--format", "json"])
+            self.assertEqual(r_e1.returncode, 0)
+            self.assertEqual(r_e1.stderr.strip(), "")
+            self.assertEqual(r_e1.stdout, r_e2.stdout)
+            d_empty = json.loads(r_e1.stdout)
+            self.assertEqual(list(d_empty.keys()), sorted(d_empty.keys()))
+
+            r_g1 = run_py(CLI, ["lint", str(good), "--format", "json"])
+            r_g2 = run_py(CLI, ["lint", str(good), "--format", "json"])
+            self.assertEqual(r_g1.returncode, 0)
+            self.assertEqual(r_g1.stdout, r_g2.stdout)
+            d_good = json.loads(r_g1.stdout)
+            self.assertEqual(list(d_good.keys()), sorted(d_good.keys()))
+            self.assertEqual(set(d_empty.keys()), set(d_good.keys()))
+            self.assertIn("score_breakdown", d_empty)
+            self.assertEqual(d_empty["metrics"]["estimated_spoken_seconds"], 0.0)
+
+            # gate & compare --format json: khóa sắp xếp, report rỗng của gate đủ score_breakdown
+            r_ge = run_py(CLI, ["gate", str(empty), "--format", "json"])
+            self.assertEqual(r_ge.returncode, 1)
+            self.assertEqual(r_ge.stderr.strip(), "")
+            d_ge = json.loads(r_ge.stdout)
+            self.assertEqual(list(d_ge.keys()), sorted(d_ge.keys()))
+            self.assertIn("score_breakdown", d_ge["report"])
+
+            r_c1 = run_py(CLI, ["compare", str(slop), str(good), "--format", "json"])
+            r_c2 = run_py(CLI, ["compare", str(slop), str(good), "--format", "json"])
+            self.assertEqual(r_c1.stdout, r_c2.stdout)
+            d_cmp = json.loads(r_c1.stdout)
+            self.assertEqual(list(d_cmp.keys()), sorted(d_cmp.keys()))
+
+            # Khi gặp lỗi mã thoát 2 ở chế độ JSON, stdout phải là JSON lỗi hợp lệ có mã ổn định
+            err_expectations = [
+                (["lint", str(tdir / "missing.txt"), "--format", "json"], "not_found"),
+                (["gate", str(bad_utf8), "--format", "json"], "invalid_utf8"),
+                (["lint", str(big), "--format", "json"], "input_too_large"),
+                (["lint", str(bad_docx), "--format", "json"], "invalid_input"),
+                (["compare", "-", "-", "--format", "json"], "invalid_input"),
+            ]
+            for args, expected_code in err_expectations:
+                r = run_py(CLI, args, stdin_text="abc" if "-" in args else None)
+                self.assertEqual(r.returncode, 2, msg=f"{args} -> {r.returncode} {r.stderr}")
+                self.assertIn("Lỗi:", r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                err_obj = json.loads(r.stdout)
+                self.assertEqual(list(err_obj.keys()), sorted(err_obj.keys()))
+                self.assertFalse(err_obj["ok"])
+                self.assertEqual(err_obj["exit_code"], 2)
+                self.assertEqual(err_obj["error"]["code"], expected_code)
+                self.assertTrue(err_obj["error"]["message"])
+                self.assertTrue(err_obj["version"])
+
 
 if __name__ == "__main__":
     unittest.main()

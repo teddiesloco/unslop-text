@@ -67,6 +67,76 @@ class _CLIError(ValueError):
         super().__init__(message)
         self.code = code
 
+
+def _dump_json(payload: Any) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
+
+
+def _is_json_mode(args: argparse.Namespace) -> bool:
+    return bool(getattr(args, "json", False) or getattr(args, "format", None) == "json")
+
+
+def _normalize_report_json(rep: dict[str, Any]) -> dict[str, Any]:
+    out = dict(rep)
+    metrics = dict(out.get("metrics") or {})
+    metrics.setdefault("estimated_spoken_seconds", 0.0)
+    out["metrics"] = metrics
+    out.setdefault(
+        "score_breakdown",
+        {
+            "raw_score": 0,
+            "scale": 1.0,
+            "scaled_score": 0,
+            "human_bonus_raw": 0,
+            "human_bonus_applied": 0,
+            "final_score": out.get("slop_score", 0),
+        },
+    )
+    sev_order = {"error": 0, "warn": 1, "info": 2}
+    findings = list(out.get("findings") or [])
+    findings.sort(
+        key=lambda f: (
+            sev_order.get(str(f.get("severity", "")), 9),
+            int(f.get("line", 0)),
+            int(f.get("col", 0)),
+            str(f.get("rule_id", "")),
+            str(f.get("code", "")),
+            str(f.get("snippet", "")),
+        )
+    )
+    out["findings"] = findings
+    return out
+
+
+def _classify_error(exc: BaseException) -> str:
+    if isinstance(exc, _CLIError):
+        return exc.code
+    if isinstance(exc, FileNotFoundError):
+        return "not_found"
+    if isinstance(exc, PermissionError):
+        return "permission_denied"
+    if isinstance(exc, (IsADirectoryError, NotADirectoryError)):
+        return "invalid_path"
+    if isinstance(exc, UnicodeDecodeError):
+        return "invalid_utf8"
+    if isinstance(exc, (zipfile.BadZipFile, zlib.error, json.JSONDecodeError, ValueError)):
+        if "vượt giới hạn" in str(exc).lower():
+            return "input_too_large"
+        return "invalid_input"
+    return "io_error"
+
+
+def _emit_error(exc: BaseException, *, exit_code: int, json_mode: bool) -> None:
+    msg = str(exc)
+    print(f"Lỗi: {msg}", file=sys.stderr)
+    if json_mode:
+        print(_dump_json({
+            "ok": False,
+            "exit_code": exit_code,
+            "version": core.VERSION,
+            "error": {"code": _classify_error(exc), "message": msg},
+        }))
+
 DEMO_TEXT = """Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:
 
 Trong kỷ nguyên số phát triển như vũ bão, việc tối ưu hóa toàn diện quy trình là chìa khóa vàng giúp doanh nghiệp nâng tầm vị thế. Giải pháp này không chỉ tiết kiệm thời gian mà còn mở khóa tiềm năng của cả đội ngũ, tạo ra trải nghiệm liền mạch và mang lại bước nhảy vọt mang tính cách mạng.
@@ -295,12 +365,15 @@ def cmd_lint(args: argparse.Namespace) -> int:
         raise ValueError("Không có tệp hợp lệ nào để kiểm tra.")
 
     if args.format == "json":
-        payload: Any = reports[0] if len(reports) == 1 else {"version": core.VERSION, "count": len(reports), "reports": reports}
+        norm_reports = [_normalize_report_json(r) for r in reports]
+        payload: dict[str, Any] = (
+            dict(norm_reports[0])
+            if len(norm_reports) == 1
+            else {"version": core.VERSION, "count": len(norm_reports), "reports": norm_reports}
+        )
         if args.prompt and reports:
-            prompt_text = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
-            if isinstance(payload, dict):
-                payload["rewrite_prompt"] = prompt_text
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
+            payload["rewrite_prompt"] = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
+        print(_dump_json(payload))
     elif args.format == "sarif":
         print(json.dumps(core.format_reports_sarif(reports), ensure_ascii=False, indent=2))
         if args.prompt and reports:
@@ -341,7 +414,10 @@ def cmd_gate(args: argparse.Namespace) -> int:
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        gate_out = dict(res)
+        if isinstance(gate_out.get("report"), dict):
+            gate_out["report"] = _normalize_report_json(gate_out["report"])
+        print(_dump_json(gate_out))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
     else:
@@ -513,7 +589,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         dialect=getattr(args, "dialect", None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(_dump_json(res))
     elif args.format == "markdown":
         print(core.format_compare_markdown(res))
     else:
@@ -1727,7 +1803,7 @@ def main(argv: list[str] | None = None) -> int:
             os.close(devnull)
         return 141
     except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError, zipfile.BadZipFile, zlib.error, ValueError, OSError) as exc:
-        print(f"Lỗi: {exc}", file=sys.stderr)
+        _emit_error(exc, exit_code=2, json_mode=_is_json_mode(args))
         return 2
 
 
