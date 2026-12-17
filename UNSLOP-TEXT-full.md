@@ -7172,9 +7172,12 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import webbrowser
+import zipfile
+import zlib
 from typing import Any
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -7187,6 +7190,89 @@ import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
 STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
+MAX_TEXT_BYTES = core.MAX_TEXT_CHARS * 4
+MAX_HTML_BYTES = 2 * 1024 * 1024
+MAX_DOCX_BYTES = 25 * 1024 * 1024
+HTML_EXTENSIONS = frozenset({".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"})
+_HTML_SNIFF_RE = re.compile(r"<(?:html|body|section|main|div|h1|p)\b", re.IGNORECASE)
+
+
+class _CLIError(ValueError):
+    """Lỗi đầu vào/hệ thống có mã ổn định cho CLI (tương thích ValueError)."""
+
+    def __init__(self, message: str, *, code: str = "invalid_input") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _dump_json(payload: Any) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
+
+
+def _is_json_mode(args: argparse.Namespace) -> bool:
+    return bool(getattr(args, "json", False) or getattr(args, "format", None) == "json")
+
+
+def _normalize_report_json(rep: dict[str, Any]) -> dict[str, Any]:
+    out = dict(rep)
+    metrics = dict(out.get("metrics") or {})
+    metrics.setdefault("estimated_spoken_seconds", 0.0)
+    out["metrics"] = metrics
+    out.setdefault(
+        "score_breakdown",
+        {
+            "raw_score": 0,
+            "scale": 1.0,
+            "scaled_score": 0,
+            "human_bonus_raw": 0,
+            "human_bonus_applied": 0,
+            "final_score": out.get("slop_score", 0),
+        },
+    )
+    sev_order = {"error": 0, "warn": 1, "info": 2}
+    findings = list(out.get("findings") or [])
+    findings.sort(
+        key=lambda f: (
+            sev_order.get(str(f.get("severity", "")), 9),
+            int(f.get("line", 0)),
+            int(f.get("col", 0)),
+            str(f.get("rule_id", "")),
+            str(f.get("code", "")),
+            str(f.get("snippet", "")),
+        )
+    )
+    out["findings"] = findings
+    return out
+
+
+def _classify_error(exc: BaseException) -> str:
+    if isinstance(exc, _CLIError):
+        return exc.code
+    if isinstance(exc, FileNotFoundError):
+        return "not_found"
+    if isinstance(exc, PermissionError):
+        return "permission_denied"
+    if isinstance(exc, (IsADirectoryError, NotADirectoryError)):
+        return "invalid_path"
+    if isinstance(exc, UnicodeDecodeError):
+        return "invalid_utf8"
+    if isinstance(exc, (zipfile.BadZipFile, zlib.error, json.JSONDecodeError, ValueError)):
+        if "vượt giới hạn" in str(exc).lower():
+            return "input_too_large"
+        return "invalid_input"
+    return "io_error"
+
+
+def _emit_error(exc: BaseException, *, exit_code: int, json_mode: bool) -> None:
+    msg = str(exc)
+    print(f"Lỗi: {msg}", file=sys.stderr)
+    if json_mode:
+        print(_dump_json({
+            "ok": False,
+            "exit_code": exit_code,
+            "version": core.VERSION,
+            "error": {"code": _classify_error(exc), "message": msg},
+        }))
 
 DEMO_TEXT = """Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:
 
@@ -7238,27 +7324,142 @@ def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
     )
 
 
+def _check_text_length(text: str, label: str) -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise _CLIError(
+            f"Văn bản vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}) tại {label}. Hãy chia nhỏ trước khi xử lý.",
+            code="input_too_large",
+        )
+
+
+def _decode_utf8_strict(raw_bytes: bytes, label: str) -> str:
+    try:
+        return raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _CLIError(
+            f"Đầu vào không phải UTF-8 hợp lệ tại {label} (byte {exc.start}): {exc.reason}",
+            code="invalid_utf8",
+        ) from exc
+
+
+def _read_stdin_raw(max_bytes: int) -> str:
+    buf = getattr(sys.stdin, "buffer", None)
+    if buf is not None:
+        data = buf.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise _CLIError(
+                f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+                code="input_too_large",
+            )
+        return _decode_utf8_strict(data, "stdin")
+    text = sys.stdin.read(max_bytes + 1)
+    if len(text) > max_bytes:
+        raise _CLIError(
+            f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} ký tự).",
+            code="input_too_large",
+        )
+    return text
+
+
+def _read_file_raw(path: pathlib.Path, max_bytes: int) -> str:
+    st = path.stat()
+    if stat.S_ISDIR(st.st_mode):
+        raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {path}")
+    if stat.S_ISREG(st.st_mode) and st.st_size > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    with path.open("rb") as fh:
+        data = fh.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    return _decode_utf8_strict(data, str(path))
+
+
 def _read_target(target: str) -> tuple[str, str | None, str]:
     if target == "-":
-        raw = sys.stdin.read()
-        is_html = bool(re.search(r"<(?:html|body|section|main|div|h1|p)\b", raw, re.IGNORECASE))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
-        return plain, (raw if is_html else None), "stdin"
+        raw = _read_stdin_raw(MAX_HTML_BYTES)
+        is_html = bool(_HTML_SNIFF_RE.search(raw))
+        if is_html:
+            plain = core.extract_plain_text_from_html(raw)
+            _check_text_length(plain, "stdin")
+            return plain, raw, "stdin"
+        _check_text_length(raw, "stdin")
+        return raw, None, "stdin"
     p = pathlib.Path(target)
     if not p.exists():
         raise FileNotFoundError(f"Không tìm thấy đường dẫn: {target}")
-    plain, raw, is_html = core.read_document(p)
-    return plain, (raw if is_html else None), str(p)
+    ext = p.suffix.lower()
+    if ext == ".docx":
+        st = p.stat()
+        if stat.S_ISDIR(st.st_mode):
+            raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {p}")
+        if stat.S_ISREG(st.st_mode) and st.st_size > MAX_DOCX_BYTES:
+            raise _CLIError(
+                f"Tệp DOCX '{p}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {MAX_DOCX_BYTES:,} byte).",
+                code="input_too_large",
+            )
+        plain, raw, is_html = core.read_document(p)
+        _check_text_length(plain, str(p))
+        return plain, (raw if is_html else None), str(p)
+    if ext in HTML_EXTENSIONS:
+        raw = _read_file_raw(p, MAX_HTML_BYTES)
+        plain = core.extract_plain_text_from_html(raw)
+        _check_text_length(plain, str(p))
+        return plain, raw, str(p)
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
+    return raw, None, str(p)
+
+
+def _load_config_arg(config_path: str | None) -> dict[str, Any]:
+    cfg = core.load_user_config(config_path) if config_path else core.load_user_config(None)
+    if not isinstance(cfg, dict):
+        raise ValueError("Tệp cấu hình (.unsloprc.json / --config) phải là JSON object.")
+    return cfg
+
+
+def _load_voice_arg(voice_path: str | None) -> dict[str, Any]:
+    if not voice_path:
+        return {}
+    vp = core.load_voice_profile(voice_path)
+    if not isinstance(vp, dict):
+        raise ValueError("Tệp hồ sơ giọng (--voice) phải là JSON object.")
+    return vp
+
+
+def _load_persona_arg(slug_or_path: str | None) -> dict[str, Any] | None:
+    if not slug_or_path:
+        return None
+    try:
+        persona = persona_mod.load_persona(slug_or_path)
+    except AttributeError as exc:
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.") from exc
+    if not isinstance(persona, dict):
+        raise ValueError("Hồ sơ persona phải là JSON object hợp lệ.")
+    return persona
 
 
 def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     dialect = getattr(args, "dialect", None)
     genre = args.genre or cfg.get("default_genre", "general")
-    fail_above = args.fail_above if args.fail_above is not None else int(cfg.get("fail_above", 40))
+    try:
+        raw_fail_above = args.fail_above if args.fail_above is not None else cfg.get("fail_above", 40)
+        if isinstance(raw_fail_above, bool):
+            raise ValueError
+        fail_above = int(raw_fail_above)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("fail_above phải là số nguyên trong khoảng 0..100.") from exc
+    if not (0 <= fail_above <= 100):
+        raise ValueError("--fail-above phải nằm trong khoảng 0..100.")
 
     reports: list[dict[str, Any]] = []
     raw_texts: list[str] = []
@@ -7273,6 +7474,8 @@ def cmd_lint(args: argparse.Namespace) -> int:
         raw_texts.append(DEMO_TEXT)
     else:
         targets = args.targets or ["-"]
+        if targets.count("-") > 1:
+            raise ValueError("Không thể truyền trùng '-' (stdin) nhiều lần trong cùng một lệnh.")
         for t in targets:
             if t == "-":
                 plain, raw_html, label = _read_target("-")
@@ -7285,28 +7488,29 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 continue
             p = pathlib.Path(t)
             if not p.exists():
-                print(f"Lỗi: không tìm thấy {t}", file=sys.stderr)
-                return 2
+                raise FileNotFoundError(f"Không tìm thấy đường dẫn: {t}")
             for fpath in core.collect_target_files(p):
-                plain, raw, is_html = core.read_document(fpath)
+                plain, raw_html, label = _read_target(str(fpath))
                 reports.append(core.analyze_text(
-                    plain, label=str(fpath), genre=genre, rules_data=rules,
+                    plain, label=label, genre=genre, rules_data=rules,
                     user_config=cfg, voice_profile=vp, persona_profile=persona,
-                    dialect=dialect, raw_html=(raw if is_html else None), fail_above=fail_above,
+                    dialect=dialect, raw_html=raw_html, fail_above=fail_above,
                 ))
                 raw_texts.append(plain)
 
     if not reports:
-        print("Không có tệp hợp lệ nào để kiểm tra.", file=sys.stderr)
-        return 2
+        raise ValueError("Không có tệp hợp lệ nào để kiểm tra.")
 
     if args.format == "json":
-        payload: Any = reports[0] if len(reports) == 1 else {"version": core.VERSION, "count": len(reports), "reports": reports}
+        norm_reports = [_normalize_report_json(r) for r in reports]
+        payload: dict[str, Any] = (
+            dict(norm_reports[0])
+            if len(norm_reports) == 1
+            else {"version": core.VERSION, "count": len(norm_reports), "reports": norm_reports}
+        )
         if args.prompt and reports:
-            prompt_text = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
-            if isinstance(payload, dict):
-                payload["rewrite_prompt"] = prompt_text
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
+            payload["rewrite_prompt"] = core.build_rewrite_prompt(raw_texts[0], reports[0], voice_profile=vp or None)
+        print(_dump_json(payload))
     elif args.format == "sarif":
         print(json.dumps(core.format_reports_sarif(reports), ensure_ascii=False, indent=2))
         if args.prompt and reports:
@@ -7335,9 +7539,9 @@ def cmd_lint(args: argparse.Namespace) -> int:
 
 def cmd_gate(args: argparse.Namespace) -> int:
     rules = core.load_rules()
-    cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    cfg = _load_config_arg(args.config)
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     plain, raw_html, label = _read_target(args.target)
     res = core.run_publish_gate(
         plain, label=label, genre=args.genre, raw_html=raw_html,
@@ -7347,7 +7551,10 @@ def cmd_gate(args: argparse.Namespace) -> int:
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        gate_out = dict(res)
+        if isinstance(gate_out.get("report"), dict):
+            gate_out["report"] = _normalize_report_json(gate_out["report"])
+        print(_dump_json(gate_out))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
     else:
@@ -7462,23 +7669,32 @@ def cmd_corpus(args: argparse.Namespace) -> int:
 
 
 def cmd_clean(args: argparse.Namespace) -> int:
+    if args.in_place and args.out:
+        raise ValueError("Không thể dùng đồng thời --in-place và --out.")
     if args.target == "-":
-        raw = sys.stdin.read()
+        if args.in_place:
+            raise ValueError("Không thể dùng --in-place khi đọc từ stdin ('-').")
+        raw = _read_stdin_raw(MAX_TEXT_BYTES)
+        _check_text_length(raw, "stdin")
         cleaned, changes = core.clean_safe_artifacts(raw)
         if args.dry_run:
             print(json.dumps({"changes": changes, "changed": cleaned != raw}, ensure_ascii=False, indent=2))
+            return 0
+        if args.out:
+            out_p = pathlib.Path(args.out)
+            out_p.write_text(cleaned, encoding="utf-8")
+            print(f"Đã ghi {out_p} ({len(changes)} thay đổi).")
             return 0
         sys.stdout.write(cleaned)
         return 0
 
     p = pathlib.Path(args.target)
     if not p.exists():
-        print(f"Lỗi: không tìm thấy {p}", file=sys.stderr)
-        return 2
+        raise FileNotFoundError(f"Không tìm thấy đường dẫn: {p}")
     if not p.is_file() or p.suffix.lower() == ".docx":
-        print(f"Lỗi: clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}", file=sys.stderr)
-        return 2
-    raw = p.read_text(encoding="utf-8")
+        raise ValueError(f"clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}")
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
     cleaned, changes = core.clean_safe_artifacts(raw)
     if args.dry_run:
         print(f"[DRY-RUN] {p}: {len(changes)} thay đổi")
@@ -7498,8 +7714,10 @@ def cmd_clean(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    vp = core.load_voice_profile(args.voice) if args.voice else {}
-    persona = persona_mod.load_persona(args.persona) if getattr(args, "persona", None) else None
+    if args.before == "-" and args.after == "-":
+        raise ValueError("Không thể dùng '-' (stdin) cho cả hai tham số before và after.")
+    vp = _load_voice_arg(args.voice)
+    persona = _load_persona_arg(getattr(args, "persona", None))
     before_plain, _, _ = _read_target(args.before)
     after_plain, _, _ = _read_target(args.after)
     res = core.compare_before_after(
@@ -7508,7 +7726,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         dialect=getattr(args, "dialect", None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(_dump_json(res))
     elif args.format == "markdown":
         print(core.format_compare_markdown(res))
     else:
@@ -7911,7 +8129,9 @@ def cmd_persona(args: argparse.Namespace) -> int:
         return 0
 
     if args.persona_cmd == "calibrate":
-        persona = persona_mod.load_persona(args.persona)
+        if args.ai_draft == "-" and args.user_edited == "-":
+            raise ValueError("Không thể dùng '-' (stdin) cho cả ai_draft và user_edited.")
+        persona = _load_persona_arg(args.persona)
         ai_plain, _, _ = _read_target(args.ai_draft)
         ed_plain, _, _ = _read_target(args.user_edited)
         res = persona_mod.calibrate_persona_from_edit(ai_plain, ed_plain, persona, save=args.save)
@@ -8709,10 +8929,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         rc = int(args.func(args))
-        _maybe_print_star_nudge(args)
+        if rc == 0:
+            _maybe_print_star_nudge(args)
         return rc
-    except (FileNotFoundError, IsADirectoryError, ValueError) as exc:
-        print(f"Lỗi: {exc}", file=sys.stderr)
+    except BrokenPipeError:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
+        return 141
+    except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError, zipfile.BadZipFile, zlib.error, ValueError, OSError) as exc:
+        _emit_error(exc, exit_code=2, json_mode=_is_json_mode(args))
         return 2
 
 
@@ -13790,6 +14018,7 @@ trong `UNSLOP_PUBLIC_PERSONAS`; mặc định (không đặt biến) cả ba đ�
 from __future__ import annotations
 
 import json
+import math
 import os
 import pathlib
 import shutil
@@ -14284,6 +14513,109 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+_TOOLS_BY_NAME: dict[str, dict[str, Any]] = {t["name"]: t for t in TOOLS}
+
+_CONDITIONAL_REQUIRED: dict[str, tuple[str, dict[str, tuple[str, ...]]]] = {
+    "unslop_tell_manage": ("action", {"add": ("pattern", "label"), "remove": ("tell_id",)}),
+}
+
+
+class _InvalidToolParamsError(ValueError):
+    """Lỗi tham số tools/call không khớp inputSchema (tương thích ValueError)."""
+
+    def __init__(
+        self,
+        tool: str,
+        message: str,
+        *,
+        missing: list[str] | None = None,
+        invalid: list[str] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.tool = tool
+        self.missing = list(missing or [])
+        self.invalid = list(invalid or [])
+
+    def to_data(self) -> dict[str, Any]:
+        return {"tool": self.tool, "missing": self.missing, "invalid": self.invalid}
+
+
+def _matches_json_type(val: Any, expected: str) -> bool:
+    if expected == "string":
+        return isinstance(val, str)
+    if expected == "boolean":
+        return isinstance(val, bool)
+    if expected == "integer":
+        return isinstance(val, int) and not isinstance(val, bool)
+    if expected == "number":
+        return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+    if expected == "array":
+        return isinstance(val, list)
+    if expected == "object":
+        return isinstance(val, dict)
+    return True
+
+
+def _validate_tool_arguments(name: str, arguments: Any) -> None:
+    tool = _TOOLS_BY_NAME.get(name)
+    if tool is None:
+        raise ValueError(f"Không tồn tại tool MCP: {name}")
+    if not isinstance(arguments, dict):
+        raise _InvalidToolParamsError(name, f"Tham số cho {name} phải là JSON object.")
+    schema = tool.get("inputSchema") or {}
+    props = schema.get("properties") or {}
+    missing = [k for k in schema.get("required", []) if k not in arguments or arguments[k] is None]
+    cond = _CONDITIONAL_REQUIRED.get(name)
+    if cond is not None:
+        disc_key, mapping = cond
+        disc_val = arguments.get(disc_key)
+        if isinstance(disc_val, str):
+            for req_key in mapping.get(disc_val.strip().lower(), ()):
+                if req_key not in missing and (req_key not in arguments or arguments[req_key] is None):
+                    missing.append(req_key)
+    invalid: list[str] = []
+    for k, val in arguments.items():
+        spec = props.get(k)
+        if not spec or k in missing:
+            continue
+        expected = spec.get("type")
+        if expected and not _matches_json_type(val, expected):
+            invalid.append(f"{k}: cần kiểu {expected}")
+            continue
+        if "enum" in spec and val not in spec["enum"]:
+            invalid.append(f"{k}: phải thuộc {spec['enum']}")
+            continue
+        if expected == "array":
+            if "minItems" in spec and len(val) < spec["minItems"]:
+                invalid.append(f"{k}: cần tối thiểu {spec['minItems']} phần tử")
+            item_type = (spec.get("items") or {}).get("type")
+            if item_type and not all(_matches_json_type(it, item_type) for it in val):
+                invalid.append(f"{k}: mọi phần tử phải có kiểu {item_type}")
+        if expected in {"integer", "number"}:
+            if "minimum" in spec and val < spec["minimum"]:
+                invalid.append(f"{k}: phải >= {spec['minimum']}")
+            if "maximum" in spec and val > spec["maximum"]:
+                invalid.append(f"{k}: phải <= {spec['maximum']}")
+    if missing or invalid:
+        parts: list[str] = []
+        if missing:
+            parts.append(f"thiếu bắt buộc ({', '.join(missing)})")
+        if invalid:
+            parts.append("; ".join(invalid))
+        raise _InvalidToolParamsError(
+            name,
+            f"Tham số không hợp lệ cho {name}: {'; '.join(parts)}.",
+            missing=missing,
+            invalid=invalid,
+        )
+
+
+def _check_mcp_text_len(text: str, field: str = "text") -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise ValueError(
+            f"Tham số '{field}' vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}). Hãy chia nhỏ trước khi xử lý."
+        )
+
 
 def _star_card() -> dict[str, Any]:
     return {
@@ -14308,6 +14640,7 @@ def _resolve_persona_arg(arguments: dict[str, Any], *, public_safe: bool) -> dic
 
 
 def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any]:
+    _validate_tool_arguments(name, arguments)
     if name == "unslop_lint":
         raw = str(arguments["text"])
         is_html = bool(arguments.get("is_html", False))
@@ -14368,8 +14701,10 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
             res["support_project"] = _star_card()
         return res
     if name == "unslop_clean":
-        cleaned, changes = core.clean_safe_artifacts(str(arguments["text"]))
-        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != str(arguments["text"])}
+        raw_text = str(arguments["text"])
+        _check_mcp_text_len(raw_text, "text")
+        cleaned, changes = core.clean_safe_artifacts(raw_text)
+        return {"cleaned_text": cleaned, "changes": changes, "changed": cleaned != raw_text}
     if name == "unslop_compare":
         res = core.compare_before_after(
             str(arguments["before_text"]),
@@ -14459,11 +14794,15 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
         saved, path = persona_mod.save_persona(merged, slug=slug)
         return {"saved": True, "slug": saved["slug"], "path": str(path), "persona": saved}
     if name == "unslop_persona_calibrate":
+        ai_draft = str(arguments["ai_draft"])
+        user_edited = str(arguments["user_edited"])
+        _check_mcp_text_len(ai_draft, "ai_draft")
+        _check_mcp_text_len(user_edited, "user_edited")
         persona = _resolve_persona_arg(arguments, public_safe=public_safe) or persona_mod.normalize_persona({"slug": "ephemeral-author"})
         allow_save = bool(arguments.get("save", False)) and (not public_safe)
         return persona_mod.calibrate_persona_from_edit(
-            str(arguments["ai_draft"]),
-            str(arguments["user_edited"]),
+            ai_draft,
+            user_edited,
             persona,
             save=allow_save,
         )
@@ -14664,12 +15003,31 @@ def call_tool(name: str, arguments: dict[str, Any], *, public_safe: bool = False
     raise ValueError(f"Không tồn tại tool MCP: {name}")
 
 
-def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
-    method = req.get("method")
-    req_id = req.get("id")
-    params = req.get("params") or {}
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": req_id, "error": err}
 
-    if method == "notifications/initialized":
+
+def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[str, Any] | None:
+    has_id = "id" in req
+    raw_id = req.get("id")
+    if has_id and raw_id is not None and (isinstance(raw_id, bool) or not isinstance(raw_id, (str, int))):
+        return _jsonrpc_error(None, -32600, "Invalid Request: 'id' must be string, integer, or null")
+    req_id = raw_id if has_id else None
+    if req.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: expected jsonrpc '2.0'")
+    method = req.get("method")
+    if not isinstance(method, str) or not method:
+        return _jsonrpc_error(req_id, -32600, "Invalid Request: 'method' must be a non-empty string")
+    is_notification = (not has_id) or method.startswith("notifications/")
+    raw_params = req.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
+        return None if is_notification else _jsonrpc_error(req_id, -32602, "Invalid params: expected JSON object")
+    params = raw_params if raw_params is not None else {}
+
+    if is_notification:
         return None
     if method == "initialize":
         return {
@@ -14688,8 +15046,13 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
         tools_list = [t for t in TOOLS if t["name"] not in PUBLIC_SAFE_EXCLUDED_TOOLS] if public_safe else TOOLS
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools_list}}
     if method == "tools/call":
-        tname = params.get("name", "")
-        targs = params.get("arguments") or {}
+        tname = params.get("name")
+        if not isinstance(tname, str) or not tname.strip():
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'name' must be a non-empty string")
+        raw_args = params.get("arguments")
+        if raw_args is not None and not isinstance(raw_args, dict):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'arguments' must be a JSON object")
+        targs = raw_args if raw_args is not None else {}
         if public_safe and tname in PUBLIC_SAFE_EXCLUDED_TOOLS:
             return {
                 "jsonrpc": "2.0",
@@ -14699,16 +15062,20 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
+        if tname not in _TOOLS_BY_NAME:
+            return _jsonrpc_error(req_id, -32602, f"Unknown tool: {tname}", {"tool": tname})
         try:
             result = call_tool(tname, targs, public_safe=public_safe)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}],
+                    "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)}],
                     "isError": False,
                 },
             }
+        except _InvalidToolParamsError as exc:
+            return _jsonrpc_error(req_id, -32602, str(exc), exc.to_data())
         except Exception as exc:
             return {
                 "jsonrpc": "2.0",
@@ -14718,13 +15085,34 @@ def handle_request(req: dict[str, Any], *, public_safe: bool = False) -> dict[st
                     "isError": True,
                 },
             }
-    if req_id is None:
-        return None
-    return {
-        "jsonrpc": "2.0",
-        "id": req_id,
-        "error": {"code": -32601, "message": f"Method not found: {method}"},
-    }
+    return _jsonrpc_error(req_id, -32601, f"Method not found: {method}")
+
+
+class _ReadMessageError(ValueError):
+    """Lỗi đọc/giải mã khung MCP stdio kèm chế độ framing và cờ mất đồng bộ stream."""
+
+    def __init__(self, message: str, *, use_content_length: bool = False, fatal: bool = False) -> None:
+        super().__init__(message)
+        self.use_content_length = use_content_length
+        self.fatal = fatal
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Hằng JSON không hợp lệ theo RFC 8259: {token}")
+
+
+def _loads_strict_json(raw_bytes: bytes, *, use_content_length: bool) -> Any:
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _ReadMessageError(
+            f"Gói JSON-RPC không phải UTF-8 hợp lệ (byte {exc.start}): {exc.reason}",
+            use_content_length=use_content_length,
+        ) from exc
+    try:
+        return json.loads(text, parse_constant=_reject_json_constant)
+    except ValueError as exc:
+        raise _ReadMessageError(str(exc), use_content_length=use_content_length) from exc
 
 
 def _read_message(stream: Any) -> tuple[Any, bool]:
@@ -14739,44 +15127,85 @@ def _read_message(stream: Any) -> tuple[Any, bool]:
                 chunk = stream.readline(max_line)
                 if not chunk or chunk.endswith(b"\n"):
                     break
-            raise ValueError(f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.")
+            raise _ReadMessageError(
+                f"Dòng JSON-RPC vượt giới hạn an toàn {MAX_CONTENT_LENGTH_BYTES} bytes.",
+                use_content_length=False,
+            )
         stripped = first.strip()
         if not stripped:
             continue
         if stripped.startswith(b"{") or stripped.startswith(b"["):
-            return json.loads(stripped.decode("utf-8")), False
+            return _loads_strict_json(stripped, use_content_length=False), False
+        if b":" not in first:
+            raise _ReadMessageError(
+                "Dòng đầu vào không phải JSON hoặc header Content-Length hợp lệ.",
+                use_content_length=False,
+            )
         headers: dict[str, str] = {}
         line = first
         header_lines = 0
         while True:
             if not line or line in {b"\r\n", b"\n"}:
                 break
+            if len(line) >= 4096 and not line.endswith(b"\n"):
+                raise _ReadMessageError(
+                    "Dòng header trong khung MCP stdio vượt quá 4096 byte.",
+                    use_content_length=True,
+                    fatal=True,
+                )
             header_lines += 1
             if header_lines > 16:
-                raise ValueError("Quá nhiều dòng header trong khung MCP stdio (> 16).")
+                raise _ReadMessageError(
+                    "Quá nhiều dòng header trong khung MCP stdio (> 16).",
+                    use_content_length=True,
+                    fatal=True,
+                )
             if b":" in line:
                 k, v = line.decode("ascii", errors="ignore").split(":", 1)
                 headers[k.strip().lower()] = v.strip()
             line = stream.readline(4096)
         if "content-length" not in headers:
-            raise ValueError("Thiếu header Content-Length trong gói MCP stdio.")
-        length = int(headers["content-length"])
+            raise _ReadMessageError(
+                "Thiếu header Content-Length trong gói MCP stdio.",
+                use_content_length=True,
+                fatal=True,
+            )
+        try:
+            length = int(headers["content-length"])
+        except ValueError as exc:
+            raise _ReadMessageError(
+                f"Content-Length không phải số nguyên hợp lệ: {headers['content-length']!r}",
+                use_content_length=True,
+                fatal=True,
+            ) from exc
         if length < 0 or length > MAX_CONTENT_LENGTH_BYTES:
-            raise ValueError(f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}")
+            raise _ReadMessageError(
+                f"Content-Length không hợp lệ hoặc vượt giới hạn {MAX_CONTENT_LENGTH_BYTES} bytes: {length}",
+                use_content_length=True,
+                fatal=True,
+            )
         body = stream.read(length)
         if len(body) < length:
             return None, True
-        return json.loads(body.decode("utf-8")), True
+        return _loads_strict_json(body, use_content_length=True), True
 
 
 def _write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> None:
-    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    raw = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
     if use_content_length:
         header = f"Content-Length: {len(raw)}\r\n\r\n".encode("ascii")
         stream.write(header + raw)
     else:
         stream.write(raw + b"\n")
     stream.flush()
+
+
+def _safe_write_message(stream: Any, payload: dict[str, Any], use_content_length: bool) -> bool:
+    try:
+        _write_message(stream, payload, use_content_length)
+        return True
+    except BrokenPipeError:
+        return False
 
 
 def serve_stdio(public_safe: bool | None = None) -> int:
@@ -14788,19 +15217,25 @@ def serve_stdio(public_safe: bool | None = None) -> int:
         try:
             msg, use_cl = _read_message(in_buf)
         except Exception as exc:
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, False)
+            err_cl = exc.use_content_length if isinstance(exc, _ReadMessageError) else False
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}, err_cl):
+                break
+            if isinstance(exc, _ReadMessageError) and exc.fatal:
+                break
             continue
         if msg is None:
             break
         if not isinstance(msg, dict):
-            _write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl)
+            if not _safe_write_message(out_buf, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object"}}, use_cl):
+                break
             continue
         try:
             resp = handle_request(msg, public_safe=safe_mode)
         except Exception as exc:
             resp = {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32603, "message": f"Internal error: {exc}"}}
         if resp is not None:
-            _write_message(out_buf, resp, use_cl)
+            if not _safe_write_message(out_buf, resp, use_cl):
+                break
     return 0
 
 
