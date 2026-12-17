@@ -484,6 +484,53 @@ class TestUnslopCore(unittest.TestCase):
             rep = core.analyze_text(txt, genre="sales")
             self.assertIn("H4_ASSISTANT_CLOSING", {f["rule_id"] for f in rep["findings"]}, msg=txt)
 
+    def test_a7_era_boundaries_and_a4_narrative_team_actions(self) -> None:
+        # Không phạt nhầm "số" trong "sống", "mới" thiếu ranh giới từ, hoặc đại từ "ai cũng"
+        clean_a7 = [
+            "Khách chọn đồ gốm vì thích nhịp bình yên trong kỷ nguyên sống xanh.",
+            "Cửa hàng trà bán chạy hơn trong thời đại sống chậm hiện tại.",
+            "Bán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách.",
+            "Người mua so giá rất nhanh trong kỷ nguyên ai cũng dùng điện thoại.",
+        ]
+        for txt in clean_a7:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("A7_DIGITAL_ERA", ids, msg=txt)
+            self.assertNotIn("A7_ERA_40", ids, msg=txt)
+
+        # Vẫn bắt đúng cụm thời đại hóa thật (gồm số, AI hoa, AI thường không phải đại từ)
+        for txt, expected in (
+            ("Trong kỷ nguyên số, nhiều cửa hàng đổi cách bán.", "A7_DIGITAL_ERA"),
+            ("Trong kỷ nguyên AI, đội viết nội dung làm nhanh hơn.", "A7_DIGITAL_ERA"),
+            ("Trong kỷ nguyên mới, xưởng mở rộng kho.", "A7_DIGITAL_ERA"),
+            ("Trong thời đại 4.0, mọi người đặt hàng qua app.", "A7_ERA_40"),
+            ("Trong thời đại AI phát triển, khâu trực tin đổi khác.", "A7_ERA_40"),
+            ("Trong thời đại hội nhập, hàng Việt đi xa hơn.", "A7_ERA_40"),
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="general")["findings"]}
+            self.assertIn(expected, ids, msg=txt)
+
+        # A4_DELVE_INTO không phạt nhầm câu kể việc thật của nhóm/gia đình
+        clean_a4 = [
+            "Tuần trước nhóm mình cùng tìm hiểu nguyên nhân đơn hoàn ở miền Tây tăng từ 4% lên 11%.",
+            "Cuối tuần cả nhà cùng khám phá 2 mẻ hạt mới rang ở Lâm Đồng nha.",
+            "Trong 6 buổi tối, hai giảng viên và học viên cùng tìm hiểu cách lọc đơn hoàn.",
+        ]
+        for txt in clean_a4:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="social")["findings"]}
+            self.assertNotIn("A4_DELVE_INTO", ids, msg=txt)
+
+        # Vẫn bắt màn dạo đầu mệnh lệnh / mở câu / "không để các bạn chờ lâu"
+        bad_a4 = [
+            "Hãy cùng nhau tìm hiểu 3 cách tiết kiệm chi phí kho.",
+            "Cùng tìm hiểu cách đọc bảng sao kê trong 5 phút:",
+            "Cùng mình đi sâu vào bài toán biên lãi sàn.",
+            "Hôm nay, cô và các em sẽ cùng nhau bước vào hành trình khám phá tác phẩm.",
+            "Không để các bạn chờ lâu nữa, chúng ta bắt đầu ngay thôi.",
+        ]
+        for txt in bad_a4:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="social")["findings"]}
+            self.assertIn("A4_DELVE_INTO", ids, msg=txt)
+
 
 if __name__ == "__main__":
     unittest.main()

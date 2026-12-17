@@ -885,6 +885,17 @@
       "expect": [
         "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
       ]
+    },
+    {
+      "id": "caption-nhom-cung-tim-hieu-va-thoi-dai-ai-cung",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["A4_DELVE_INTO", "A7_ERA_40", "A7_DIGITAL_ERA"],
+      "input": "Tuần trước cả nhóm cùng tìm hiểu vì sao tỷ lệ hoàn hàng ở miền Tây tăng từ 4% lên 11%.\n\nHóa ra shipper gọi lúc 12h trưa nên khách không nghe máy. Đổi khung giao sang 17h-19h, tuần này hoàn giảm còn 5,2%.\n\nBán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách; người mua chọn nơi giao đúng hẹn trong kỷ nguyên sống xanh.",
+      "expect": [
+        "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
+      ]
     }
   ]
 }

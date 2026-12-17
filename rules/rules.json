@@ -289,7 +289,7 @@
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong kỷ nguyên số / AI",
-      "pattern": "trong kỷ nguyên (?:số|ai|trí tuệ nhân tạo|công nghệ|mới|hội nhập)",
+      "pattern": "trong kỷ nguyên (?:số(?!\\w)|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|trí tuệ nhân tạo|công nghệ|mới(?!\\w)|hội nhập)",
       "suggestion": "Cắt hẳn cụm thời đại hóa; mở bằng mốc thời gian thật hoặc tình huống cụ thể."
     },
     {
@@ -300,7 +300,7 @@
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong thời đại 4.0 / số",
-      "pattern": "trong thời đại (?:số|4\\.0|công nghệ|ai|hiện nay|bùng nổ|hội nhập)",
+      "pattern": "trong thời đại (?:số(?!\\w)|4\\.0|công nghệ|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|hiện nay|bùng nổ|hội nhập)",
       "suggestion": "Bỏ câu mở thời đại; nêu thẳng chuyện xảy ra ở đâu, với ai."
     },
     {
@@ -366,7 +366,7 @@
       "weight": 7,
       "lang": "vi",
       "label": "Màn dạo đầu: hãy cùng đi sâu / khám phá / tìm hiểu",
-      "pattern": "(?:hãy )?cùng (?:nhau )?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?: hành trình)?)|chúng ta hãy cùng (?:tìm hiểu|khám phá)|không để các bạn phải chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
+      "pattern": "(?:hãy|(?:chúng ta|chúng mình|mình và bạn|cô và các em)\\s+sẽ)\\s+cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|(?:^|[.!?:\\n]\\s*)cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|cùng\\s+(?:mình|tôi|em|chúng tôi|chúng ta)\\s+(?:đi sâu vào|khám phá|tìm hiểu|giải mã)|cùng\\s+nhau\\s+bước\\s+vào\\s+hành\\s+trình|chúng ta hãy cùng\\s+(?:tìm hiểu|khám phá)|không để các bạn(?: phải)? chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
       "suggestion": "Cắt màn dạo đầu, vào thẳng ý đầu tiên."
     },
     {

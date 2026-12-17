@@ -4325,7 +4325,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong kỷ nguyên số / AI",
-      "pattern": "trong kỷ nguyên (?:số|ai|trí tuệ nhân tạo|công nghệ|mới|hội nhập)",
+      "pattern": "trong kỷ nguyên (?:số(?!\\w)|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|trí tuệ nhân tạo|công nghệ|mới(?!\\w)|hội nhập)",
       "suggestion": "Cắt hẳn cụm thời đại hóa; mở bằng mốc thời gian thật hoặc tình huống cụ thể."
     },
     {
@@ -4336,7 +4336,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Mở bài thời đại hóa: trong thời đại 4.0 / số",
-      "pattern": "trong thời đại (?:số|4\\.0|công nghệ|ai|hiện nay|bùng nổ|hội nhập)",
+      "pattern": "trong thời đại (?:số(?!\\w)|4\\.0|công nghệ|(?-i:AI)(?!\\w)|ai(?!\\w|\\s+(?:cũng|nào|đó|đều|còn|biết|muốn|thấy|ngờ|mà|ơi|lại|dám|có|hỏi|tin|nói|bảo|nhớ|quên|đang|từng|thích|như)\\b)|hiện nay|bùng nổ|hội nhập)",
       "suggestion": "Bỏ câu mở thời đại; nêu thẳng chuyện xảy ra ở đâu, với ai."
     },
     {
@@ -4402,7 +4402,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 7,
       "lang": "vi",
       "label": "Màn dạo đầu: hãy cùng đi sâu / khám phá / tìm hiểu",
-      "pattern": "(?:hãy )?cùng (?:nhau )?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?: hành trình)?)|chúng ta hãy cùng (?:tìm hiểu|khám phá)|không để các bạn phải chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
+      "pattern": "(?:hãy|(?:chúng ta|chúng mình|mình và bạn|cô và các em)\\s+sẽ)\\s+cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|(?:^|[.!?:\\n]\\s*)cùng\\s+(?:nhau\\s+)?(?:đi sâu vào|khám phá|tìm hiểu|giải mã|bước vào(?:\\s+hành trình)?)|cùng\\s+(?:mình|tôi|em|chúng tôi|chúng ta)\\s+(?:đi sâu vào|khám phá|tìm hiểu|giải mã)|cùng\\s+nhau\\s+bước\\s+vào\\s+hành\\s+trình|chúng ta hãy cùng\\s+(?:tìm hiểu|khám phá)|không để các bạn(?: phải)? chờ lâu|dưới đây là (?:những điều bạn cần biết|\\d+\\s+(?:lợi ích|bí quyết|lý do|bước) (?:tuyệt vời|vàng|quan trọng))",
       "suggestion": "Cắt màn dạo đầu, vào thẳng ý đầu tiên."
     },
     {
@@ -17577,6 +17577,17 @@ def build_content_bundle(
       "input": "Tuyệt vời! Mình đã viết lại bài đăng cho bạn như sau:\n\nCà phê rang mộc túi 500g giá 165k, giao sáng mai.\n\nHy vọng bản viết lại này đúng ý bạn! Nếu bạn cần chỉnh sửa thêm, mình sẵn sàng hỗ trợ!",
       "expect": [
         "Vẫn bắt đủ H4 mở đầu và kết thúc khi trợ lý AI chèn lớp vỏ 'Tuyệt vời! Mình đã viết lại...' và 'Hy vọng bản viết lại này đúng ý bạn!'"
+      ]
+    },
+    {
+      "id": "caption-nhom-cung-tim-hieu-va-thoi-dai-ai-cung",
+      "mode": "Chấm",
+      "genre": "social",
+      "max_score": 10,
+      "forbid_rules": ["A4_DELVE_INTO", "A7_ERA_40", "A7_DIGITAL_ERA"],
+      "input": "Tuần trước cả nhóm cùng tìm hiểu vì sao tỷ lệ hoàn hàng ở miền Tây tăng từ 4% lên 11%.\n\nHóa ra shipper gọi lúc 12h trưa nên khách không nghe máy. Đổi khung giao sang 17h-19h, tuần này hoàn giảm còn 5,2%.\n\nBán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách; người mua chọn nơi giao đúng hẹn trong kỷ nguyên sống xanh.",
+      "expect": [
+        "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
       ]
     }
   ]
