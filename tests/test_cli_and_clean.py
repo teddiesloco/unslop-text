@@ -170,6 +170,68 @@ class TestCLIAndClean(unittest.TestCase):
             self.assertEqual(r_bm.returncode, 0, msg=r_bm.stderr)
             self.assertIn("KET LUAN BENCHMARK: PASS", r_bm.stdout)
 
+    def test_utf8_invalid_oversized_and_empty_inputs(self) -> None:
+        def run_bytes(args: list[str], stdin_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
+            return subprocess.run(
+                [sys.executable, CLI, *args],
+                input=stdin_bytes,
+                capture_output=True,
+                cwd=str(ROOT),
+                timeout=30,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = pathlib.Path(tmp)
+            bad_utf8 = tdir / "bad.txt"
+            bad_bytes = b"Xin chao \xff\xfe the gioi"
+            bad_utf8.write_bytes(bad_bytes)
+
+            # Tệp và stdin UTF-8 lỗi phải đều trả mã thoát 2, không traceback
+            for cmd in ("lint", "gate", "clean"):
+                r_file = run_bytes([cmd, str(bad_utf8), "--no-star-prompt"])
+                self.assertEqual(r_file.returncode, 2, msg=f"{cmd} file: {r_file.stderr}")
+                self.assertNotIn(b"Traceback", r_file.stderr)
+                r_stdin = run_bytes([cmd, "-", "--no-star-prompt"], stdin_bytes=bad_bytes)
+                self.assertEqual(r_stdin.returncode, 2, msg=f"{cmd} stdin: {r_stdin.stderr}")
+                self.assertNotIn(b"Traceback", r_stdin.stderr)
+
+            # Đầu vào vượt MAX_TEXT_CHARS (120_000 ký tự) bị chặn ở cả tệp và stdin (gồm cả clean)
+            big_bytes = ("a " * 65_000).encode("ascii")  # 130_000 chars
+            big_file = tdir / "big.txt"
+            big_file.write_bytes(big_bytes)
+            for cmd in ("lint", "gate", "clean"):
+                r_file = run_bytes([cmd, str(big_file), "--no-star-prompt"])
+                self.assertEqual(r_file.returncode, 2, msg=f"{cmd} big file: {r_file.stderr}")
+                self.assertNotIn(b"Traceback", r_file.stderr)
+                r_stdin = run_bytes([cmd, "-", "--no-star-prompt"], stdin_bytes=big_bytes)
+                self.assertEqual(r_stdin.returncode, 2, msg=f"{cmd} big stdin: {r_stdin.stderr}")
+                self.assertNotIn(b"Traceback", r_stdin.stderr)
+
+            # HTML có raw > 120_000 ký tự nhưng text thuần ngắn (<= 2 MB) vẫn đọc được; > 2 MB bị chặn
+            pad_comment = "<!-- " + ("x" * 130_000) + " -->"
+            html_ok = tdir / "page.html"
+            html_ok.write_text(f"<html><body>{pad_comment}<p>Hôm nay chốt 3 đơn, tiết kiệm 20 phút.</p></body></html>", encoding="utf-8")
+            r_html_ok = run_bytes(["lint", str(html_ok), "--format", "json"])
+            self.assertEqual(r_html_ok.returncode, 0, msg=r_html_ok.stderr.decode("utf-8", "replace"))
+            html_huge = tdir / "huge.html"
+            html_huge.write_bytes(b"<html><!-- " + (b"x" * (2 * 1024 * 1024 + 64)) + b" --></html>")
+            r_html_huge = run_bytes(["lint", str(html_huge), "--no-star-prompt"])
+            self.assertEqual(r_html_huge.returncode, 2, msg=r_html_huge.stderr)
+
+            # Đầu vào rỗng / chỉ khoảng trắng
+            empty_file = tdir / "empty.txt"
+            empty_file.write_text("", encoding="utf-8")
+            for target_args, inp in (([str(empty_file)], None), (["-"], b""), (["-"], b"  \n\t ")):
+                r_lint = run_bytes(["lint", *target_args, "--format", "json"], stdin_bytes=inp)
+                self.assertEqual(r_lint.returncode, 0, msg=r_lint.stderr)
+                self.assertEqual(json.loads(r_lint.stdout.decode("utf-8"))["metrics"]["total_words"], 0)
+                r_gate = run_bytes(["gate", *target_args, "--format", "json"], stdin_bytes=inp)
+                self.assertEqual(r_gate.returncode, 1, msg=r_gate.stderr)
+                self.assertIn("EMPTY_CONTENT", json.loads(r_gate.stdout.decode("utf-8"))["verdict"])
+            r_clean_empty = run_bytes(["clean", "-"], stdin_bytes=b"")
+            self.assertEqual(r_clean_empty.returncode, 0)
+            self.assertEqual(r_clean_empty.stdout, b"")
+
 
 if __name__ == "__main__":
     unittest.main()

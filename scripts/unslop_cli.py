@@ -35,6 +35,7 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import webbrowser
@@ -50,6 +51,19 @@ import unslop_persona as persona_mod  # noqa: E402
 import unslop_research as research_mod  # noqa: E402
 
 STATE_PATH = pathlib.Path.home() / ".config" / "unslop-text" / "state.json"
+MAX_TEXT_BYTES = core.MAX_TEXT_CHARS * 4
+MAX_HTML_BYTES = 2 * 1024 * 1024
+MAX_DOCX_BYTES = 25 * 1024 * 1024
+HTML_EXTENSIONS = frozenset({".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte"})
+_HTML_SNIFF_RE = re.compile(r"<(?:html|body|section|main|div|h1|p)\b", re.IGNORECASE)
+
+
+class _CLIError(ValueError):
+    """Lỗi đầu vào/hệ thống có mã ổn định cho CLI (tương thích ValueError)."""
+
+    def __init__(self, message: str, *, code: str = "invalid_input") -> None:
+        super().__init__(message)
+        self.code = code
 
 DEMO_TEXT = """Chắc chắn rồi! Dưới đây là bài viết dành cho bạn:
 
@@ -101,17 +115,96 @@ def _maybe_print_star_nudge(args: argparse.Namespace) -> None:
     )
 
 
+def _check_text_length(text: str, label: str) -> None:
+    if len(text) > core.MAX_TEXT_CHARS:
+        raise _CLIError(
+            f"Văn bản vượt giới hạn an toàn {core.MAX_TEXT_CHARS:,} ký tự ({len(text):,}) tại {label}. Hãy chia nhỏ trước khi xử lý.",
+            code="input_too_large",
+        )
+
+
+def _decode_utf8_strict(raw_bytes: bytes, label: str) -> str:
+    try:
+        return raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise _CLIError(
+            f"Đầu vào không phải UTF-8 hợp lệ tại {label} (byte {exc.start}): {exc.reason}",
+            code="invalid_utf8",
+        ) from exc
+
+
+def _read_stdin_raw(max_bytes: int) -> str:
+    buf = getattr(sys.stdin, "buffer", None)
+    if buf is not None:
+        data = buf.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise _CLIError(
+                f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+                code="input_too_large",
+            )
+        return _decode_utf8_strict(data, "stdin")
+    text = sys.stdin.read(max_bytes + 1)
+    if len(text) > max_bytes:
+        raise _CLIError(
+            f"Đầu vào stdin vượt giới hạn dung lượng an toàn ({max_bytes:,} ký tự).",
+            code="input_too_large",
+        )
+    return text
+
+
+def _read_file_raw(path: pathlib.Path, max_bytes: int) -> str:
+    st = path.stat()
+    if stat.S_ISDIR(st.st_mode):
+        raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {path}")
+    if stat.S_ISREG(st.st_mode) and st.st_size > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    with path.open("rb") as fh:
+        data = fh.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise _CLIError(
+            f"Tệp '{path}' vượt giới hạn dung lượng an toàn ({max_bytes:,} byte).",
+            code="input_too_large",
+        )
+    return _decode_utf8_strict(data, str(path))
+
+
 def _read_target(target: str) -> tuple[str, str | None, str]:
     if target == "-":
-        raw = sys.stdin.read()
-        is_html = bool(re.search(r"<(?:html|body|section|main|div|h1|p)\b", raw, re.IGNORECASE))
-        plain = core.extract_plain_text_from_html(raw) if is_html else raw
-        return plain, (raw if is_html else None), "stdin"
+        raw = _read_stdin_raw(MAX_HTML_BYTES)
+        is_html = bool(_HTML_SNIFF_RE.search(raw))
+        if is_html:
+            plain = core.extract_plain_text_from_html(raw)
+            _check_text_length(plain, "stdin")
+            return plain, raw, "stdin"
+        _check_text_length(raw, "stdin")
+        return raw, None, "stdin"
     p = pathlib.Path(target)
     if not p.exists():
         raise FileNotFoundError(f"Không tìm thấy đường dẫn: {target}")
-    plain, raw, is_html = core.read_document(p)
-    return plain, (raw if is_html else None), str(p)
+    ext = p.suffix.lower()
+    if ext == ".docx":
+        st = p.stat()
+        if stat.S_ISDIR(st.st_mode):
+            raise IsADirectoryError(f"Đường dẫn là thư mục, không phải tệp: {p}")
+        if stat.S_ISREG(st.st_mode) and st.st_size > MAX_DOCX_BYTES:
+            raise _CLIError(
+                f"Tệp DOCX '{p}' vượt giới hạn dung lượng an toàn ({st.st_size:,} > {MAX_DOCX_BYTES:,} byte).",
+                code="input_too_large",
+            )
+        plain, raw, is_html = core.read_document(p)
+        _check_text_length(plain, str(p))
+        return plain, (raw if is_html else None), str(p)
+    if ext in HTML_EXTENSIONS:
+        raw = _read_file_raw(p, MAX_HTML_BYTES)
+        plain = core.extract_plain_text_from_html(raw)
+        _check_text_length(plain, str(p))
+        return plain, raw, str(p)
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
+    return raw, None, str(p)
 
 
 def cmd_lint(args: argparse.Namespace) -> int:
@@ -151,11 +244,11 @@ def cmd_lint(args: argparse.Namespace) -> int:
                 print(f"Lỗi: không tìm thấy {t}", file=sys.stderr)
                 return 2
             for fpath in core.collect_target_files(p):
-                plain, raw, is_html = core.read_document(fpath)
+                plain, raw_html, label = _read_target(str(fpath))
                 reports.append(core.analyze_text(
-                    plain, label=str(fpath), genre=genre, rules_data=rules,
+                    plain, label=label, genre=genre, rules_data=rules,
                     user_config=cfg, voice_profile=vp, persona_profile=persona,
-                    dialect=dialect, raw_html=(raw if is_html else None), fail_above=fail_above,
+                    dialect=dialect, raw_html=raw_html, fail_above=fail_above,
                 ))
                 raw_texts.append(plain)
 
@@ -326,7 +419,8 @@ def cmd_corpus(args: argparse.Namespace) -> int:
 
 def cmd_clean(args: argparse.Namespace) -> int:
     if args.target == "-":
-        raw = sys.stdin.read()
+        raw = _read_stdin_raw(MAX_TEXT_BYTES)
+        _check_text_length(raw, "stdin")
         cleaned, changes = core.clean_safe_artifacts(raw)
         if args.dry_run:
             print(json.dumps({"changes": changes, "changed": cleaned != raw}, ensure_ascii=False, indent=2))
@@ -341,7 +435,8 @@ def cmd_clean(args: argparse.Namespace) -> int:
     if not p.is_file() or p.suffix.lower() == ".docx":
         print(f"Lỗi: clean chỉ hỗ trợ tệp văn bản thuần/Markdown/HTML, không hỗ trợ thư mục hoặc .docx: {p}", file=sys.stderr)
         return 2
-    raw = p.read_text(encoding="utf-8")
+    raw = _read_file_raw(p, MAX_TEXT_BYTES)
+    _check_text_length(raw, str(p))
     cleaned, changes = core.clean_safe_artifacts(raw)
     if args.dry_run:
         print(f"[DRY-RUN] {p}: {len(changes)} thay đổi")
