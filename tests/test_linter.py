@@ -531,6 +531,49 @@ class TestUnslopCore(unittest.TestCase):
             ids = {f["rule_id"] for f in core.analyze_text(txt, genre="social")["findings"]}
             self.assertIn("A4_DELVE_INTO", ids, msg=txt)
 
+    def test_img_moral_slogan_and_dash_chain_spare_sales_copy(self) -> None:
+        clean_warnings = [
+            "Đừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí.",
+            "Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+            "Khách bảo đừng giao giờ trưa mà giao sau 17h giúp chị.",
+            "Khách đừng vội để tủ lạnh mà cứ cất chỗ mát tránh nắng nhé.",
+            "Đừng bấm gửi mà quên đính kèm file báo giá.",
+        ]
+        for txt in clean_warnings:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("IMG_MORAL_SLOGAN", ids, msg=txt)
+
+        for txt in (
+            "Đừng cố chạy nhanh hơn người khác mà hãy chạy đúng hướng của bạn.",
+            "Đừng chạy theo số lượng, mà hãy tập trung vào chất lượng đơn hàng.",
+            "Đừng\tchờ đợi mà hãy hành động ngay.",
+        ):
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertIn("IMG_MORAL_SLOGAN", ids, msg=txt)
+
+        clean_dashes = [
+            "Gói Cơ bản - 299k - 1 tháng\nGói Tiêu chuẩn - 799k - 3 tháng",
+            "Hạt điều rang củi - 250g - 120k\nMứt gừng Huế - 200g - 85k",
+            "Lịch học: Thứ 2 - Thứ 4 - Thứ 6, từ 20h đến 21h30.",
+            "Địa chỉ: 120 Lê Lợi - Phường Bến Thành - Quận 1.",
+            "Địa chỉ: 120 Lê Lợi - phường Bến Thành - quận Ba Đình.",
+            "Ba chi nhánh: Hà Nội - Đà Nẵng - Cần Thơ.",
+            "Áo khoác đủ size S - M - L, giá 349k.",
+        ]
+        for txt in clean_dashes:
+            ids = {f["rule_id"] for f in core.analyze_text(txt, genre="sales")["findings"]}
+            self.assertNotIn("SYN_DASH_CHAIN", ids, msg=txt)
+
+        for txt in (
+            "Mỗi sáng mình thức dậy - pha cà phê - mở máy kiểm tra đơn.",
+            "doanh thu\t-\tchi phí\t-\tthuế",
+            "Quy trình mới nhanh gọn - tiết kiệm - an toàn.",
+        ):
+            rep = core.analyze_text(txt, genre="sales")
+            hits = [f for f in rep["findings"] if f["rule_id"] == "SYN_DASH_CHAIN"]
+            self.assertTrue(hits, msg=txt)
+            self.assertNotIn("\n", hits[0]["snippet"], msg=txt)
+
 
 if __name__ == "__main__":
     unittest.main()

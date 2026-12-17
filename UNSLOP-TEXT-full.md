@@ -4814,7 +4814,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
       "weight": 5,
       "lang": "vi",
       "label": "Gạch ngang nối chuỗi hành động kiểu liệt kê công nghiệp",
-      "pattern": "[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}",
+      "pattern": "(?<![\\wÀ-ỹ\\d])(?:[^\\W\\d_]{2,}(?:[ \\t]+[^\\W\\d_]+){0,3})[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}(?![ \\t]+\\d)(?!\\w)",
       "suggestion": "Viết thành câu mạch lạc dùng dấu phẩy hoặc liên từ tự nhiên."
     },
     {
@@ -4956,7 +4956,7 @@ Rút từ văn bản thật đã ký ban hành năm 2026 của UBND cấp tỉnh
         "visual_text"
       ],
       "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
-      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
+      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}(?:,\\s*|\\s+)mà\\s+hãy\\s+[^.!?\\n]{4,40}",
       "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
     },
     {
@@ -17588,6 +17588,17 @@ def build_content_bundle(
       "input": "Tuần trước cả nhóm cùng tìm hiểu vì sao tỷ lệ hoàn hàng ở miền Tây tăng từ 4% lên 11%.\n\nHóa ra shipper gọi lúc 12h trưa nên khách không nghe máy. Đổi khung giao sang 17h-19h, tuần này hoàn giảm còn 5,2%.\n\nBán rẻ hơn 5 nghìn trong thời đại ai cũng mở shop online không giữ được khách; người mua chọn nơi giao đúng hẹn trong kỷ nguyên sống xanh.",
       "expect": [
         "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
+      ]
+    },
+    {
+      "id": "salepage-bang-gia-dia-chi-va-luu-y-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["SYN_DASH_CHAIN", "IMG_MORAL_SLOGAN"],
+      "input": "Chọn 1 trong 2 gói: Gói Cơ bản - 299k - 1 tháng cho shop nhỏ, hoặc Gói Tiêu chuẩn - 799k - 3 tháng kèm hỗ trợ cài đặt.\n\nLớp hướng dẫn mở vào Thứ 2 - Thứ 4 - Thứ 6; nhận hàng mẫu tại Hà Nội - Đà Nẵng - Cần Thơ hoặc 120 Lê Lợi - Phường Bến Thành - Quận 1.\n\nĐừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí. Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+      "expect": [
+        "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
       ]
     }
   ]

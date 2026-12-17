@@ -778,7 +778,7 @@
       "weight": 5,
       "lang": "vi",
       "label": "Gạch ngang nối chuỗi hành động kiểu liệt kê công nghiệp",
-      "pattern": "[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}\\s+-\\s+[\\wÀ-ỹ]+(?:\\s+[\\wÀ-ỹ]+){0,3}",
+      "pattern": "(?<![\\wÀ-ỹ\\d])(?:[^\\W\\d_]{2,}(?:[ \\t]+[^\\W\\d_]+){0,3})[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}[ \\t]+-[ \\t]+(?!(?:phường|quận|huyện|xã|tỉnh|tp|thành phố)\\b)(?-i:[a-zăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ])[^\\W\\d_]+(?:[ \\t]+[^\\W\\d_]+){0,3}(?![ \\t]+\\d)(?!\\w)",
       "suggestion": "Viết thành câu mạch lạc dùng dấu phẩy hoặc liên từ tự nhiên."
     },
     {
@@ -920,7 +920,7 @@
         "visual_text"
       ],
       "label": "Khẩu hiệu đạo lý hai vế 'Đừng X mà Y'",
-      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}\\s+mà\\s+(?:hãy\\s+)?[^.!?\\n]{4,40}",
+      "pattern": "\\bđừng\\s+[^.!?\\n]{4,40}(?:,\\s*|\\s+)mà\\s+hãy\\s+[^.!?\\n]{4,40}",
       "suggestion": "Đổi sang câu kể thực chiến hoặc ví dụ cụ thể thay vì khẩu hiệu dạy đời."
     },
     {

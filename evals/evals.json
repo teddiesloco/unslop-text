@@ -896,6 +896,17 @@
       "expect": [
         "Không phạt nhầm câu kể 'cả nhóm cùng tìm hiểu' (A4), 'thời đại ai cũng' và 'kỷ nguyên sống xanh' (A7)"
       ]
+    },
+    {
+      "id": "salepage-bang-gia-dia-chi-va-luu-y-sach",
+      "mode": "Chấm",
+      "genre": "sales",
+      "max_score": 10,
+      "forbid_rules": ["SYN_DASH_CHAIN", "IMG_MORAL_SLOGAN"],
+      "input": "Chọn 1 trong 2 gói: Gói Cơ bản - 299k - 1 tháng cho shop nhỏ, hoặc Gói Tiêu chuẩn - 799k - 3 tháng kèm hỗ trợ cài đặt.\n\nLớp hướng dẫn mở vào Thứ 2 - Thứ 4 - Thứ 6; nhận hàng mẫu tại Hà Nội - Đà Nẵng - Cần Thơ hoặc 120 Lê Lợi - Phường Bến Thành - Quận 1.\n\nĐừng vội mua gói năm mà chưa dùng thử 14 ngày miễn phí. Đừng chuyển khoản mà không kiểm tra đúng số tài khoản công ty.",
+      "expect": [
+        "Không phạt nhầm bảng giá, lịch học, địa chỉ, tên thành phố (SYN_DASH_CHAIN) và câu lưu ý 'đừng ... mà chưa/không' (IMG_MORAL_SLOGAN)"
+      ]
     }
   ]
 }
