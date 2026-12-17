@@ -273,6 +273,111 @@ class TestFactoryContract(unittest.TestCase):
             self._assert_contract_shape(d, expected_genre="visual_text", ctx=script)
             self.assertEqual(d["verdict"], "PASS")
 
+    def test_gate_json_contract_all_genres(self) -> None:
+        for genre in FACTORY_GENRES:
+            with self.subTest(genre=genre):
+                r_clean = self._run_cli(
+                    ["gate", "-", "--genre", genre, "--format", "json"],
+                    stdin_text=FIXTURES[genre]["clean"],
+                )
+                self.assertEqual(r_clean.returncode, 0, msg=r_clean.stdout + r_clean.stderr)
+                d_clean = self._parse_clean_json(r_clean, f"gate/{genre}/clean")
+                self._assert_contract_shape(d_clean, expected_genre=genre, ctx=f"gate/{genre}/clean")
+                self.assertTrue(d_clean["passed"])
+                self.assertEqual(d_clean["verdict"], "XUẤT BẢN (PASS 5/5)")
+                self.assertEqual(len(d_clean["gates"]), 5)
+                self.assertTrue(all(g["passed"] for g in d_clean["gates"]))
+                self.assertEqual(d_clean["violations"], [])
+                self.assertEqual(d_clean["violations"], d_clean["report"]["findings"])
+                self.assertEqual(d_clean["red_zones"], [])
+
+                r_slop = self._run_cli(
+                    ["gate", "-", "--genre", genre, "--format", "json"],
+                    stdin_text=FIXTURES[genre]["slop"],
+                )
+                self.assertEqual(r_slop.returncode, 1, msg=r_slop.stdout + r_slop.stderr)
+                d_slop = self._parse_clean_json(r_slop, f"gate/{genre}/slop")
+                self._assert_contract_shape(d_slop, expected_genre=genre, ctx=f"gate/{genre}/slop")
+                self.assertFalse(d_slop["passed"])
+                self.assertTrue(d_slop["verdict"].startswith("SỬA TIẾP"), msg=d_slop["verdict"])
+                self.assertGreater(len(d_slop["violations"]), 0)
+                self.assertEqual(d_slop["violations"], d_slop["report"]["findings"])
+                self.assertEqual(d_slop["red_zones"], [])
+
+                r_empty = self._run_cli(
+                    ["gate", "-", "--genre", genre, "--format", "json"],
+                    stdin_text="   \n",
+                )
+                self.assertEqual(r_empty.returncode, 1, msg=r_empty.stdout + r_empty.stderr)
+                d_empty = self._parse_clean_json(r_empty, f"gate/{genre}/empty")
+                self._assert_contract_shape(d_empty, expected_genre=genre, ctx=f"gate/{genre}/empty")
+                self.assertFalse(d_empty["passed"])
+                self.assertTrue(d_empty["verdict"].startswith("EMPTY_CONTENT"), msg=d_empty["verdict"])
+                self.assertEqual(d_empty["slop_score"], 0)
+                self.assertEqual(d_empty["violations"], [])
+                self.assertEqual(d_empty["red_zones"], [])
+
+        post_file = self.tmp / "post.md"
+        post_file.write_text(FIXTURES["sales"]["clean"], encoding="utf-8")
+        r_bin = self._run_cli(
+            ["gate", str(post_file), "--genre", "sales", "--format", "json"],
+            script=BIN_UNSLOP,
+        )
+        self.assertEqual(r_bin.returncode, 0, msg=r_bin.stdout + r_bin.stderr)
+        d_bin = self._parse_clean_json(r_bin, "bin/gate/sales")
+        self._assert_contract_shape(d_bin, expected_genre="sales", ctx="bin/gate/sales")
+
+    def test_gate_json_red_zones_and_no_redundancy_false_positive(self) -> None:
+        red_text = f"Khóa {SYNTHETIC_TOKEN} và gói cam kết ra đơn 100% trong 7 ngày."
+        for genre in FACTORY_GENRES:
+            with self.subTest(genre=genre):
+                proc = self._run_cli(
+                    ["gate", "-", "--genre", genre, "--format", "json"],
+                    stdin_text=red_text,
+                )
+                self.assertEqual(proc.returncode, 1, msg=proc.stdout + proc.stderr)
+                data = self._parse_clean_json(proc, f"gate/{genre}/red")
+                self._assert_contract_shape(data, expected_genre=genre, ctx=f"gate/{genre}/red")
+                self.assertFalse(data["passed"])
+                self.assertFalse(data["gates"][3]["passed"])
+                self.assertEqual({rz["zone"] for rz in data["red_zones"]}, {"RED-1", "RED-3"})
+                self.assertEqual(
+                    {rz["rule_id"] for rz in data["red_zones"]},
+                    {"RED1_UNVERIFIED_MONEY_CLAIM", "RED3_SECRET_LEAK"},
+                )
+                for rz in data["red_zones"]:
+                    stripped = {k: v for k, v in rz.items() if k != "zone"}
+                    self.assertIn(stripped, data["violations"])
+
+        rep_text = "Hôm nay nhóm làm 5 việc nhỏ trong kho và ghi sổ lúc 8h. " * 20
+        proc_rep = self._run_cli(
+            ["gate", "-", "--genre", "social", "--format", "json"],
+            stdin_text=rep_text,
+        )
+        self.assertEqual(proc_rep.returncode, 0, msg=proc_rep.stdout + proc_rep.stderr)
+        d_rep = self._parse_clean_json(proc_rep, "gate/social/redundancy")
+        self._assert_contract_shape(d_rep, expected_genre="social", ctx="gate/social/redundancy")
+        self.assertIn("RED_LOW_ENTROPY_COMPRESS", {v["rule_id"] for v in d_rep["violations"]})
+        self.assertEqual(d_rep["red_zones"], [])
+
+    def test_exit_code_2_on_invalid_input_and_genre(self) -> None:
+        missing = str(self.tmp / "does-not-exist.md")
+        empty_dir = self.tmp / "empty-dir"
+        empty_dir.mkdir()
+        cases = [
+            (["lint", missing, "--genre", "social", "--format", "json"], None),
+            (["gate", missing, "--genre", "social", "--format", "json"], None),
+            (["lint", "-", "--genre", "unknown_genre", "--format", "json"], "abc"),
+            (["gate", "-", "--genre", "unknown_genre", "--format", "json"], "abc"),
+            (["lint", str(empty_dir), "--genre", "social", "--format", "json"], None),
+            (["gate", str(empty_dir), "--genre", "social", "--format", "json"], None),
+        ]
+        for argv, stdin_text in cases:
+            with self.subTest(argv=argv):
+                proc = self._run_cli(argv, stdin_text=stdin_text)
+                self.assertEqual(proc.returncode, 2, msg=proc.stdout + proc.stderr)
+                self.assertTrue(proc.stderr.strip(), msg=f"{argv}: thiếu thông báo lỗi stderr")
+
 
 if __name__ == "__main__":
     unittest.main()

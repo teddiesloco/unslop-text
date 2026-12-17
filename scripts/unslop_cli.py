@@ -141,6 +141,15 @@ def _lint_contract_payload(report: dict[str, Any], *, strict: bool = False) -> d
     }
 
 
+def _gate_contract_payload(res: dict[str, Any]) -> dict[str, Any]:
+    findings = res.get("report", {}).get("findings", [])
+    return {
+        **res,
+        "violations": list(findings),
+        "red_zones": _extract_red_zones(findings),
+    }
+
+
 def cmd_lint(args: argparse.Namespace) -> int:
     rules = core.load_rules()
     cfg = core.load_user_config(args.config) if args.config else core.load_user_config(None)
@@ -238,7 +247,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
         corpus_label=args.corpus, humanness_model=args.humanness_model or (True if args.humanness else None),
     )
     if args.format == "json":
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(json.dumps(_gate_contract_payload(res), ensure_ascii=False, indent=2))
     elif args.format == "markdown":
         print(core.format_gate_markdown(res))
     else:
